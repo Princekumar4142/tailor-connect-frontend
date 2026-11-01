@@ -196,7 +196,7 @@ export default function CreateOrder() {
       <div className="container" style={{ maxWidth: 1040 }}>
         {/* Header */}
         <div style={{ marginBottom: 32 }}>
-          <div className="eyebrow">Slide 11 &bull; Seamless Order Workflow</div>
+          <div className="eyebrow">Bespoke Fitting Commission</div>
           <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 40px)', marginTop: 6, marginBottom: 8 }}>
             Place Custom Tailoring Order
           </h1>

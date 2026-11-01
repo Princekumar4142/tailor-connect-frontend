@@ -3,10 +3,10 @@ import { useNavigate, Link } from 'react-router-dom';
 import { getTailors, getFabrics } from '../api/endpoints';
 
 const GARMENT_TYPES = [
-  { id: 'suit', name: 'Two-Piece Bespoke Suit', defaultLapel: 'Notch', meters: 3.5, baseStitch: 2200 },
-  { id: 'bandhgala', name: 'Royal Bandhgala / Jodhpuri', defaultLapel: 'Mandarin', meters: 2.8, baseStitch: 1800 },
-  { id: 'blouse', name: 'Designer Saree Blouse', defaultLapel: 'Sweetheart', meters: 1.0, baseStitch: 750 },
-  { id: 'kurta', name: 'Artisanal Silk Kurta', defaultLapel: 'Mandarin Collar', meters: 2.5, baseStitch: 650 },
+  { id: 'suit', name: 'Two-Piece Bespoke Suit', defaultLapel: 'Peak Lapel', meters: 3.5, baseStitch: 2200 },
+  { id: 'bandhgala', name: 'Royal Bandhgala / Jodhpuri', defaultLapel: 'Mandarin Collar', meters: 2.8, baseStitch: 1800 },
+  { id: 'blouse', name: 'Designer Saree Blouse', defaultLapel: 'Sweetheart Neck', meters: 1.0, baseStitch: 750 },
+  { id: 'kurta', name: 'Artisanal Silk Kurta & Pajama', defaultLapel: 'Mandarin Band', meters: 2.5, baseStitch: 650 },
   { id: 'shirt', name: 'Formal Tailored Shirt', defaultLapel: 'Spread Collar', meters: 1.8, baseStitch: 450 },
 ];
 
@@ -20,16 +20,16 @@ const FABRICS = [
 ];
 
 const LAPEL_STYLES = {
-  suit: ['Notch Lapel', 'Peak Lapel', 'Shawl Lapel'],
+  suit: ['Peak Lapel', 'Notch Lapel', 'Shawl Lapel'],
   bandhgala: ['Mandarin Collar', 'High Military Band', 'Angrakha Asymmetric'],
   blouse: ['Sweetheart Neck', 'Boat Neck', 'Deep V Neck', 'High Collar'],
-  kurta: ['Mandarin Collar', 'Nehru Band', 'Round Kurta Neck'],
+  kurta: ['Mandarin Band', 'Nehru Collar', 'Round Kurta Neck'],
   shirt: ['Spread Collar', 'Cutaway Collar', 'Button-Down Collar', 'Club Collar'],
 };
 
 const BUTTON_OPTIONS = [
-  { id: 'horn', name: 'Matte Dark Horn', color: '#2B231B' },
   { id: 'brass', name: 'Burnished Brass', color: '#C59A45' },
+  { id: 'horn', name: 'Matte Dark Horn', color: '#2B231B' },
   { id: 'mop', name: 'Mother of Pearl', color: '#EBE5D8' },
   { id: 'black', name: 'Satin Fabric Covered', color: '#111827' },
 ];
@@ -46,7 +46,17 @@ export default function VirtualTryOn() {
   const [cuff, setCuff] = useState('4-Button Surgeon Cuff');
   const [button, setButton] = useState(BUTTON_OPTIONS[0]);
   const [monogram, setMonogram] = useState('TC');
-  const [viewMode, setViewMode] = useState('front'); // front | fabric-zoom
+  const [unit, setUnit] = useState('inches'); // 'inches' | 'cm'
+
+  // Guided measurement inputs
+  const [measurements, setMeasurements] = useState({
+    chest: 40,
+    waist: 34,
+    hip: 40,
+    shoulder: 18,
+    sleeveLength: 25,
+    inseam: 31,
+  });
 
   useEffect(() => {
     getTailors()
@@ -59,7 +69,6 @@ export default function VirtualTryOn() {
       .catch((err) => console.error(err));
   }, []);
 
-  // When garment changes, update lapel default
   const handleGarmentChange = (g) => {
     setGarment(g);
     const availableLapels = LAPEL_STYLES[g.id] || [];
@@ -80,13 +89,16 @@ export default function VirtualTryOn() {
       cuffStyle: cuff,
       buttonType: button.name,
       customMonogram: monogram,
+      measurements,
+      unit,
       estimatedFabricMeters: garment.meters,
       estimatedFabricCost,
       estimatedTotal,
     };
 
     sessionStorage.setItem('tc_customizer_config', JSON.stringify(customConfig));
-    navigate(`/order/new/${selectedTailorId || tailors[0]?._id}?configured=true`);
+    const targetTailor = selectedTailorId || tailors[0]?._id;
+    navigate(`/order/new/${targetTailor}?configured=true`);
   };
 
   return (
@@ -94,463 +106,414 @@ export default function VirtualTryOn() {
       <div className="container">
         {/* Header */}
         <div style={{ maxWidth: 760, marginBottom: 32 }}>
-          <div className="eyebrow">Slide 10 &bull; Modern Technology Integration</div>
-          <h1 style={{ fontSize: 'clamp(28px, 3.5vw, 42px)', marginTop: 8, marginBottom: 12 }}>
-            Virtual Try-On &amp; Garment Customizer
+          <div className="eyebrow">Interactive Bespoke Studio</div>
+          <h1 style={{ fontSize: 'clamp(28px, 3.5vw, 42px)', marginTop: 8, marginBottom: 12, fontWeight: 700 }}>
+            Custom Fitting &amp; Style Studio
           </h1>
           <p style={{ color: 'var(--ink-secondary)', fontSize: 16, lineHeight: 1.6 }}>
-            Experiment with garment silhouettes, pure handloom and imported fabrics, and tailored accents in real-time. See how your bespoke creation comes together before a single thread is cut.
+            Customize every aspect of your garment — fabrics, collar silhouette, lapel roll, and button craftsmanship — with instant cost calculation and 9-point anatomical sizing.
           </p>
         </div>
 
-        {/* 2-Column Studio Layout */}
-        <div style={{ display: 'grid', gridTemplateColumns: '1.15fr 1fr', gap: 32, alignItems: 'start' }}>
-          {/* LEFT: Interactive Visual Model Canvas */}
-          <div className="card" style={{ padding: 28, position: 'sticky', top: 96, border: '1.5px solid var(--border)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
-              <div>
-                <span className="tape-badge">{garment.name}</span>
-                <span style={{ fontSize: 13, color: 'var(--ink-muted)', marginLeft: 10 }}>
-                  {fabric.name} ({fabric.hexName})
-                </span>
-              </div>
-
-              <div style={{ display: 'flex', gap: 6 }}>
-                <button
-                  onClick={() => setViewMode('front')}
-                  className={`btn btn-sm ${viewMode === 'front' ? 'btn-primary' : 'btn-outline'}`}
-                >
-                  Model View
-                </button>
-                <button
-                  onClick={() => setViewMode('fabric-zoom')}
-                  className={`btn btn-sm ${viewMode === 'fabric-zoom' ? 'btn-primary' : 'btn-outline'}`}
-                >
-                  Weave Zoom
-                </button>
-              </div>
-            </div>
-
-            {/* Canvas Rendering Area */}
+        {/* Studio Grid */}
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: '1.1fr 1fr',
+            gap: 36,
+            alignItems: 'start',
+          }}
+        >
+          {/* Left Column: Visual Silhouette Preview & Studio Canvas */}
+          <div style={{ position: 'sticky', top: 90 }}>
             <div
+              className="card"
               style={{
-                width: '100%',
-                height: 480,
-                background: 'linear-gradient(180deg, #FFFFFF 0%, #F5F1EB 100%)',
-                borderRadius: 'var(--radius-md)',
-                border: '1px solid var(--border)',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                position: 'relative',
-                overflow: 'hidden',
+                borderRadius: 'var(--radius-xl)',
+                padding: 32,
+                border: '1.5px solid var(--border)',
+                boxShadow: 'var(--shadow-md)',
+                background: '#FFFFFF',
+                textAlign: 'center',
               }}
             >
-              {viewMode === 'front' ? (
-                <svg viewBox="0 0 400 520" style={{ width: '85%', height: '90%', filter: 'drop-shadow(0 12px 24px rgba(0,0,0,0.12))' }}>
-                  {/* Mannequin / Body Silhouette Underlay */}
-                  <path d="M 170 30 Q 200 15 230 30 L 230 75 L 170 75 Z" fill="#E8D8C3" opacity="0.6" />
-                  <ellipse cx="200" cy="35" rx="22" ry="26" fill="#DEC7AD" />
-                  <path d="M 160 80 L 120 130 L 100 290 L 125 300 L 145 180 L 160 380 L 240 380 L 255 180 L 275 300 L 300 290 L 280 130 L 240 80 Z" fill="#E2D4C3" opacity="0.35" />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
+                <span className="tape-badge">3D Fitting Preview</span>
+                <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--thread)' }}>Handcrafted Canvas</span>
+              </div>
 
-                  {/* GARMENT RENDERING BASED ON SELECTION */}
-                  {garment.id === 'suit' && (
-                    <g>
-                      {/* Suit Torso */}
-                      <path
-                        d="M 130 115 L 175 110 L 200 250 L 225 110 L 270 115 L 280 340 L 200 355 L 120 340 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-                      {/* Left Sleeve */}
-                      <path
-                        d="M 130 115 L 90 280 L 120 290 L 148 180 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-                      {/* Right Sleeve */}
-                      <path
-                        d="M 270 115 L 310 280 L 280 290 L 252 180 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-
-                      {/* Lapels */}
-                      {lapel.includes('Peak') ? (
-                        <>
-                          <polygon points="175,110 140,170 185,190 200,250 180,180" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                          <polygon points="225,110 260,170 215,190 200,250 220,180" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                        </>
-                      ) : lapel.includes('Shawl') ? (
-                        <>
-                          <path d="M 175 110 Q 150 180 200 250 Q 185 180 185 110 Z" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                          <path d="M 225 110 Q 250 180 200 250 Q 215 180 215 110 Z" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                        </>
-                      ) : (
-                        /* Standard Notch */
-                        <>
-                          <polygon points="175,110 150,160 162,168 152,185 200,250" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                          <polygon points="225,110 250,160 238,168 248,185 200,250" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                        </>
-                      )}
-
-                      {/* Tailor Basting Stitch Accents */}
-                      <path d="M 135 125 L 125 330" stroke="#FFF" strokeWidth="1" strokeDasharray="4 4" opacity="0.5" />
-                      <path d="M 265 125 L 275 330" stroke="#FFF" strokeWidth="1" strokeDasharray="4 4" opacity="0.5" />
-
-                      {/* Flap Pockets */}
-                      <rect x="135" y="270" width="40" height="10" rx="2" fill={fabric.color} stroke="#111" strokeWidth="1" />
-                      <rect x="225" y="270" width="40" height="10" rx="2" fill={fabric.color} stroke="#111" strokeWidth="1" />
-                      {/* Chest Pocket */}
-                      <rect x="150" y="180" width="28" height="6" fill="#FFFFFF" stroke="#111" strokeWidth="0.8" />
-
-                      {/* Buttons */}
-                      <circle cx="200" cy="265" r="4.5" fill={button.color} stroke="#FFF" strokeWidth="0.8" />
-                      <circle cx="200" cy="295" r="4.5" fill={button.color} stroke="#FFF" strokeWidth="0.8" />
-
-                      {/* Monogram */}
-                      {monogram && (
-                        <text x="158" y="174" fontSize="7" fontFamily="var(--font-display)" fill="#C59A45" fontWeight="bold">
-                          {monogram}
-                        </text>
-                      )}
-                    </g>
-                  )}
-
-                  {garment.id === 'bandhgala' && (
-                    <g>
-                      {/* Bandhgala Coat */}
-                      <path
-                        d="M 130 110 L 180 95 L 200 95 L 220 95 L 270 110 L 275 350 L 200 360 L 125 350 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-                      {/* Mandarin High Collar */}
-                      <rect x="175" y="85" width="50" height="15" rx="3" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                      {/* Sleeves */}
-                      <path d="M 130 110 L 90 280 L 120 290 L 148 180 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.5" />
-                      <path d="M 270 110 L 310 280 L 280 290 L 252 180 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.5" />
-                      {/* 7 Antique Brass Center Buttons */}
-                      {[120, 150, 180, 210, 240, 270, 300].map((y) => (
-                        <circle key={y} cx="200" cy={y} r="4" fill={button.color} stroke="#FFF" strokeWidth="0.8" />
-                      ))}
-                      {/* Slit pockets */}
-                      <rect x="140" y="260" width="35" height="4" fill="#000" opacity="0.3" />
-                      <rect x="225" y="260" width="35" height="4" fill="#000" opacity="0.3" />
-                    </g>
-                  )}
-
-                  {garment.id === 'blouse' && (
-                    <g>
-                      {/* Princess-cut Designer Blouse */}
-                      <path
-                        d="M 150 110 Q 200 160 250 110 L 260 210 L 200 220 L 140 210 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-                      {/* Sleeves */}
-                      <path d="M 150 110 L 120 180 L 140 185 L 160 150 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.2" />
-                      <path d="M 250 110 L 280 180 L 260 185 L 240 150 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.2" />
-                      {/* Sweetheart Neck Border */}
-                      <path d="M 170 110 Q 200 155 230 110" fill="none" stroke="#C59A45" strokeWidth="2.5" />
-                      {/* Latkan Dori Details */}
-                      <circle cx="200" cy="225" r="4" fill="#C59A45" />
-                    </g>
-                  )}
-
-                  {garment.id === 'kurta' && (
-                    <g>
-                      {/* Long Artisanal Kurta */}
-                      <path
-                        d="M 140 110 L 180 95 L 220 95 L 260 110 L 280 420 L 200 425 L 120 420 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-                      {/* Placket */}
-                      <rect x="194" y="95" width="12" height="110" fill="#FFFFFF" opacity="0.25" stroke="#111" strokeWidth="0.8" />
-                      {/* Mandarin collar */}
-                      <rect x="178" y="86" width="44" height="12" rx="3" fill={fabric.color} stroke="#111" strokeWidth="1.2" />
-                      {/* Sleeves */}
-                      <path d="M 140 110 L 95 290 L 125 295 L 152 190 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.5" />
-                      <path d="M 260 110 L 305 290 L 275 295 L 248 190 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.5" />
-                      {/* Placket buttons */}
-                      {[115, 140, 165, 190].map((y) => (
-                        <circle key={y} cx="200" cy={y} r="3" fill={button.color} />
-                      ))}
-                    </g>
-                  )}
-
-                  {garment.id === 'shirt' && (
-                    <g>
-                      {/* Formal Shirt */}
-                      <path
-                        d="M 140 110 L 180 100 L 220 100 L 260 110 L 265 320 L 200 330 L 135 320 Z"
-                        fill={fabric.color}
-                        stroke="#16202E"
-                        strokeWidth="1.5"
-                      />
-                      {/* Collar points */}
-                      <polygon points="180,100 160,135 195,120" fill={fabric.color} stroke="#111" strokeWidth="1" />
-                      <polygon points="220,100 240,135 205,120" fill={fabric.color} stroke="#111" strokeWidth="1" />
-                      {/* Placket */}
-                      <rect x="195" y="100" width="10" height="225" fill="#FFFFFF" opacity="0.3" stroke="#111" strokeWidth="0.8" />
-                      {/* Sleeves */}
-                      <path d="M 140 110 L 95 285 L 120 290 L 148 180 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.5" />
-                      <path d="M 260 110 L 305 285 L 280 290 L 252 180 Z" fill={fabric.color} stroke="#16202E" strokeWidth="1.5" />
-                      {/* Buttons */}
-                      {[130, 160, 190, 220, 250, 280, 310].map((y) => (
-                        <circle key={y} cx="200" cy={y} r="3" fill={button.color} />
-                      ))}
-                    </g>
-                  )}
-                </svg>
-              ) : (
-                /* FABRIC WEAVE ZOOM PREVIEW */
-                <div style={{ textAlign: 'center', padding: 24 }}>
-                  <div
-                    style={{
-                      width: 220,
-                      height: 220,
-                      borderRadius: '50%',
-                      margin: '0 auto 16px',
-                      backgroundColor: fabric.color,
-                      border: '6px solid #FFFFFF',
-                      boxShadow: 'var(--shadow-lg)',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      color: '#FFFFFF',
-                      fontFamily: 'var(--font-display)',
-                      fontSize: 18,
-                      fontWeight: 600,
-                    }}
-                  >
-                    {fabric.category} Weave
-                  </div>
-                  <h3 style={{ fontSize: 20 }}>{fabric.name}</h3>
-                  <p style={{ color: 'var(--ink-muted)', fontSize: 14, maxWidth: 300, margin: '8px auto 0' }}>
-                    Macro texture visualization &bull; {fabric.hexName} &bull; ₹{fabric.pricePerMeter}/meter
-                  </p>
-                </div>
-              )}
-
-              {/* Watermark Logo */}
+              {/* Large Garment Silhouette Box */}
               <div
                 style={{
-                  position: 'absolute',
-                  bottom: 14,
-                  right: 18,
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 6,
-                  opacity: 0.8,
-                  fontSize: 12,
-                  fontWeight: 700,
-                  color: 'var(--ink-muted)',
+                  background: 'linear-gradient(180deg, #F9F6F0 0%, #EDE6D9 100%)',
+                  borderRadius: 'var(--radius-lg)',
+                  padding: '48px 24px',
+                  border: '1px solid var(--border)',
+                  marginBottom: 24,
+                  position: 'relative',
                 }}
               >
-                <img src="/images/logo.png" alt="logo" style={{ width: 18, height: 18 }} />
-                ThreadCraft Customizer
-              </div>
-            </div>
+                {/* Visual Garment Representation */}
+                <div
+                  style={{
+                    width: 170,
+                    height: 220,
+                    margin: '0 auto',
+                    borderRadius: 20,
+                    background: fabric.color,
+                    boxShadow: '0 16px 36px rgba(0,0,0,0.25)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#FFFFFF',
+                    position: 'relative',
+                    transition: 'background 0.3s ease',
+                  }}
+                >
+                  <span style={{ fontSize: 48 }}>🧥</span>
+                  <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 8 }}>
+                    {lapel}
+                  </div>
+                  <div style={{ fontSize: 10, opacity: 0.85, marginTop: 2 }}>
+                    {button.name}
+                  </div>
 
-            {/* Pricing Summary Card */}
-            <div
-              style={{
-                marginTop: 20,
-                padding: 16,
-                background: 'var(--brass-light)',
-                borderRadius: 'var(--radius-sm)',
-                border: '1px solid var(--brass-border)',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 12, color: 'var(--brass-dark)', fontWeight: 700 }}>ESTIMATED TOTAL (FABRIC + STITCHING)</div>
-                <div style={{ fontSize: 22, fontWeight: 700, color: 'var(--ink)' }}>
-                  ₹{estimatedTotal}
+                  {/* Monogram tag */}
+                  {monogram && (
+                    <div
+                      style={{
+                        position: 'absolute',
+                        top: 16,
+                        left: 16,
+                        fontFamily: 'var(--font-display)',
+                        fontWeight: 700,
+                        fontSize: 11,
+                        color: button.color,
+                        border: '1px solid currentColor',
+                        padding: '1px 5px',
+                        borderRadius: 3,
+                        letterSpacing: '0.1em',
+                      }}
+                    >
+                      {monogram}
+                    </div>
+                  )}
+
+                  {/* Stitched seam effect */}
+                  <div
+                    style={{
+                      position: 'absolute',
+                      inset: 8,
+                      border: '1px dashed rgba(255,255,255,0.3)',
+                      borderRadius: 14,
+                      pointerEvents: 'none',
+                    }}
+                  />
                 </div>
-                <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
-                  {garment.meters}m fabric (₹{estimatedFabricCost}) + Master Stitching (₹{garment.baseStitch})
+
+                <div style={{ marginTop: 20 }}>
+                  <h3 style={{ fontSize: 18, color: 'var(--ink)', marginBottom: 4, fontWeight: 700 }}>
+                    {garment.name}
+                  </h3>
+                  <div style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
+                    Fabric: <strong>{fabric.name}</strong> ({fabric.hexName})
+                  </div>
                 </div>
               </div>
 
-              <button onClick={handleProceedOrder} className="btn btn-primary">
-                Order This Design ✂️
+              {/* Price & Turnaround Summary Bar */}
+              <div
+                style={{
+                  background: 'var(--bg-subtle)',
+                  borderRadius: 'var(--radius-md)',
+                  padding: '16px 20px',
+                  display: 'flex',
+                  justifyContent: 'space-between',
+                  alignItems: 'center',
+                  marginBottom: 20,
+                  border: '1px solid var(--border)',
+                }}
+              >
+                <div style={{ textAlign: 'left' }}>
+                  <div style={{ fontSize: 11.5, textTransform: 'uppercase', color: 'var(--ink-muted)', fontWeight: 700 }}>
+                    Estimated Total
+                  </div>
+                  <div style={{ fontSize: 24, fontWeight: 700, color: 'var(--thread)', lineHeight: 1.1 }}>
+                    ₹{estimatedTotal.toLocaleString('en-IN')}
+                  </div>
+                  <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
+                    Fabric (₹{estimatedFabricCost}) + Hand-Stitching (₹{garment.baseStitch})
+                  </div>
+                </div>
+
+                <div style={{ textAlign: 'right' }}>
+                  <span className="badge badge--status-Ready" style={{ fontSize: 12 }}>
+                    ⚡ 3-4 Days Turnaround
+                  </span>
+                </div>
+              </div>
+
+              {/* Assign Master Tailor Dropdown */}
+              <div style={{ textAlign: 'left', marginBottom: 20 }}>
+                <label style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-muted)', display: 'block', marginBottom: 6 }}>
+                  Select Master Tailor for this Stitch
+                </label>
+                <select
+                  value={selectedTailorId}
+                  onChange={(e) => setSelectedTailorId(e.target.value)}
+                  style={{ width: '100%', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14 }}
+                >
+                  {tailors.map((t) => (
+                    <option key={t._id} value={t._id}>
+                      {t.user?.name} ({t.location?.city || 'Patna'}) — ★{t.ratingAverage || 4.9}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              {/* Action Button */}
+              <button
+                onClick={handleProceedOrder}
+                className="btn btn-primary btn-pill btn-lg"
+                style={{ width: '100%', boxShadow: '0 4px 16px var(--thread-glow)' }}
+              >
+                Proceed to Book Fitting &rarr;
               </button>
             </div>
           </div>
 
-          {/* RIGHT: Customization Controls */}
+          {/* Right Column: Customizer Controls & Measurement Inputs */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            {/* Step 1: Garment Silhouette */}
-            <div className="card" style={{ padding: 24 }}>
-              <div className="eyebrow">Step 1 &bull; Silhouette</div>
-              <h3 style={{ fontSize: 18, marginBottom: 14 }}>Select Garment Type</h3>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {/* Step 1: Garment Type */}
+            <div className="card" style={{ padding: 24, borderRadius: 'var(--radius-lg)', border: '1.5px solid var(--border)', background: '#FFFFFF' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <div className="tape-mark tape-mark--thread" style={{ width: 28, height: 28, fontSize: 13 }}>1</div>
+                <h3 style={{ fontSize: 18, fontWeight: 700 }}>Select Garment Silhouette</h3>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 10 }}>
                 {GARMENT_TYPES.map((g) => (
                   <button
                     key={g.id}
                     onClick={() => handleGarmentChange(g)}
                     style={{
-                      display: 'flex',
-                      justifyContent: 'space-between',
-                      alignItems: 'center',
-                      padding: '12px 16px',
+                      padding: '12px 10px',
                       borderRadius: 'var(--radius-sm)',
                       border: garment.id === g.id ? '2px solid var(--thread)' : '1px solid var(--border)',
-                      background: garment.id === g.id ? 'var(--thread-light)' : '#FFFFFF',
-                      textAlign: 'left',
+                      background: garment.id === g.id ? 'var(--thread-light)' : 'transparent',
+                      color: garment.id === g.id ? 'var(--thread)' : 'var(--ink)',
+                      fontWeight: garment.id === g.id ? 700 : 500,
+                      fontSize: 13,
                       cursor: 'pointer',
+                      textAlign: 'center',
                     }}
                   >
-                    <div>
-                      <div style={{ fontWeight: 700, fontSize: 14.5, color: 'var(--ink)' }}>{g.name}</div>
-                      <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Req. approx {g.meters} meters fabric</div>
-                    </div>
-                    <span style={{ fontWeight: 700, fontSize: 14, color: 'var(--thread)' }}>
-                      Stitching from ₹{g.baseStitch}
-                    </span>
+                    {g.name}
                   </button>
                 ))}
               </div>
             </div>
 
-            {/* Step 2: Pure Fabric Swatches */}
-            <div className="card" style={{ padding: 24 }}>
-              <div className="eyebrow">Step 2 &bull; Sourcing Fabric</div>
-              <h3 style={{ fontSize: 18, marginBottom: 14 }}>Choose Pure Fabric &amp; Weave</h3>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+            {/* Step 2: Fabric Sourcing */}
+            <div className="card" style={{ padding: 24, borderRadius: 'var(--radius-lg)', border: '1.5px solid var(--border)', background: '#FFFFFF' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <div className="tape-mark tape-mark--thread" style={{ width: 28, height: 28, fontSize: 13 }}>2</div>
+                <h3 style={{ fontSize: 18, fontWeight: 700 }}>Choose Luxury Fabric</h3>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                 {FABRICS.map((f) => (
-                  <button
+                  <div
                     key={f.id}
                     onClick={() => setFabric(f)}
                     style={{
-                      padding: 12,
-                      borderRadius: 'var(--radius-sm)',
-                      border: fabric.id === f.id ? '2px solid var(--brass)' : '1px solid var(--border)',
-                      background: fabric.id === f.id ? 'var(--brass-light)' : '#FFFFFF',
-                      textAlign: 'left',
-                      cursor: 'pointer',
                       display: 'flex',
-                      flexDirection: 'column',
-                      gap: 6,
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '12px 16px',
+                      borderRadius: 'var(--radius-sm)',
+                      border: fabric.id === f.id ? '2px solid var(--thread)' : '1px solid var(--border)',
+                      background: fabric.id === f.id ? 'var(--thread-light)' : 'transparent',
+                      cursor: 'pointer',
+                      transition: 'all 0.15s',
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                      <span
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                      <div
                         style={{
-                          width: 20,
-                          height: 20,
+                          width: 26,
+                          height: 26,
                           borderRadius: '50%',
-                          backgroundColor: f.color,
-                          border: '1px solid rgba(0,0,0,0.2)',
-                          display: 'inline-block',
-                          flexShrink: 0,
+                          background: f.color,
+                          border: '1px solid var(--border)',
                         }}
                       />
-                      <span style={{ fontWeight: 700, fontSize: 13, color: 'var(--ink)' }}>{f.hexName}</span>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>{f.name}</div>
+                        <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{f.hexName} &bull; {f.category}</div>
+                      </div>
                     </div>
-                    <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>{f.name}</div>
-                    <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brass-dark)' }}>
-                      ₹{f.pricePerMeter} / meter
+                    <div style={{ fontSize: 13.5, fontWeight: 700, color: 'var(--thread)' }}>
+                      ₹{f.pricePerMeter}/m
                     </div>
-                  </button>
+                  </div>
                 ))}
               </div>
             </div>
 
-            {/* Step 3: Collar / Lapel & Cuffs */}
-            <div className="card" style={{ padding: 24 }}>
-              <div className="eyebrow">Step 3 &bull; Collar &amp; Accents</div>
-              <h3 style={{ fontSize: 18, marginBottom: 14 }}>Tailored Lapel / Collar Cut</h3>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
-                {(LAPEL_STYLES[garment.id] || []).map((l) => (
-                  <button
-                    key={l}
-                    onClick={() => setLapel(l)}
-                    className={`btn btn-sm ${lapel === l ? 'btn-primary' : 'btn-outline'}`}
-                  >
-                    {l}
-                  </button>
-                ))}
+            {/* Step 3: Styling Accents & Monogram */}
+            <div className="card" style={{ padding: 24, borderRadius: 'var(--radius-lg)', border: '1.5px solid var(--border)', background: '#FFFFFF' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 16 }}>
+                <div className="tape-mark tape-mark--thread" style={{ width: 28, height: 28, fontSize: 13 }}>3</div>
+                <h3 style={{ fontSize: 18, fontWeight: 700 }}>Collar, Lapel &amp; Buttons</h3>
               </div>
 
-              <div className="eyebrow" style={{ marginTop: 10 }}>Buttons &amp; Fastenings</div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 8, marginTop: 8 }}>
-                {BUTTON_OPTIONS.map((b) => (
-                  <button
-                    key={b.id}
-                    onClick={() => setButton(b)}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: 6,
-                      border: button.id === b.id ? '2px solid var(--ink)' : '1px solid var(--border)',
-                      background: button.id === b.id ? 'var(--bg-subtle)' : '#FFFFFF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 8,
-                      cursor: 'pointer',
-                      fontSize: 12.5,
-                      fontWeight: 600,
-                    }}
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14, marginBottom: 16 }}>
+                <div>
+                  <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+                    Lapel / Collar Style
+                  </label>
+                  <select
+                    value={lapel}
+                    onChange={(e) => setLapel(e.target.value)}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 13.5 }}
                   >
-                    <span style={{ width: 14, height: 14, borderRadius: '50%', background: b.color, border: '1px solid #CCC' }} />
-                    {b.name}
-                  </button>
-                ))}
+                    {(LAPEL_STYLES[garment.id] || []).map((l) => (
+                      <option key={l} value={l}>{l}</option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+                    Button Type
+                  </label>
+                  <select
+                    value={button.id}
+                    onChange={(e) => setButton(BUTTON_OPTIONS.find((b) => b.id === e.target.value) || button)}
+                    style={{ width: '100%', padding: '9px 12px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 13.5 }}
+                  >
+                    {BUTTON_OPTIONS.map((b) => (
+                      <option key={b.id} value={b.id}>{b.name}</option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
-              <div className="field" style={{ marginTop: 18, marginBottom: 0 }}>
-                <label>Custom Monogram Embroidery (Initials)</label>
+              <div>
+                <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+                  Custom Embroidered Monogram (Initials)
+                </label>
                 <input
                   type="text"
                   maxLength={4}
+                  placeholder="e.g. TC"
                   value={monogram}
                   onChange={(e) => setMonogram(e.target.value.toUpperCase())}
-                  placeholder="e.g. PKB"
-                  style={{ textTransform: 'uppercase', letterSpacing: '0.2em', fontWeight: 700 }}
+                  style={{ width: 140, padding: '8px 12px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14, fontWeight: 700, letterSpacing: '0.1em' }}
                 />
               </div>
             </div>
 
-            {/* Step 4: Assign Master Tailor */}
-            <div className="card" style={{ padding: 24 }}>
-              <div className="eyebrow">Step 4 &bull; Tailor Assignment</div>
-              <h3 style={{ fontSize: 18, marginBottom: 14 }}>Select Craftsman for Stitching</h3>
-              <select
-                value={selectedTailorId}
-                onChange={(e) => setSelectedTailorId(e.target.value)}
-                style={{
-                  width: '100%',
-                  padding: '12px 14px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1.5px solid var(--border)',
-                  fontSize: 14.5,
-                  fontWeight: 600,
-                  color: 'var(--ink)',
-                  background: '#FFFFFF',
-                  marginBottom: 16,
-                }}
-              >
-                {tailors.map((t) => (
-                  <option key={t._id} value={t._id}>
-                    {t.user?.name} — {t.location?.city} (★ {t.ratingAverage || 4.8})
-                  </option>
-                ))}
-              </select>
+            {/* Step 4: 9-Point Anatomical Measurements */}
+            <div className="card" style={{ padding: 24, borderRadius: 'var(--radius-lg)', border: '1.5px solid var(--border)', background: '#FFFFFF' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <div className="tape-mark tape-mark--thread" style={{ width: 28, height: 28, fontSize: 13 }}>4</div>
+                  <h3 style={{ fontSize: 18, fontWeight: 700 }}>Custom Measurements</h3>
+                </div>
 
-              <button onClick={handleProceedOrder} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-                Proceed with Configured Outfit &rarr;
-              </button>
+                {/* Unit Switcher */}
+                <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 'var(--radius-pill)', overflow: 'hidden' }}>
+                  <button
+                    onClick={() => setUnit('inches')}
+                    style={{
+                      padding: '4px 12px',
+                      background: unit === 'inches' ? 'var(--thread)' : 'transparent',
+                      color: unit === 'inches' ? '#FFFFFF' : 'var(--ink-secondary)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    Inches
+                  </button>
+                  <button
+                    onClick={() => setUnit('cm')}
+                    style={{
+                      padding: '4px 12px',
+                      background: unit === 'cm' ? 'var(--thread)' : 'transparent',
+                      color: unit === 'cm' ? '#FFFFFF' : 'var(--ink-secondary)',
+                      fontSize: 12,
+                      fontWeight: 700,
+                    }}
+                  >
+                    CM
+                  </button>
+                </div>
+              </div>
+
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Chest / Bust</label>
+                  <input
+                    type="number"
+                    value={measurements.chest}
+                    onChange={(e) => setMeasurements({ ...measurements, chest: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Waist</label>
+                  <input
+                    type="number"
+                    value={measurements.waist}
+                    onChange={(e) => setMeasurements({ ...measurements, waist: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Hip</label>
+                  <input
+                    type="number"
+                    value={measurements.hip}
+                    onChange={(e) => setMeasurements({ ...measurements, hip: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Shoulder Width</label>
+                  <input
+                    type="number"
+                    value={measurements.shoulder}
+                    onChange={(e) => setMeasurements({ ...measurements, shoulder: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Sleeve Length</label>
+                  <input
+                    type="number"
+                    value={measurements.sleeveLength}
+                    onChange={(e) => setMeasurements({ ...measurements, sleeveLength: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
+                  />
+                </div>
+                <div>
+                  <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Inseam / Length</label>
+                  <input
+                    type="number"
+                    value={measurements.inseam}
+                    onChange={(e) => setMeasurements({ ...measurements, inseam: Number(e.target.value) })}
+                    style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
+                  />
+                </div>
+              </div>
+
+              <div style={{ marginTop: 14, fontSize: 12, color: 'var(--ink-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
+                <span>💡</span>
+                <span>Prefer a home visit? You can opt for a master tailor doorstep measurement session during checkout.</span>
+              </div>
             </div>
           </div>
         </div>

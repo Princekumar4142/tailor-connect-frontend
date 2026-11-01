@@ -37,16 +37,33 @@ export default function Login() {
   return (
     <div style={{ background: 'var(--bg)', minHeight: 'calc(100vh - 140px)', padding: '54px 24px' }}>
       <div className="container" style={{ maxWidth: 460 }}>
+        {/* Brand Header */}
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
-          <img src="/images/logo.png" alt="Logo" style={{ width: 44, height: 44, marginBottom: 10, objectFit: 'contain' }} />
-          <div className="eyebrow" style={{ justifyContent: 'center' }}>Welcome back</div>
-          <h1 style={{ fontSize: 30, marginTop: 4 }}>Log in to ThreadCraft</h1>
+          <div
+            style={{
+              width: 50,
+              height: 50,
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, var(--thread) 0%, var(--thread-dark) 100%)',
+              color: '#FFFFFF',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 24,
+              marginBottom: 12,
+              boxShadow: '0 4px 12px var(--thread-glow)',
+            }}
+          >
+            ✂️
+          </div>
+          <div className="eyebrow" style={{ justifyContent: 'center' }}>Welcome Back</div>
+          <h1 style={{ fontSize: 30, marginTop: 4, fontWeight: 700 }}>Log In to TailorConnect</h1>
           <p style={{ color: 'var(--ink-muted)', fontSize: 14 }}>Access your bespoke orders &amp; tailoring dashboard</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="card" style={{ padding: 32, border: '1.5px solid var(--border)' }}>
+        <form onSubmit={handleSubmit} className="card" style={{ padding: 32, borderRadius: 'var(--radius-xl)', border: '1.5px solid var(--border)', background: '#FFFFFF', boxShadow: 'var(--shadow-md)' }}>
           {error && (
-            <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: 12, borderRadius: 8, fontSize: 13.5, marginBottom: 16 }}>
+            <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: 12, borderRadius: 'var(--radius-sm)', fontSize: 13.5, marginBottom: 16 }}>
               {error}
             </div>
           )}
@@ -61,51 +78,37 @@ export default function Login() {
             <input type="password" name="password" required value={form.password} onChange={handleChange} placeholder="••••••••" />
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
-            {loading ? 'Authenticating…' : 'Log in &rarr;'}
+          <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
+            {loading ? 'Authenticating…' : 'Log In &rarr;'}
           </button>
 
-          {/* Quick Demo Logins for Instant Testing */}
+          <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+            Don't have an account? <Link to="/register" style={{ color: 'var(--thread)', fontWeight: 700 }}>Create an account</Link>
+          </div>
+
+          {/* Instant Quick Demo logins */}
           <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px dashed var(--border)' }}>
-            <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', marginBottom: 10, textAlign: 'center' }}>
-              Instant Demo Access (Password: password123)
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', marginBottom: 10, textAlign: 'center' }}>
+              One-Click Demo Access
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('customer@demo.com')}
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm btn-pill"
               >
-                👤 Demo Customer
+                👤 Customer Demo
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('ramesh@demo.com')}
-                className="btn btn-secondary btn-sm"
+                className="btn btn-secondary btn-sm btn-pill"
               >
-                ✂️ Ramesh (Suits)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('anjali@demo.com')}
-                className="btn btn-brass btn-sm"
-              >
-                🥻 Anjali (Bridal)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickLogin('suresh@demo.com')}
-                className="btn btn-outline btn-sm"
-              >
-                🏢 Suresh (Uniforms)
+                ✂️ Master Tailor
               </button>
             </div>
           </div>
         </form>
-
-        <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14.5, color: 'var(--ink-muted)' }}>
-          Don't have an account yet? <Link to="/register" style={{ color: 'var(--thread)', fontWeight: 600 }}>Join ThreadCraft</Link>
-        </p>
       </div>
     </div>
   );

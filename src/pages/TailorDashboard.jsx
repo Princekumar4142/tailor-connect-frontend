@@ -106,7 +106,7 @@ export default function TailorDashboard() {
             <div className="eyebrow">Artisan Workshop Portal</div>
             <h1 style={{ fontSize: 32, marginTop: 4 }}>Workshop: {tailor?.user?.name || 'Master Tailor'}</h1>
             <p style={{ color: 'var(--ink-muted)', fontSize: 14.5, margin: 0 }}>
-              Manage customer commissions, fulfill garment milestones, and maintain your Slide 9 professional credentials.
+              Manage customer commissions, fulfill garment milestones, and maintain your artisan profile credentials.
             </p>
           </div>
 
@@ -128,7 +128,7 @@ export default function TailorDashboard() {
             onClick={() => setActiveTab('profile')}
             className={`btn btn-sm ${activeTab === 'profile' ? 'btn-primary' : 'btn-outline'}`}
           >
-            ✏️ Slide 9 Profile Editor
+            ✏️ Profile &amp; Storefront Editor
           </button>
           <button
             onClick={() => setActiveTab('earnings')}

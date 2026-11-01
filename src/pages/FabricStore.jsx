@@ -84,9 +84,9 @@ export default function FabricStore() {
           >
             <span style={{ fontSize: 32 }}>🧶</span>
             <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brass-dark)' }}>DECK MONETIZATION METRIC</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>20.7% of Platform GMV</div>
-              <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Slide 6: ₹30,000 monthly fabric revenue</div>
+              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brass-dark)' }}>PURE SOURCING GUARANTEE</div>
+              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>100% Certified Mills</div>
+              <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Free meter calculator &amp; direct delivery</div>
             </div>
           </div>
         </div>

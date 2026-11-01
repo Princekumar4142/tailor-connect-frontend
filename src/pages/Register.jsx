@@ -37,11 +37,27 @@ export default function Register() {
     <div style={{ background: 'var(--bg)', minHeight: 'calc(100vh - 140px)', padding: '54px 24px' }}>
       <div className="container" style={{ maxWidth: 480 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <img src="/images/logo.png" alt="Logo" style={{ width: 44, height: 44, marginBottom: 8, objectFit: 'contain' }} />
-          <div className="eyebrow" style={{ justifyContent: 'center' }}>Slide 3 &bull; Onboarding</div>
-          <h1 style={{ fontSize: 30, marginTop: 4 }}>Join ThreadCraft</h1>
+          <div
+            style={{
+              width: 50,
+              height: 50,
+              borderRadius: '14px',
+              background: 'linear-gradient(135deg, var(--thread) 0%, var(--thread-dark) 100%)',
+              color: '#FFFFFF',
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: 24,
+              marginBottom: 12,
+              boxShadow: '0 4px 12px var(--thread-glow)',
+            }}
+          >
+            ✂️
+          </div>
+          <div className="eyebrow" style={{ justifyContent: 'center' }}>Get Started</div>
+          <h1 style={{ fontSize: 30, marginTop: 4, fontWeight: 700 }}>Join TailorConnect</h1>
           <p style={{ color: 'var(--ink-muted)', fontSize: 14 }}>
-            {role === 'customer' ? 'Commission custom bespoke garments & alterations' : 'Digital storefront & order management for master tailors'}
+            {role === 'customer' ? 'Bespoke custom tailoring & precision alterations' : 'Digital storefront & order management for master tailors'}
           </p>
         </div>
 
@@ -50,24 +66,24 @@ export default function Register() {
           <button
             type="button"
             onClick={() => setRole('customer')}
-            className={role === 'customer' ? 'btn btn-primary' : 'btn btn-outline'}
-            style={{ flex: 1 }}
+            className={role === 'customer' ? 'btn btn-primary btn-pill' : 'btn btn-outline btn-pill'}
+            style={{ flex: 1, fontSize: 13 }}
           >
             👤 I Need Custom Stitching
           </button>
           <button
             type="button"
             onClick={() => setRole('tailor')}
-            className={role === 'tailor' ? 'btn btn-secondary' : 'btn btn-outline'}
-            style={{ flex: 1 }}
+            className={role === 'tailor' ? 'btn btn-secondary btn-pill' : 'btn btn-outline btn-pill'}
+            style={{ flex: 1, fontSize: 13 }}
           >
             ✂️ I am a Master Tailor
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="card" style={{ padding: 32, border: '1.5px solid var(--border)' }}>
+        <form onSubmit={handleSubmit} className="card" style={{ padding: 32, borderRadius: 'var(--radius-xl)', border: '1.5px solid var(--border)', background: '#FFFFFF', boxShadow: 'var(--shadow-md)' }}>
           {error && (
-            <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: 12, borderRadius: 8, fontSize: 13.5, marginBottom: 16 }}>
+            <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: 12, borderRadius: 'var(--radius-sm)', fontSize: 13.5, marginBottom: 16 }}>
               {error}
             </div>
           )}
@@ -94,24 +110,25 @@ export default function Register() {
                 <option value="Patna">Patna</option>
                 <option value="Bhagalpur">Bhagalpur</option>
                 <option value="Ranchi">Ranchi</option>
-                <option value="Delhi">Delhi</option>
+                <option value="Kolkata">Kolkata</option>
+                <option value="New Delhi">New Delhi</option>
               </select>
             </div>
           </div>
 
           <div className="field">
             <label>Create Password</label>
-            <input type="password" name="password" required minLength={6} value={form.password} onChange={handleChange} placeholder="At least 6 characters" />
+            <input type="password" name="password" required value={form.password} onChange={handleChange} placeholder="••••••••" />
           </div>
 
-          <button type="submit" className="btn btn-primary" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
-            {loading ? 'Creating account…' : `Register as ${role === 'customer' ? 'Customer' : 'Tailor Workshop'}`}
+          <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
+            {loading ? 'Creating Account…' : 'Create Account &rarr;'}
           </button>
-        </form>
 
-        <p style={{ marginTop: 20, textAlign: 'center', fontSize: 14.5, color: 'var(--ink-muted)' }}>
-          Already registered? <Link to="/login" style={{ color: 'var(--thread)', fontWeight: 600 }}>Log in</Link>
-        </p>
+          <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
+            Already have an account? <Link to="/login" style={{ color: 'var(--thread)', fontWeight: 700 }}>Log In</Link>
+          </div>
+        </form>
       </div>
     </div>
   );

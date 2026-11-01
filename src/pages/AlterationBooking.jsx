@@ -123,8 +123,8 @@ export default function AlterationBooking() {
       <div className="container" style={{ maxWidth: 980 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 36 }}>
-          <div className="eyebrow">Slide 12 Feature &bull; Express Alterations</div>
-          <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 42px)', marginTop: 8, marginBottom: 12 }}>
+          <div className="eyebrow" style={{ justifyContent: 'center' }}>Fast Turnaround Service</div>
+          <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 42px)', marginTop: 8, marginBottom: 12, fontWeight: 700 }}>
             Precision Doorstep Alteration Services
           </h1>
           <p style={{ color: 'var(--ink-secondary)', fontSize: 16, maxWidth: 640, margin: '0 auto' }}>

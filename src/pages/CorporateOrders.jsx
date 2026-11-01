@@ -64,7 +64,7 @@ export default function CorporateOrders() {
       <div className="container">
         {/* Header */}
         <div style={{ maxWidth: 760, marginBottom: 36 }}>
-          <div className="eyebrow">Slide 6 Business Pillar &bull; B2B Institutional Orders</div>
+          <div className="eyebrow">B2B Institutional Solutions</div>
           <h1 style={{ fontSize: 'clamp(28px, 3.8vw, 42px)', marginTop: 8, marginBottom: 12 }}>
             Corporate &amp; Institutional Bulk Tailoring
           </h1>

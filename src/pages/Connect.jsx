@@ -17,7 +17,7 @@ export default function Connect() {
       <div className="container" style={{ maxWidth: 960 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <div className="eyebrow">Slide 13 &bull; Contact Information</div>
+          <div className="eyebrow" style={{ justifyContent: 'center' }}>Concierge &amp; Support</div>
           <h1 style={{ fontSize: 'clamp(30px, 4vw, 44px)', marginTop: 8, marginBottom: 12 }}>
             Connect With Us
           </h1>

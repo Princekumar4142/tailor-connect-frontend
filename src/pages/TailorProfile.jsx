@@ -177,7 +177,7 @@ export default function TailorProfile() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
             {/* 1. Professional Summary */}
             <div className="card" style={{ padding: 28 }}>
-              <div className="eyebrow">Slide 9 &bull; Section 2</div>
+              <div className="eyebrow">Master Artisan Bio</div>
               <h2 style={{ fontSize: 20, marginBottom: 12 }}>Professional Summary</h2>
               <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5, lineHeight: 1.65 }}>
                 {tailor.professionalSummary || 'Experienced custom tailor offering bespoke menswear, ethnic wear, and alterations with precision craftsmanship.'}
@@ -191,7 +191,7 @@ export default function TailorProfile() {
 
             {/* 2. Services Offered & Rates */}
             <div className="card" style={{ padding: 28 }}>
-              <div className="eyebrow">Slide 9 &bull; Section 3</div>
+              <div className="eyebrow">Bespoke Services &amp; Rates</div>
               <h2 style={{ fontSize: 20, marginBottom: 16 }}>Services Offered</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
                 {tailor.servicesOffered?.map((s) => (
@@ -247,7 +247,7 @@ export default function TailorProfile() {
 
             {/* 3. Skills and Expertise */}
             <div className="card" style={{ padding: 28 }}>
-              <div className="eyebrow">Slide 9 &bull; Section 4</div>
+              <div className="eyebrow">Skills &amp; Techniques</div>
               <h2 style={{ fontSize: 20, marginBottom: 14 }}>Skills and Expertise</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
                 {tailor.skills?.map((skill) => (
@@ -288,7 +288,7 @@ export default function TailorProfile() {
             <div className="grid-2">
               {/* Education & Training */}
               <div className="card" style={{ padding: 24 }}>
-                <div className="eyebrow">Slide 9 &bull; Section 5</div>
+                <div className="eyebrow">Turnaround Commitment</div>
                 <h3 style={{ fontSize: 18, marginBottom: 12 }}>Education &amp; Training</h3>
                 {tailor.education?.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -308,7 +308,7 @@ export default function TailorProfile() {
 
               {/* Certifications and Awards */}
               <div className="card" style={{ padding: 24 }}>
-                <div className="eyebrow">Slide 9 &bull; Section 7</div>
+                <div className="eyebrow">Payment &amp; Guarantee</div>
                 <h3 style={{ fontSize: 18, marginBottom: 12 }}>Certifications &amp; Awards</h3>
                 {tailor.certifications?.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -329,7 +329,7 @@ export default function TailorProfile() {
 
             {/* 5. Equipment and Software */}
             <div className="card" style={{ padding: 28 }}>
-              <div className="eyebrow">Slide 9 &bull; Section 6</div>
+              <div className="eyebrow">Atelier Machinery &amp; Tools</div>
               <h2 style={{ fontSize: 20, marginBottom: 14 }}>Equipment &amp; Atelier Machinery</h2>
               {tailor.equipment?.length > 0 ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
@@ -394,7 +394,7 @@ export default function TailorProfile() {
 
             {/* 7. Testimonials & Verified Reviews */}
             <div className="card" style={{ padding: 28 }}>
-              <div className="eyebrow">Slide 9 &bull; Section 8</div>
+              <div className="eyebrow">Lookbook &amp; Portfolios</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
                 <h2 style={{ fontSize: 20 }}>Customer Testimonials ({reviews.length})</h2>
                 <div style={{ fontSize: 16, fontWeight: 700, color: 'var(--brass-dark)' }}>
@@ -491,7 +491,7 @@ export default function TailorProfile() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {/* Contact Information Card */}
             <div className="card" style={{ padding: 24, position: 'sticky', top: 90 }}>
-              <div className="eyebrow">Slide 9 &bull; Section 1</div>
+              <div className="eyebrow">Workshop &amp; Contact</div>
               <h3 style={{ fontSize: 18, marginBottom: 14 }}>Contact Information</h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14, marginBottom: 20 }}>
@@ -566,7 +566,7 @@ export default function TailorProfile() {
               ✕
             </button>
 
-            <div className="eyebrow">Slide 12 Service</div>
+            <div className="eyebrow">Doorstep Fitting</div>
             <h2 style={{ fontSize: 22, marginBottom: 8 }}>Schedule At-Home Measurement</h2>
             <p style={{ fontSize: 13.5, color: 'var(--ink-muted)', marginBottom: 20 }}>
               A certified technician or {tailor.user?.name} will visit your residence with measuring tapes, collar guides, and fabric swatches.

@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
+import TailorCard from '../components/TailorCard';
 
-const CITIES = ['All Cities', 'Bhagalpur', 'Patna', 'Ranchi', 'Delhi'];
-const SERVICES = ['All Services', 'Custom Stitching', 'Suits & Blazers', 'Women Clothing', 'Alterations', 'Fabric Sourcing', 'Home Measurements'];
+const CITIES = ['All Cities', 'Patna', 'Bhagalpur', 'Ranchi', 'Kolkata', 'New Delhi'];
+const SERVICES = ['All Services', 'Bespoke Suits', 'Custom Shirts', 'Ethnic & Sherwani', 'Bridal Couture', 'Alterations', 'Home Measurements'];
 
 export default function TailorList() {
-  const [searchParams, setSearchParams] = useSearchParams();
+  const [searchParams] = useSearchParams();
   const [tailors, setTailors] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -38,19 +39,19 @@ export default function TailorList() {
     <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '40px 0 80px' }}>
       <div className="container">
         {/* Header */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', flexWrap: 'wrap', gap: 16, marginBottom: 32 }}>
           <div>
-            <div className="eyebrow">Slide 9 &bull; Tailor Directory</div>
-            <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 40px)', marginTop: 8, marginBottom: 8 }}>
+            <div className="eyebrow">Artisan Marketplace</div>
+            <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 42px)', marginTop: 8, marginBottom: 8, fontWeight: 700 }}>
               Find Certified Master Tailors
             </h1>
-            <p style={{ color: 'var(--ink-secondary)', fontSize: 16, maxWidth: 640 }}>
-              Browse verified artisans, bespoke cutters, and alteration specialists in your city. Compare portfolios, turnaround times, and verified customer testimonials.
+            <p style={{ color: 'var(--ink-secondary)', fontSize: 16, maxWidth: 640, margin: 0 }}>
+              Browse verified artisans, bespoke cutters, and alteration specialists in your city. Compare portfolios, turnaround times, and verified client testimonials.
             </p>
           </div>
 
-          <Link to="/virtual-try-on" className="btn btn-primary">
-            ✨ Launch Virtual Try-On
+          <Link to="/virtual-try-on" className="btn btn-primary btn-pill">
+            🎨 Open 3D Custom Studio
           </Link>
         </div>
 
@@ -58,39 +59,41 @@ export default function TailorList() {
         <div
           className="card"
           style={{
-            padding: '18px 24px',
+            padding: '20px 24px',
             marginBottom: 36,
             display: 'flex',
             gap: 16,
             flexWrap: 'wrap',
             alignItems: 'center',
             background: '#FFFFFF',
+            borderRadius: 'var(--radius-lg)',
             border: '1.5px solid var(--border)',
+            boxShadow: 'var(--shadow-sm)',
           }}
         >
           {/* Search */}
           <div style={{ flex: 1.5, minWidth: 200 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>
-              Search Tailor or Skill
+            <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+              Search Tailor or Garment
             </label>
             <input
               type="text"
-              placeholder="e.g. Ramesh, Sherwani, Blouse, Canvas..."
+              placeholder="e.g. Ramesh, Sherwani, Linen Suit, Blouse..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              style={{ width: '100%', padding: '8px 12px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 14 }}
+              style={{ width: '100%', padding: '10px 14px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14 }}
             />
           </div>
 
           {/* City */}
           <div style={{ flex: 1, minWidth: 150 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>
+            <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
               City
             </label>
             <select
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 14 }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14 }}
             >
               {CITIES.map((c) => (
                 <option key={c} value={c}>{c}</option>
@@ -99,14 +102,14 @@ export default function TailorList() {
           </div>
 
           {/* Service */}
-          <div style={{ flex: 1, minWidth: 170 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>
-              Specialty Service
+          <div style={{ flex: 1, minWidth: 160 }}>
+            <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+              Service Specialization
             </label>
             <select
               value={service}
               onChange={(e) => setService(e.target.value)}
-              style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 14 }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14 }}
             >
               {SERVICES.map((s) => (
                 <option key={s} value={s}>{s}</option>
@@ -114,44 +117,62 @@ export default function TailorList() {
             </select>
           </div>
 
-          {/* Rating */}
-          <div style={{ minWidth: 130 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 4 }}>
-              Minimum Rating
+          {/* Minimum Rating */}
+          <div style={{ flex: 0.8, minWidth: 130 }}>
+            <label style={{ fontSize: 11.5, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+              Min Rating
             </label>
             <select
               value={minRating}
               onChange={(e) => setMinRating(e.target.value)}
-              style={{ width: '100%', padding: '8px 10px', borderRadius: 6, border: '1px solid var(--border)', fontSize: 14 }}
+              style={{ width: '100%', padding: '10px 12px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14 }}
             >
               <option value="0">All Ratings</option>
-              <option value="4.5">★ 4.5 &amp; up</option>
-              <option value="4.8">★ 4.8 &amp; up</option>
+              <option value="4.5">★ 4.5 &amp; above</option>
+              <option value="4.0">★ 4.0 &amp; above</option>
             </select>
           </div>
+
+          {/* Reset Filters */}
+          {(city !== 'All Cities' || service !== 'All Services' || search || minRating !== '0') && (
+            <div style={{ alignSelf: 'flex-end', paddingBottom: 2 }}>
+              <button
+                onClick={() => {
+                  setCity('All Cities');
+                  setService('All Services');
+                  setSearch('');
+                  setMinRating('0');
+                }}
+                className="btn btn-ghost btn-sm"
+                style={{ color: 'var(--thread)', fontWeight: 700 }}
+              >
+                Reset
+              </button>
+            </div>
+          )}
         </div>
 
-        {/* Results Counter */}
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-          <span style={{ fontSize: 14, color: 'var(--ink-muted)' }}>
-            Showing <strong>{tailors.length}</strong> master tailors available
-          </span>
-          <span style={{ fontSize: 12, color: 'var(--success)', fontWeight: 600 }}>
-            ✓ Platform Mediated Delivery Guarantee
-          </span>
-        </div>
-
-        {/* Tailors Grid */}
+        {/* Tailor Grid */}
         {loading ? (
-          <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--ink-muted)' }}>
-            Loading tailors...
+          <div style={{ textAlign: 'center', padding: '80px 0' }}>
+            <div style={{ fontSize: 32, marginBottom: 12 }}>✂️</div>
+            <p style={{ color: 'var(--ink-muted)', fontSize: 16 }}>Loading certified master tailors...</p>
           </div>
         ) : tailors.length === 0 ? (
-          <div className="card" style={{ padding: 48, textAlign: 'center' }}>
-            <div style={{ fontSize: 32, marginBottom: 12 }}>🧵</div>
-            <h3 style={{ fontSize: 20, marginBottom: 8 }}>No tailors found matching your criteria</h3>
-            <p style={{ color: 'var(--ink-muted)', marginBottom: 20 }}>
-              Try clearing your filters or selecting "All Cities".
+          <div
+            className="card"
+            style={{
+              textAlign: 'center',
+              padding: '60px 24px',
+              borderRadius: 'var(--radius-lg)',
+              border: '1.5px dashed var(--border-strong)',
+              background: '#FFFFFF',
+            }}
+          >
+            <div style={{ fontSize: 42, marginBottom: 16 }}>🧵</div>
+            <h3 style={{ fontSize: 20, marginBottom: 8 }}>No master tailors match your filter criteria</h3>
+            <p style={{ color: 'var(--ink-muted)', maxWidth: 460, margin: '0 auto 20px' }}>
+              Try broadening your city or service selection to see more artisanal partners.
             </p>
             <button
               onClick={() => {
@@ -160,89 +181,21 @@ export default function TailorList() {
                 setSearch('');
                 setMinRating('0');
               }}
-              className="btn btn-outline"
+              className="btn btn-primary btn-pill"
             >
-              Reset Filters
+              Clear All Filters
             </button>
           </div>
         ) : (
-          <div className="grid-3">
-            {tailors.map((tailor) => (
-              <div
-                key={tailor._id}
-                className="card card-lift"
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  padding: 24,
-                  border: '1.5px solid var(--border)',
-                }}
-              >
-                {/* Tailor Header */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 12 }}>
-                  <div>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                      <h3 style={{ fontSize: 19, color: 'var(--ink)' }}>{tailor.user?.name}</h3>
-                      {tailor.isVerified && (
-                        <span title="Verified Tailor" style={{ color: 'var(--success)', fontSize: 16 }}>✓</span>
-                      )}
-                    </div>
-                    <div style={{ fontSize: 13, color: 'var(--ink-muted)', marginTop: 2 }}>
-                      📍 {tailor.location?.city || 'Bhagalpur'}, {tailor.location?.state || 'Bihar'}
-                    </div>
-                  </div>
-
-                  <span className="tape-badge">
-                    ★ {tailor.ratingAverage?.toFixed(1) || '4.8'} ({tailor.ratingCount || 0})
-                  </span>
-                </div>
-
-                <p style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.5, flex: 1, marginBottom: 16 }}>
-                  {tailor.professionalSummary?.slice(0, 115)}...
-                </p>
-
-                {/* Specialties tags */}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 16 }}>
-                  {tailor.specialties?.slice(0, 3).map((spec) => (
-                    <span key={spec} className="badge" style={{ fontSize: 11.5 }}>
-                      {spec}
-                    </span>
-                  ))}
-                  {tailor.atHomeVisitAvailable && (
-                    <span className="badge" style={{ background: '#FEF9EB', color: '#B45309', fontSize: 11 }}>
-                      🏡 Home Visit
-                    </span>
-                  )}
-                </div>
-
-                {/* Rates & CTA */}
-                <div
-                  style={{
-                    paddingTop: 16,
-                    borderTop: '1px dashed var(--border)',
-                    display: 'flex',
-                    justifyContent: 'space-between',
-                    alignItems: 'center',
-                  }}
-                >
-                  <div>
-                    <span style={{ fontSize: 11, color: 'var(--ink-muted)', display: 'block' }}>Stitching starts</span>
-                    <strong style={{ fontSize: 18, color: 'var(--thread)' }}>
-                      ₹{tailor.pricing?.customStitchingStartsAt || 550}
-                    </strong>
-                  </div>
-
-                  <div style={{ display: 'flex', gap: 8 }}>
-                    <Link to={`/tailors/${tailor._id}`} className="btn btn-outline btn-sm">
-                      View Profile
-                    </Link>
-                    <Link to={`/order/new/${tailor._id}`} className="btn btn-primary btn-sm">
-                      Hire Now ✂️
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            ))}
+          <div>
+            <div style={{ marginBottom: 18, fontSize: 14, color: 'var(--ink-muted)', fontWeight: 600 }}>
+              Showing {tailors.length} certified master tailors
+            </div>
+            <div className="grid-3">
+              {tailors.map((tailor) => (
+                <TailorCard key={tailor._id} tailor={tailor} />
+              ))}
+            </div>
           </div>
         )}
       </div>
