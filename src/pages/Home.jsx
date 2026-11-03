@@ -2,49 +2,42 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
 import TailorCard from '../components/TailorCard';
+import { TRYON_FABRICS } from '../components/ARCameraTryOn';
 
 const CATEGORIES = [
-  { id: 'suits', icon: '🤵', title: "Suits & Blazers", sub: '2-Piece & 3-Piece Bespoke', link: '/tailors?service=Suits' },
+  { id: 'suits', icon: '🤵', title: "Suits & Blazers", sub: '2 & 3-Piece Bespoke', link: '/tailors?service=Suits' },
   { id: 'women', icon: '👗', title: "Women's Couture", sub: 'Blouses, Lehengas & Gowns', link: '/tailors?service=Couture' },
-  { id: 'shirts', icon: '👔', title: "Shirts & Trousers", sub: 'Formal & Casual Handcrafted', link: '/tailors?service=Shirts' },
-  { id: 'ethnic', icon: '🥻', title: "Kurta & Sherwani", sub: 'Festive & Wedding Ensembles', link: '/tailors?service=Ethnic' },
-  { id: 'alter', icon: '✂️', title: "Express Alterations", sub: 'Hemming, Tapering & Fitting', link: '/alterations' },
-  { id: 'fabrics', icon: '🧵', title: "Pure Fabrics", sub: 'Italian Wool, Linen & Silk', link: '/fabrics' },
-  { id: 'home', icon: '📏', title: "Doorstep Fitting", sub: 'Master Tailor At Your Home', link: '/tailors' },
-  { id: 'bulk', icon: '🏢', title: "Corporate & Bulk", sub: 'Hotels, Offices & Uniforms', link: '/corporate' },
-];
-
-const FABRIC_SWATCHES = [
-  { name: 'Italian Navy Wool', color: '#1B2A4A', hex: '#1B2A4A' },
-  { name: 'Pure Tussar Silk Gold', color: '#C8963E', hex: '#C8963E' },
-  { name: 'Irish Oatmeal Linen', color: '#D4C5B0', hex: '#D4C5B0' },
-  { name: 'Oxford Sky Cotton', color: '#7E9BB8', hex: '#7E9BB8' },
-  { name: 'Burgundy Velvet', color: '#6A1A24', hex: '#6A1A24' },
+  { id: 'shirts', icon: '👔', title: "Shirts & Trousers", sub: 'Handcrafted Fits', link: '/tailors?service=Shirts' },
+  { id: 'ethnic', icon: '🥻', title: "Kurta & Sherwani", sub: 'Festive & Weddings', link: '/tailors?service=Ethnic' },
+  { id: 'alter', icon: '✂️', title: "Express Alterations", sub: 'Hemming & Tapering', link: '/alterations' },
+  { id: 'fabrics', icon: '🧵', title: "Pure Fabrics", sub: 'Wool, Linen & Silk', link: '/fabrics' },
+  { id: 'camera', icon: '🎥', title: "3D AR Try-On", sub: 'Lenskart Live Mirror', link: '/virtual-try-on' },
+  { id: 'home', icon: '📏', title: "Doorstep Fitting", sub: 'Master Tailor At Home', link: '/tailors' },
 ];
 
 const TESTIMONIALS = [
   {
     name: 'Vikramaditya Roy',
     city: 'Patna',
-    garment: 'Bespoke 3-Piece Suit in Merino Wool',
+    garment: 'Bespoke 3-Piece Italian Wool Suit',
     rating: 5,
-    comment: 'The shoulder drape and chest canvas fit like a dream. The master tailor visited my residence for measurements, and the trial fitting was flawless.',
+    comment: 'The 3D camera mirror let me see how the Peak Lapel looked on my frame before placing the order. The master tailor visited for trial, and the fit is 100% sharp.',
     avatar: 'VR',
   },
   {
     name: 'Ananya Sharma',
     city: 'Bhagalpur',
-    garment: 'Hand-Embroidered Silk Blouse & Lehenga',
+    garment: 'Handcrafted Tussar Silk Saree Blouse',
     rating: 5,
-    comment: 'Finding a reliable tailor for bridal blouses used to be stressful. TailorConnect matched me with a specialist who delivered in 4 days!',
+    comment: 'I tested the sweetheart neckline using the camera try-on feature! TailorConnect matched me with a verified specialist who delivered in 4 days.',
     avatar: 'AS',
   },
   {
     name: 'Rohan Mehra',
     city: 'Ranchi',
-    garment: 'Italian Linen Shirts (Set of 3)',
+    garment: 'Irish Linen Handcrafted Shirts',
     rating: 5,
-    comment: 'Saved my measurement profile once. Now I reorder custom fitted shirts with 1 click without ever leaving my desk.',
+    comment: 'Saved my measurement profile once. Now I reorder custom fitted shirts with 1 click without ever leaving my desk. Flawless user experience!',
     avatar: 'RM',
   },
 ];
@@ -58,9 +51,8 @@ export default function Home() {
   const navigate = useNavigate();
 
   // Interactive Live Customizer Card state
-  const [selectedSwatch, setSelectedSwatch] = useState(FABRIC_SWATCHES[0]);
+  const [selectedFabric, setSelectedFabric] = useState(TRYON_FABRICS[0]);
   const [selectedLapel, setSelectedLapel] = useState('Peak Lapel');
-  const [selectedButtons, setSelectedButtons] = useState('2-Button Classic');
 
   useEffect(() => {
     getTailors()
@@ -80,32 +72,24 @@ export default function Home() {
   };
 
   return (
-    <div style={{ background: 'var(--bg)', minHeight: '100vh' }}>
-      {/* HERO SECTION — Figma Tailor Booking Header */}
+    <div style={{ background: 'var(--bg)', minHeight: '100vh', overflowX: 'hidden' }}>
+      {/* HERO SECTION — Modern Responsive Atelier Header */}
       <section
         style={{
           background: 'linear-gradient(180deg, #FFFFFF 0%, #FAF6F0 100%)',
           borderBottom: '1px solid var(--border)',
-          padding: '60px 0 76px',
+          padding: '48px 0 64px',
           position: 'relative',
-          overflow: 'hidden',
         }}
       >
         <div className="container">
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: '1.25fr 0.95fr',
-              gap: 48,
-              alignItems: 'center',
-            }}
-          >
+          <div className="hero-grid">
             {/* Left Content Column */}
             <div>
-              <div className="eyebrow">✨ Bespoke Tailoring &amp; Custom Fitting App</div>
+              <div className="eyebrow">✨ India's Premier Bespoke Fitting App</div>
               <h1
                 style={{
-                  fontSize: 'clamp(36px, 4.3vw, 54px)',
+                  fontSize: 'clamp(32px, 4.2vw, 52px)',
                   lineHeight: 1.15,
                   color: 'var(--ink)',
                   marginTop: 10,
@@ -117,37 +101,29 @@ export default function Home() {
               </h1>
               <p
                 style={{
-                  fontSize: '17px',
+                  fontSize: 'clamp(15px, 2vw, 17px)',
                   color: 'var(--ink-secondary)',
                   lineHeight: 1.6,
                   maxWidth: 580,
-                  marginBottom: 32,
+                  marginBottom: 28,
                 }}
               >
-                Connect with certified master artisans, schedule doorstep measurement visits, or customize handcrafted garments with our digital fitting studio and <strong>100% fit perfection guarantee</strong>.
+                Connect with certified master tailors, try outfits live on your webcam with our <strong>Lenskart-style 3D AR Mirror</strong>, or book a master craftsman for doorstep fitting sessions with 100% fit guarantee.
               </p>
 
-              {/* Floating Quick Booking Widget (Figma Style) */}
+              {/* Floating Quick Booking Widget */}
               <div
                 className="card"
                 style={{
                   padding: 24,
                   borderRadius: 'var(--radius-lg)',
-                  boxShadow: 'var(--shadow-lg)',
+                  boxShadow: 'var(--shadow-md)',
                   border: '1.5px solid var(--border-strong)',
                   background: '#FFFFFF',
                 }}
               >
                 {/* Tabs */}
-                <div
-                  style={{
-                    display: 'flex',
-                    gap: 8,
-                    marginBottom: 20,
-                    borderBottom: '1px solid var(--border)',
-                    paddingBottom: 14,
-                  }}
-                >
+                <div className="booking-tabs">
                   <button
                     onClick={() => setActiveTab('stitching')}
                     style={{
@@ -194,14 +170,7 @@ export default function Home() {
 
                 {/* Form fields */}
                 <form onSubmit={handleQuickBook}>
-                  <div
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: 'repeat(auto-fit, minmax(160px, 1fr))',
-                      gap: 14,
-                      marginBottom: 18,
-                    }}
-                  >
+                  <div className="booking-fields">
                     {/* Field 1: Garment */}
                     <div className="field" style={{ margin: 0 }}>
                       <label>Garment Type</label>
@@ -232,10 +201,11 @@ export default function Home() {
                         <option value="Ranchi">📍 Ranchi</option>
                         <option value="Kolkata">📍 Kolkata</option>
                         <option value="New Delhi">📍 New Delhi</option>
+                        <option value="Mumbai">📍 Mumbai</option>
                       </select>
                     </div>
 
-                    {/* Field 3: Fitting Type */}
+                    {/* Field 3: Fitting Option */}
                     <div className="field" style={{ margin: 0 }}>
                       <label>Fitting Option</label>
                       <select
@@ -251,83 +221,90 @@ export default function Home() {
                   </div>
 
                   {/* Submit CTA */}
-                  <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+                  <div className="booking-actions">
                     <button
                       type="submit"
                       className="btn btn-primary btn-pill btn-lg"
-                      style={{ flex: 1, boxShadow: '0 4px 16px var(--thread-glow)' }}
+                      style={{ boxShadow: '0 4px 16px var(--thread-glow)' }}
                     >
                       <span>🔍 Find Tailors &amp; Book Fitting</span>
                     </button>
-                    <Link to="/virtual-try-on" className="btn btn-outline btn-pill btn-lg">
-                      🎨 3D Customizer
+                    <Link to="/virtual-try-on" className="btn btn-outline btn-pill btn-lg" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                      <span>🎥</span>
+                      <span>Open 3D Camera Try-On</span>
                     </Link>
                   </div>
                 </form>
 
                 {/* Trust Badges */}
-                <div
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    marginTop: 18,
-                    paddingTop: 14,
-                    borderTop: '1px dashed var(--border)',
-                    fontSize: 12.5,
-                    color: 'var(--ink-muted)',
-                    flexWrap: 'wrap',
-                    gap: 10,
-                  }}
-                >
+                <div className="trust-badges" style={{ marginTop: 18, paddingTop: 14, borderTop: '1px dashed var(--border)', fontSize: 12.5, color: 'var(--ink-muted)' }}>
                   <span>✓ 100% Fit Guarantee</span>
-                  <span>✓ Doorstep Trial Fitting</span>
-                  <span>✓ 48h Express Turnaround</span>
+                  <span>✓ Basted Trial Fitting</span>
+                  <span>✓ 48h Express Delivery</span>
                   <span>✓ Verified Master Craftsmen</span>
                 </div>
               </div>
             </div>
 
-            {/* Right Interactive Visual Card */}
+            {/* Right Interactive Visual Card: 3D AR Teaser */}
             <div>
               <div
                 className="card"
                 style={{
                   background: '#FFFFFF',
                   borderRadius: 'var(--radius-xl)',
-                  padding: 28,
+                  padding: '24px 20px',
                   border: '1.5px solid var(--border)',
                   boxShadow: 'var(--shadow-float)',
                   position: 'relative',
                 }}
               >
                 {/* Floating Top Pill */}
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                  <span className="tape-badge">Interactive Fitting Studio</span>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: 'var(--thread)' }}>Live Configuration</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+                  <span
+                    style={{
+                      background: 'rgba(239, 68, 68, 0.12)',
+                      color: '#DC2626',
+                      border: '1px solid #F87171',
+                      padding: '3px 10px',
+                      borderRadius: 99,
+                      fontSize: 11.5,
+                      fontWeight: 800,
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 5,
+                    }}
+                  >
+                    <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#DC2626' }} />
+                    Lenskart 3D Try-On
+                  </span>
+                  <Link to="/virtual-try-on" style={{ fontSize: 13, fontWeight: 700, color: 'var(--thread)', display: 'flex', alignItems: 'center', gap: 4 }}>
+                    <span>Launch Camera</span>
+                    <span>&rarr;</span>
+                  </Link>
                 </div>
 
                 {/* Garment Visual Box */}
                 <div
                   style={{
-                    background: 'var(--bg)',
+                    background: 'radial-gradient(circle at 50% 40%, #FAF6F0 0%, #EDE5D8 100%)',
                     borderRadius: 'var(--radius-lg)',
-                    padding: '30px 20px',
+                    padding: '24px 16px',
                     textAlign: 'center',
                     position: 'relative',
                     border: '1px solid var(--border)',
-                    marginBottom: 20,
+                    marginBottom: 18,
                   }}
                 >
-                  {/* Silhouette SVG Graphic */}
+                  {/* Silhouette Visual */}
                   <div
                     style={{
                       width: 140,
-                      height: 170,
+                      height: 175,
                       margin: '0 auto',
-                      borderRadius: '16px',
-                      background: selectedSwatch.color,
-                      boxShadow: '0 12px 28px rgba(0,0,0,0.22)',
+                      borderRadius: '18px',
+                      background: selectedFabric.hex,
+                      boxShadow: '0 14px 28px rgba(0,0,0,0.25)',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -337,12 +314,12 @@ export default function Home() {
                       position: 'relative',
                     }}
                   >
-                    <span style={{ fontSize: 36 }}>🧥</span>
+                    <span style={{ fontSize: 40 }}>🧥</span>
                     <span style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.08em', marginTop: 4 }}>
                       {selectedLapel}
                     </span>
                     <span style={{ fontSize: 9.5, opacity: 0.85 }}>
-                      {selectedButtons}
+                      Bespoke Cut
                     </span>
 
                     {/* Floating tape tag */}
@@ -359,70 +336,43 @@ export default function Home() {
                         boxShadow: '0 2px 6px rgba(0,0,0,0.2)',
                       }}
                     >
-                      Bespoke Fit
+                      Fit: 99.4%
                     </div>
                   </div>
 
-                  <div style={{ marginTop: 22, fontSize: 14, fontWeight: 700, color: 'var(--ink)' }}>
+                  <div style={{ marginTop: 20, fontSize: 14.5, fontWeight: 700, color: 'var(--ink)' }}>
                     Two-Piece Handcrafted Suit
                   </div>
                   <div style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
-                    Selected Fabric: <strong>{selectedSwatch.name}</strong>
+                    Selected Fabric: <strong>{selectedFabric.name}</strong>
                   </div>
                 </div>
 
                 {/* Fabric Swatch Selectors */}
                 <div style={{ marginBottom: 16 }}>
-                  <label style={{ fontSize: 11.5, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-muted)', display: 'block', marginBottom: 8 }}>
-                    Select Fabric Swatch
+                  <label style={{ fontSize: 11, fontWeight: 800, textTransform: 'uppercase', color: 'var(--ink-muted)', display: 'block', marginBottom: 8 }}>
+                    Quick Fabric Texture Swap
                   </label>
-                  <div style={{ display: 'flex', gap: 10 }}>
-                    {FABRIC_SWATCHES.map((swatch) => (
+                  <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 4 }}>
+                    {TRYON_FABRICS.slice(0, 5).map((swatch) => (
                       <button
-                        key={swatch.name}
-                        onClick={() => setSelectedSwatch(swatch)}
+                        key={swatch.id}
+                        onClick={() => setSelectedFabric(swatch)}
                         title={swatch.name}
                         style={{
-                          width: 38,
-                          height: 38,
+                          width: 36,
+                          height: 36,
                           borderRadius: '50%',
-                          background: swatch.color,
-                          border: selectedSwatch.name === swatch.name ? '3px solid var(--thread)' : '2px solid #FFFFFF',
-                          boxShadow: selectedSwatch.name === swatch.name ? '0 0 0 2px var(--thread-glow), 0 2px 6px rgba(0,0,0,0.15)' : '0 2px 5px rgba(0,0,0,0.1)',
+                          background: swatch.hex,
+                          border: selectedFabric.id === swatch.id ? '3px solid var(--thread)' : '2px solid #FFFFFF',
+                          boxShadow: selectedFabric.id === swatch.id ? '0 0 0 2px var(--thread-glow)' : '0 2px 4px rgba(0,0,0,0.1)',
                           cursor: 'pointer',
+                          flexShrink: 0,
                           transition: 'transform 0.15s',
-                          transform: selectedSwatch.name === swatch.name ? 'scale(1.12)' : 'scale(1)',
+                          transform: selectedFabric.id === swatch.id ? 'scale(1.12)' : 'scale(1)',
                         }}
                       />
                     ))}
-                  </div>
-                </div>
-
-                {/* Style Customizer Options */}
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 20 }}>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Lapel</label>
-                    <select
-                      value={selectedLapel}
-                      onChange={(e) => setSelectedLapel(e.target.value)}
-                      style={{ width: '100%', padding: '6px 8px', fontSize: 12.5, borderRadius: 'var(--radius-xs)', border: '1px solid var(--border)' }}
-                    >
-                      <option value="Peak Lapel">Peak Lapel</option>
-                      <option value="Notch Lapel">Notch Lapel</option>
-                      <option value="Shawl Lapel">Shawl Lapel</option>
-                    </select>
-                  </div>
-                  <div>
-                    <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Buttons</label>
-                    <select
-                      value={selectedButtons}
-                      onChange={(e) => setSelectedButtons(e.target.value)}
-                      style={{ width: '100%', padding: '6px 8px', fontSize: 12.5, borderRadius: 'var(--radius-xs)', border: '1px solid var(--border)' }}
-                    >
-                      <option value="2-Button Classic">2-Button Classic</option>
-                      <option value="1-Button Modern">1-Button Modern</option>
-                      <option value="Double Breasted">Double Breasted</option>
-                    </select>
                   </div>
                 </div>
 
@@ -437,11 +387,11 @@ export default function Home() {
                   }}
                 >
                   <div>
-                    <span style={{ fontSize: 11, color: 'var(--ink-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Estimated Cost</span>
+                    <span style={{ fontSize: 11, color: 'var(--ink-muted)', textTransform: 'uppercase', fontWeight: 800 }}>Starting Price</span>
                     <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--thread)' }}>₹2,450</div>
                   </div>
-                  <Link to="/virtual-try-on" className="btn btn-outline btn-sm btn-pill">
-                    Open Full Studio &rarr;
+                  <Link to="/virtual-try-on" className="btn btn-primary btn-sm btn-pill" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                    <span>🎥 Try on Me Now</span>
                   </Link>
                 </div>
               </div>
@@ -450,12 +400,101 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CATEGORIES SECTION — Figma Circular/Rounded Cards */}
+      {/* DEDICATED SPOTLIGHT: LENSKART-STYLE 3D CAMERA TRY-ON BANNER */}
+      <section className="section-tight" style={{ background: '#FFFFFF', borderBottom: '1px solid var(--border)' }}>
+        <div className="container">
+          <div
+            style={{
+              background: 'linear-gradient(135deg, #1C1917 0%, #2A241C 100%)',
+              color: '#FFFFFF',
+              borderRadius: 'var(--radius-xl)',
+              padding: 'clamp(28px, 4vw, 44px)',
+              display: 'grid',
+              gridTemplateColumns: '1.2fr 0.8fr',
+              gap: 32,
+              alignItems: 'center',
+              boxShadow: 'var(--shadow-float)',
+            }}
+            className="cta-banner-grid"
+          >
+            <div>
+              <span
+                style={{
+                  background: 'linear-gradient(135deg, var(--thread) 0%, #D45B28 100%)',
+                  color: '#FFFFFF',
+                  fontSize: 11.5,
+                  fontWeight: 800,
+                  padding: '4px 12px',
+                  borderRadius: 99,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.08em',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 6,
+                }}
+              >
+                <span>🎥</span>
+                <span>Exclusive Feature</span>
+              </span>
+              <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(26px, 3.2vw, 38px)', marginTop: 14, marginBottom: 14, fontWeight: 700 }}>
+                Try Before You Stitch: Lenskart-Style 3D Live Camera Mirror
+              </h2>
+              <p style={{ color: '#E7E1D8', fontSize: 15.5, lineHeight: 1.6, marginBottom: 24, maxWidth: 540 }}>
+                No more guessing how a blazer cut, royal bandhgala, or silk kurta looks on you. Turn on your webcam or upload a photo to see real-time drape, change fabrics instantly, take snapshots, and book your master tailor fitting.
+              </p>
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <Link to="/virtual-try-on" className="btn btn-primary btn-pill btn-lg" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <span>📹 Launch Live Camera Try-On</span>
+                </Link>
+                <Link to="/tailors" className="btn btn-outline btn-pill btn-lg" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)' }}>
+                  Browse Master Tailors
+                </Link>
+              </div>
+            </div>
+
+            <div
+              style={{
+                background: 'rgba(255, 255, 255, 0.08)',
+                backdropFilter: 'blur(10px)',
+                borderRadius: 'var(--radius-lg)',
+                padding: 24,
+                border: '1px solid rgba(255, 255, 255, 0.15)',
+              }}
+            >
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: 24 }}>📱</span>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>Works On Any Phone &amp; Laptop</div>
+                    <div style={{ fontSize: 12.5, color: '#C8C2B8' }}>Live browser AR with zero app installation required</div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: 24 }}>📸</span>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>Instant High-Res Photo Capture</div>
+                    <div style={{ fontSize: 12.5, color: '#C8C2B8' }}>Download your fitted look &amp; share with family or friends</div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: 24 }}>✨</span>
+                  <div>
+                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>1-Click Stitch Handoff</div>
+                    <div style={{ fontSize: 12.5, color: '#C8C2B8' }}>Passes exact fabric, lapel &amp; sizing directly to your tailor</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* CATEGORIES SECTION — Responsive Grid */}
       <section className="section" style={{ background: '#FFFFFF', borderBottom: '1px solid var(--border)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: 650, margin: '0 auto 44px' }}>
+          <div style={{ textAlign: 'center', maxWidth: 650, margin: '0 auto 40px' }}>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>Tailoring Services &amp; Styles</div>
-            <h2 style={{ fontSize: 'clamp(26px, 3.2vw, 36px)', marginBottom: 12 }}>
+            <h2 style={{ fontSize: 'clamp(24px, 3vw, 34px)', marginBottom: 12 }}>
               Explore Bespoke Categories
             </h2>
             <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5 }}>
@@ -463,13 +502,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fit, minmax(135px, 1fr))',
-              gap: 16,
-            }}
-          >
+          <div className="category-grid">
             {CATEGORIES.map((cat) => (
               <Link
                 key={cat.id}
@@ -479,7 +512,7 @@ export default function Home() {
               >
                 <div className="category-icon-circle">{cat.icon}</div>
                 <div>
-                  <h4 style={{ fontSize: 14.5, color: 'var(--ink)', marginBottom: 4, fontWeight: 700 }}>{cat.title}</h4>
+                  <h4 style={{ fontSize: 14, color: 'var(--ink)', marginBottom: 4, fontWeight: 700 }}>{cat.title}</h4>
                   <span style={{ fontSize: 11.5, color: 'var(--ink-muted)', lineHeight: 1.3, display: 'block' }}>{cat.sub}</span>
                 </div>
               </Link>
@@ -488,12 +521,12 @@ export default function Home() {
         </div>
       </section>
 
-      {/* HOW IT WORKS SECTION — Figma 3-Step Flow */}
+      {/* HOW IT WORKS SECTION */}
       <section className="section" style={{ background: 'var(--bg-subtle)', borderBottom: '1px solid var(--border)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: 650, margin: '0 auto 48px' }}>
+          <div style={{ textAlign: 'center', maxWidth: 650, margin: '0 auto 44px' }}>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>Simple &amp; Guaranteed</div>
-            <h2 style={{ fontSize: 'clamp(26px, 3.2vw, 36px)', marginBottom: 12 }}>
+            <h2 style={{ fontSize: 'clamp(24px, 3vw, 34px)', marginBottom: 12 }}>
               How Custom Fitting Works
             </h2>
             <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5 }}>
@@ -506,17 +539,16 @@ export default function Home() {
             <div
               className="card"
               style={{
-                padding: 32,
+                padding: 28,
                 borderRadius: 'var(--radius-lg)',
                 border: '1.5px solid var(--border)',
                 background: '#FFFFFF',
-                position: 'relative',
               }}
             >
               <div
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: 44,
+                  height: 44,
                   borderRadius: '50%',
                   background: 'var(--thread-light)',
                   color: 'var(--thread)',
@@ -525,16 +557,16 @@ export default function Home() {
                   justifyContent: 'center',
                   fontFamily: 'var(--font-display)',
                   fontWeight: 700,
-                  fontSize: 20,
-                  marginBottom: 20,
+                  fontSize: 18,
+                  marginBottom: 16,
                   border: '1.5px dashed var(--thread)',
                 }}
               >
                 01
               </div>
-              <h3 style={{ fontSize: 20, marginBottom: 10, fontWeight: 700 }}>Choose Style &amp; Tailor</h3>
-              <p style={{ fontSize: 14.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                Browse certified master tailors by ratings, distance, and garment specialty. Select your favorite fabrics from our marketplace or provide your own unstitched material.
+              <h3 style={{ fontSize: 18, marginBottom: 8, fontWeight: 700 }}>Try on Camera &amp; Pick Style</h3>
+              <p style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                Use our 3D AR Mirror to see fabrics on your webcam, or browse verified artisans by ratings, turnaround times, and garment specialty.
               </p>
             </div>
 
@@ -542,17 +574,16 @@ export default function Home() {
             <div
               className="card"
               style={{
-                padding: 32,
+                padding: 28,
                 borderRadius: 'var(--radius-lg)',
                 border: '1.5px solid var(--border)',
                 background: '#FFFFFF',
-                position: 'relative',
               }}
             >
               <div
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: 44,
+                  height: 44,
                   borderRadius: '50%',
                   background: 'var(--brass-light)',
                   color: 'var(--brass-dark)',
@@ -561,16 +592,16 @@ export default function Home() {
                   justifyContent: 'center',
                   fontFamily: 'var(--font-display)',
                   fontWeight: 700,
-                  fontSize: 20,
-                  marginBottom: 20,
+                  fontSize: 18,
+                  marginBottom: 16,
                   border: '1.5px dashed var(--brass)',
                 }}
               >
                 02
               </div>
-              <h3 style={{ fontSize: 20, marginBottom: 10, fontWeight: 700 }}>Doorstep or Digital Fitting</h3>
-              <p style={{ fontSize: 14.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                Schedule a master tailor to visit your doorstep with a measuring tape and fabric swatches, or input your 9 anatomical measurements with our guided diagram.
+              <h3 style={{ fontSize: 18, marginBottom: 8, fontWeight: 700 }}>Doorstep or Digital Fitting</h3>
+              <p style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                Schedule a master tailor to visit your residence with measuring tapes and fabric swatches, or enter your measurements online.
               </p>
             </div>
 
@@ -578,17 +609,16 @@ export default function Home() {
             <div
               className="card"
               style={{
-                padding: 32,
+                padding: 28,
                 borderRadius: 'var(--radius-lg)',
                 border: '1.5px solid var(--border)',
                 background: '#FFFFFF',
-                position: 'relative',
               }}
             >
               <div
                 style={{
-                  width: 48,
-                  height: 48,
+                  width: 44,
+                  height: 44,
                   borderRadius: '50%',
                   background: 'var(--success-bg)',
                   color: 'var(--success)',
@@ -597,16 +627,16 @@ export default function Home() {
                   justifyContent: 'center',
                   fontFamily: 'var(--font-display)',
                   fontWeight: 700,
-                  fontSize: 20,
-                  marginBottom: 20,
+                  fontSize: 18,
+                  marginBottom: 16,
                   border: '1.5px dashed var(--success)',
                 }}
               >
                 03
               </div>
-              <h3 style={{ fontSize: 20, marginBottom: 10, fontWeight: 700 }}>Trial Fitting &amp; Hand-Delivery</h3>
-              <p style={{ fontSize: 14.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                Enjoy a trial fitting session before final finishing. If any minor alteration is required, our tailor adjusts it for free until you are 100% satisfied.
+              <h3 style={{ fontSize: 18, marginBottom: 8, fontWeight: 700 }}>Trial Session &amp; Delivery</h3>
+              <p style={{ fontSize: 14, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
+                Try the basted fitting before final hand-finish. Enjoy 100% fit satisfaction with free alterations if it is not completely flawless.
               </p>
             </div>
           </div>
@@ -616,10 +646,10 @@ export default function Home() {
       {/* FEATURED MASTER TAILORS SHOWCASE */}
       <section className="section" style={{ background: '#FFFFFF', borderBottom: '1px solid var(--border)' }}>
         <div className="container">
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 36, flexWrap: 'wrap', gap: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 32, flexWrap: 'wrap', gap: 14 }}>
             <div>
               <div className="eyebrow">Verified Bespoke Artisans</div>
-              <h2 style={{ fontSize: 'clamp(26px, 3.2vw, 36px)' }}>
+              <h2 style={{ fontSize: 'clamp(24px, 3vw, 34px)' }}>
                 Top-Rated Tailors Near You
               </h2>
             </div>
@@ -641,99 +671,16 @@ export default function Home() {
         </div>
       </section>
 
-      {/* DOORSTEP MEASUREMENT BANNER */}
-      <section className="section-tight" style={{ background: 'var(--bg)' }}>
-        <div className="container">
-          <div
-            style={{
-              background: 'linear-gradient(135deg, #1C1917 0%, #2A241C 100%)',
-              color: '#FFFFFF',
-              borderRadius: 'var(--radius-xl)',
-              padding: '48px 40px',
-              display: 'grid',
-              gridTemplateColumns: '1.2fr 0.8fr',
-              gap: 36,
-              alignItems: 'center',
-              boxShadow: 'var(--shadow-float)',
-            }}
-          >
-            <div>
-              <span
-                style={{
-                  background: 'var(--brass)',
-                  color: '#FFFFFF',
-                  fontSize: 11,
-                  fontWeight: 700,
-                  padding: '4px 10px',
-                  borderRadius: 99,
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.06em',
-                }}
-              >
-                Doorstep Bespoke Service
-              </span>
-              <h2 style={{ color: '#FFFFFF', fontSize: 'clamp(28px, 3.2vw, 38px)', marginTop: 14, marginBottom: 14 }}>
-                Don't know your exact measurements?
-              </h2>
-              <p style={{ color: '#E7E1D8', fontSize: 16, lineHeight: 1.6, marginBottom: 26, maxWidth: 520 }}>
-                Book a master tailor to visit your home or office with measuring tape, styling portfolios, and luxury fabric swatches. We measure you with laser precision.
-              </p>
-              <div style={{ display: 'flex', gap: 14, flexWrap: 'wrap' }}>
-                <Link to="/tailors" className="btn btn-primary btn-pill btn-lg">
-                  Schedule Home Visit
-                </Link>
-                <Link to="/virtual-try-on" className="btn btn-outline btn-pill btn-lg" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)' }}>
-                  Take Self Measurements
-                </Link>
-              </div>
-            </div>
-
-            <div
-              style={{
-                background: 'rgba(255, 255, 255, 0.06)',
-                borderRadius: 'var(--radius-lg)',
-                padding: 24,
-                border: '1px solid rgba(255, 255, 255, 0.12)',
-              }}
-            >
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ fontSize: 24 }}>📏</span>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>12-Point Anatomical Measurement</div>
-                    <div style={{ fontSize: 12.5, color: '#C8C2B8' }}>Chest, shoulder, sleeve, waist, rise &amp; drape analysis</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ fontSize: 24 }}>💼</span>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>Fabric Swatches Briefcase</div>
-                    <div style={{ fontSize: 12.5, color: '#C8C2B8' }}>Feel raw Tussar Silk, Irish Linen &amp; Italian Merino Wool in person</div>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-                  <span style={{ fontSize: 24 }}>🔒</span>
-                  <div>
-                    <div style={{ fontWeight: 700, fontSize: 14.5 }}>Free Trial &amp; Fit Guarantee</div>
-                    <div style={{ fontSize: 12.5, color: '#C8C2B8' }}>Complimentary doorstep trial fitting before final finish</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
       {/* TESTIMONIALS SECTION */}
-      <section className="section" style={{ background: '#FFFFFF', borderTop: '1px solid var(--border)' }}>
+      <section className="section" style={{ background: 'var(--bg)', borderTop: '1px solid var(--border)' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto 44px' }}>
+          <div style={{ textAlign: 'center', maxWidth: 600, margin: '0 auto 40px' }}>
             <div className="eyebrow" style={{ justifyContent: 'center' }}>Real Fit Experiences</div>
-            <h2 style={{ fontSize: 'clamp(26px, 3.2vw, 36px)', marginBottom: 12 }}>
+            <h2 style={{ fontSize: 'clamp(24px, 3vw, 34px)', marginBottom: 12 }}>
               Loved by Discerning Clients
             </h2>
             <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5 }}>
-              See how bespoke tailoring through TailorConnect delivered unmatched confidence and fit perfection.
+              See how bespoke tailoring and live 3D try-on delivered unmatched fit satisfaction.
             </p>
           </div>
 
@@ -743,24 +690,25 @@ export default function Home() {
                 key={t.name}
                 className="card"
                 style={{
-                  padding: 28,
+                  padding: 24,
                   borderRadius: 'var(--radius-lg)',
                   display: 'flex',
                   flexDirection: 'column',
                   border: '1.5px solid var(--border)',
+                  background: '#FFFFFF',
                 }}
               >
-                <div style={{ display: 'flex', gap: 4, color: 'var(--brass)', fontSize: 16, marginBottom: 14 }}>
+                <div style={{ display: 'flex', gap: 4, color: 'var(--brass)', fontSize: 16, marginBottom: 12 }}>
                   {'★'.repeat(t.rating)}
                 </div>
-                <p style={{ fontSize: 14.5, color: 'var(--ink)', lineHeight: 1.6, flex: 1, marginBottom: 20 }}>
+                <p style={{ fontSize: 14, color: 'var(--ink)', lineHeight: 1.6, flex: 1, marginBottom: 18 }}>
                   "{t.comment}"
                 </p>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid var(--border)', paddingTop: 14 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, borderTop: '1px solid var(--border)', paddingTop: 12 }}>
                   <div
                     style={{
-                      width: 42,
-                      height: 42,
+                      width: 40,
+                      height: 40,
                       borderRadius: '50%',
                       background: 'var(--thread-light)',
                       color: 'var(--thread)',
@@ -768,13 +716,13 @@ export default function Home() {
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      fontSize: 14,
+                      fontSize: 13.5,
                     }}
                   >
                     {t.avatar}
                   </div>
                   <div>
-                    <div style={{ fontWeight: 700, fontSize: 14 }}>{t.name}</div>
+                    <div style={{ fontWeight: 700, fontSize: 13.5 }}>{t.name}</div>
                     <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{t.garment} &bull; {t.city}</div>
                   </div>
                 </div>

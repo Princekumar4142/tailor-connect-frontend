@@ -43,7 +43,7 @@ export default function Navbar() {
         boxShadow: 'var(--shadow-sm)',
       }}
     >
-      {/* Top micro bar for bespoke guarantee & quick assistance */}
+      {/* Top micro bar */}
       <div
         style={{
           background: 'var(--bg-subtle)',
@@ -53,23 +53,26 @@ export default function Navbar() {
           padding: '6px 0',
         }}
       >
-        <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
-            <span>✂️ <strong>100% Fit Guarantee</strong> &bull; Free Adjustments If Not Perfectly Fitted</span>
-            <span style={{ display: 'none', md: 'inline' }} className="tape-badge">Doorstep Fitting Available</span>
+        <div className="container topbar-content">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+            <span>✂️ <strong>100% Fit Guarantee</strong> &bull; Free Alterations if Not Perfectly Fitted</span>
+            <span className="tape-badge hide-mobile">Doorstep Fitting Available</span>
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <span>📞 Support: <strong>+91 6201670460</strong></span>
+          <div className="topbar-right">
+            <span>📞 Concierge: <strong>+91 6201670460</strong></span>
             <span style={{ color: 'var(--border-strong)' }}>|</span>
-            <Link to="/corporate" style={{ color: 'var(--thread)', fontWeight: 600 }}>Bulk &amp; Uniforms</Link>
+            <Link to="/virtual-try-on" style={{ color: 'var(--thread)', fontWeight: 700, display: 'flex', alignItems: 'center', gap: 4 }}>
+              <span>🎥</span>
+              <span>Lenskart 3D Camera Try-On</span>
+            </Link>
           </div>
         </div>
       </div>
 
       {/* Main Navbar */}
-      <div className="container" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', height: 74, gap: 20 }}>
+      <div className="container navbar-main">
         {/* Brand Logo */}
-        <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
+        <Link to="/" className="navbar-brand">
           <div
             style={{
               width: 44,
@@ -91,13 +94,13 @@ export default function Navbar() {
               Tailor<span style={{ color: 'var(--thread)' }}>Connect</span>
             </span>
             <span style={{ fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--brass-dark)', fontWeight: 700 }}>
-              Custom Fitting App
+              Custom Fitting &amp; 3D AR App
             </span>
           </div>
         </Link>
 
         {/* Location Picker Pill */}
-        <div style={{ position: 'relative' }}>
+        <div className="nav-location-picker">
           <button
             onClick={() => setShowLocationDropdown(!showLocationDropdown)}
             style={{
@@ -157,39 +160,36 @@ export default function Navbar() {
         </div>
 
         {/* Global Search Bar */}
-        <form
-          onSubmit={handleSearchSubmit}
-          style={{
-            flex: 1,
-            maxWidth: 380,
-            display: 'flex',
-            alignItems: 'center',
-            background: 'var(--bg)',
-            border: '1.5px solid var(--border)',
-            borderRadius: 'var(--radius-pill)',
-            padding: '4px 14px',
-            transition: 'border-color 0.2s',
-          }}
-        >
+        <form onSubmit={handleSearchSubmit} className="nav-search">
           <span style={{ color: 'var(--ink-muted)', marginRight: 8, fontSize: 15 }}>🔍</span>
           <input
             type="text"
             placeholder="Search tailors, suits, alterations, fabrics..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              border: 'none',
-              background: 'transparent',
-              outline: 'none',
-              fontSize: 13.5,
-              color: 'var(--ink)',
-            }}
           />
         </form>
 
         {/* Desktop Nav Links */}
-        <nav style={{ display: 'flex', alignItems: 'center', gap: 20, fontSize: 14, fontWeight: 600 }}>
+        <nav className="desktop-nav">
+          <Link
+            to="/virtual-try-on"
+            style={{
+              color: location.pathname === '/virtual-try-on' ? 'var(--thread)' : 'var(--ink)',
+              display: 'flex',
+              alignItems: 'center',
+              gap: 6,
+              background: 'var(--thread-light)',
+              padding: '6px 12px',
+              borderRadius: 'var(--radius-pill)',
+              border: '1px solid var(--thread-border)',
+            }}
+          >
+            <span style={{ fontSize: 14 }}>🎥</span>
+            <span style={{ fontWeight: 700, color: 'var(--thread)' }}>3D Camera Try-On</span>
+            <span style={{ background: '#EF4444', color: '#FFFFFF', fontSize: 9, padding: '1px 5px', borderRadius: 10, fontWeight: 800 }}>LIVE</span>
+          </Link>
+
           <Link
             to="/tailors"
             style={{
@@ -198,18 +198,7 @@ export default function Navbar() {
           >
             Explore Tailors
           </Link>
-          <Link
-            to="/virtual-try-on"
-            style={{
-              color: location.pathname === '/virtual-try-on' ? 'var(--thread)' : 'var(--ink-secondary)',
-              display: 'flex',
-              alignItems: 'center',
-              gap: 4,
-            }}
-          >
-            <span>Custom Studio</span>
-            <span style={{ background: 'var(--brass-light)', color: 'var(--brass-dark)', fontSize: 10, padding: '2px 6px', borderRadius: 10 }}>NEW</span>
-          </Link>
+
           <Link
             to="/fabrics"
             style={{
@@ -218,6 +207,7 @@ export default function Navbar() {
           >
             Fabrics
           </Link>
+
           <Link
             to="/alterations"
             style={{
@@ -259,42 +249,54 @@ export default function Navbar() {
         {/* Mobile menu toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          style={{
-            display: 'none',
-            background: 'none',
-            fontSize: 24,
-            color: 'var(--ink)',
-          }}
           className="mobile-menu-btn"
+          aria-label="Toggle mobile navigation menu"
         >
           {mobileMenuOpen ? '✕' : '☰'}
         </button>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer (Responsive Navigation) */}
       {mobileMenuOpen && (
-        <div
-          style={{
-            background: '#FFFFFF',
-            borderTop: '1px solid var(--border)',
-            padding: '18px 24px',
-            display: 'flex',
-            flexDirection: 'column',
-            gap: 14,
-          }}
-        >
-          <Link to="/tailors" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>Explore Tailors</Link>
-          <Link to="/virtual-try-on" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600, color: 'var(--thread)' }}>Custom Studio &amp; Fitting</Link>
-          <Link to="/fabrics" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>Fabrics Marketplace</Link>
-          <Link to="/alterations" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>Alteration Services</Link>
-          <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>My Fittings &amp; Orders</Link>
+        <div className="mobile-drawer open">
+          {/* Quick 3D Camera Try-on highlight in mobile drawer */}
+          <Link
+            to="/virtual-try-on"
+            onClick={() => setMobileMenuOpen(false)}
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              background: 'linear-gradient(135deg, var(--thread) 0%, var(--thread-dark) 100%)',
+              color: '#FFFFFF',
+              padding: '12px 16px',
+              borderRadius: 'var(--radius-md)',
+              textDecoration: 'none',
+              fontWeight: 700,
+              fontSize: 15,
+              boxShadow: '0 4px 12px var(--thread-glow)',
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span style={{ fontSize: 20 }}>🎥</span>
+              <span>Lenskart 3D Camera Try-On</span>
+            </div>
+            <span style={{ background: '#FFFFFF', color: 'var(--thread)', fontSize: 11, padding: '2px 8px', borderRadius: 99 }}>LIVE AR</span>
+          </Link>
+
+          <Link to="/tailors" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>✂️ Explore Master Tailors</Link>
+          <Link to="/fabrics" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>🧵 Fabrics Marketplace</Link>
+          <Link to="/alterations" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>✂️ Express Alterations</Link>
+          <Link to="/dashboard" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>📦 My Fittings &amp; Orders</Link>
+          <Link to="/corporate" onClick={() => setMobileMenuOpen(false)} style={{ fontSize: 15, fontWeight: 600 }}>🏢 Corporate Bulk Uniforms</Link>
+
           {!user ? (
             <div style={{ display: 'flex', gap: 10, marginTop: 10 }}>
               <Link to="/login" onClick={() => setMobileMenuOpen(false)} className="btn btn-outline btn-sm" style={{ flex: 1 }}>Log in</Link>
-              <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary btn-sm" style={{ flex: 1 }}>Book Fitting</Link>
+              <Link to="/register" onClick={() => setMobileMenuOpen(false)} className="btn btn-primary btn-sm btn-pill" style={{ flex: 1 }}>Book Fitting</Link>
             </div>
           ) : (
-            <button onClick={handleLogout} className="btn btn-outline btn-sm" style={{ marginTop: 10 }}>Sign Out</button>
+            <button onClick={handleLogout} className="btn btn-outline btn-sm btn-pill" style={{ marginTop: 10 }}>Sign Out</button>
           )}
         </div>
       )}

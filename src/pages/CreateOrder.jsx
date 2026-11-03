@@ -219,10 +219,18 @@ export default function CreateOrder() {
               marginBottom: 24,
             }}
           >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-              <span style={{ fontSize: 24 }}>✨</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              {attachedConfig.snapshot ? (
+                <img
+                  src={attachedConfig.snapshot}
+                  alt="Virtual Try-On Look"
+                  style={{ width: 54, height: 54, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--brass)' }}
+                />
+              ) : (
+                <span style={{ fontSize: 24 }}>✨</span>
+              )}
               <div>
-                <strong style={{ color: 'var(--ink)' }}>Virtual Try-On Design Attached</strong>
+                <strong style={{ color: 'var(--ink)' }}>3D Camera Try-On Look Attached 📸</strong>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
                   {attachedConfig.garmentSilhouette} &bull; {attachedConfig.fabricName} ({attachedConfig.fabricHexName}) &bull; Lapel: {attachedConfig.lapelStyle}
                 </div>
