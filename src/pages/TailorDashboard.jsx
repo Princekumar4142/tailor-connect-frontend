@@ -253,10 +253,10 @@ export default function TailorDashboard() {
           </div>
         )}
 
-        {/* TAB 2: SLIDE 9 PROFILE EDITOR */}
+        {/* TAB 2: PROFILE EDITOR */}
         {activeTab === 'profile' && (
-          <div className="card" style={{ padding: 32, maxWidth: 840, border: '1.5px solid var(--border)' }}>
-            <div className="eyebrow">Slide 9 Matching Profile</div>
+          <div className="card" style={{ padding: 32, maxWidth: 840, border: '1px solid var(--border)' }}>
+            <div className="eyebrow">Workshop Storefront</div>
             <h2 style={{ fontSize: 22, marginBottom: 18 }}>Edit Public Artisan Credentials</h2>
 
             {profileMsg && (
@@ -267,7 +267,7 @@ export default function TailorDashboard() {
 
             <form onSubmit={handleSaveProfile}>
               <div className="field">
-                <label>Professional Summary (Slide 9 &bull; Item 2)</label>
+                <label>Professional Summary</label>
                 <textarea
                   rows={3}
                   value={summary}
@@ -276,7 +276,7 @@ export default function TailorDashboard() {
                 />
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="form-grid-2">
                 <div className="field">
                   <label>Custom Stitching Base Rate (₹)</label>
                   <input
@@ -295,7 +295,7 @@ export default function TailorDashboard() {
                 </div>
               </div>
 
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 16 }}>
+              <div className="form-grid-2">
                 <div className="field">
                   <label>Experience (Years)</label>
                   <input
@@ -316,7 +316,7 @@ export default function TailorDashboard() {
               </div>
 
               <div className="field">
-                <label>Workshop Street Address (Slide 9 &bull; Item 1)</label>
+                <label>Workshop Street Address</label>
                 <input
                   type="text"
                   value={address}
@@ -326,7 +326,7 @@ export default function TailorDashboard() {
               </div>
 
               <div className="field">
-                <label>Skills &amp; Techniques (comma-separated, Slide 9 &bull; Item 4)</label>
+                <label>Skills &amp; Techniques (comma-separated)</label>
                 <input
                   type="text"
                   value={skillsText}
@@ -346,7 +346,7 @@ export default function TailorDashboard() {
               </div>
 
               <div className="field">
-                <label>Equipment &amp; Atelier Machinery (comma-separated, Slide 9 &bull; Item 6)</label>
+                <label>Equipment &amp; Atelier Machinery (comma-separated)</label>
                 <input
                   type="text"
                   value={equipmentText}
@@ -355,31 +355,31 @@ export default function TailorDashboard() {
                 />
               </div>
 
-              <button type="submit" disabled={savingProfile} className="btn btn-primary btn-lg" style={{ marginTop: 10 }}>
-                {savingProfile ? 'Saving...' : 'Update Workshop Profile ✂️'}
+              <button type="submit" disabled={savingProfile} className="btn btn-primary btn-pill btn-lg" style={{ marginTop: 10 }}>
+                {savingProfile ? 'Saving…' : 'Update Workshop Profile'}
               </button>
             </form>
           </div>
         )}
 
-        {/* TAB 3: SLIDE 6 REVENUE & 15% COMMISSION LEDGER */}
+        {/* TAB 3: REVENUE & COMMISSION LEDGER */}
         {activeTab === 'earnings' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div className="card" style={{ padding: 28, border: '1.5px solid var(--border)' }}>
-              <div className="eyebrow">Slide 6 &bull; Revenue Breakdown</div>
-              <h2 style={{ fontSize: 22, marginBottom: 18 }}>Monthly Tailor Workshop Earnings</h2>
+            <div className="card" style={{ padding: 28, border: '1px solid var(--border)' }}>
+              <div className="eyebrow">Revenue Breakdown</div>
+              <h2 style={{ fontSize: 22, marginBottom: 18 }}>Monthly Workshop Earnings</h2>
 
               <div className="grid-3" style={{ marginBottom: 24 }}>
                 <div style={{ background: 'var(--bg)', padding: 20, borderRadius: 8, border: '1px solid var(--border)' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ink-muted)' }}>GROSS ORDERS FULFILLED</div>
-                  <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--ink)' }}>₹{totalGross.toLocaleString()}</div>
-                  <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{orders.length} total customer orders</div>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink-muted)' }}>GROSS ORDERS FULFILLED</div>
+                  <div className="num" style={{ fontSize: 26, fontWeight: 700, color: 'var(--ink)' }}>₹{totalGross.toLocaleString()}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>{orders.length} total orders</div>
                 </div>
 
                 <div style={{ background: 'var(--brass-light)', padding: 20, borderRadius: 8, border: '1px solid var(--brass-border)' }}>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brass-dark)' }}>PLATFORM COMMISSION (15%)</div>
-                  <div style={{ fontSize: 26, fontWeight: 700, color: 'var(--thread)' }}>-₹{platformCommission.toLocaleString()}</div>
-                  <div style={{ fontSize: 12, color: 'var(--brass-dark)' }}>Slide 6 business model standard</div>
+                  <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--brass)' }}>PLATFORM COMMISSION (15%)</div>
+                  <div className="num" style={{ fontSize: 26, fontWeight: 700, color: 'var(--ink)' }}>-₹{platformCommission.toLocaleString()}</div>
+                  <div style={{ fontSize: 12, color: 'var(--brass)' }}>Standard platform fee</div>
                 </div>
 
                 <div style={{ background: 'var(--bg-subtle)', padding: 20, borderRadius: 8, border: '1px solid var(--border)' }}>

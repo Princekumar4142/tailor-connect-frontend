@@ -4,21 +4,19 @@ export default function Footer() {
   return (
     <footer
       style={{
-        background: '#1C1917',
-        color: '#E7E1D8',
-        paddingTop: 60,
+        background: '#0D0F14',
+        color: '#D1D5DB',
+        paddingTop: 64,
         paddingBottom: 36,
-        fontSize: 14,
+        fontSize: 13.5,
       }}
     >
       <div className="container">
         <div
+          className="footer-grid"
           style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
-            gap: 40,
             paddingBottom: 44,
-            borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
+            borderBottom: '1px solid rgba(255, 255, 255, 0.1)',
           }}
         >
           {/* Brand Column */}
@@ -26,75 +24,78 @@ export default function Footer() {
             <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <div
                 style={{
-                  width: 38,
-                  height: 38,
-                  borderRadius: '10px',
-                  background: 'var(--thread)',
-                  color: '#FFFFFF',
+                  width: 34,
+                  height: 34,
+                  borderRadius: '8px',
+                  background: '#FFFFFF',
+                  color: '#0D0F14',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 18,
+                  fontFamily: 'var(--font-display)',
+                  fontWeight: 700,
+                  fontSize: 13,
+                  letterSpacing: '0.06em',
                 }}
               >
-                ✂️
+                TC
               </div>
               <div>
-                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: 19, color: '#FFFFFF' }}>
-                  Tailor<span style={{ color: 'var(--thread)' }}>Connect</span>
+                <div style={{ fontFamily: 'var(--font-display)', fontWeight: 600, fontSize: 18, color: '#FFFFFF' }}>
+                  TailorConnect
                 </div>
-                <div style={{ fontSize: 9.5, letterSpacing: '0.12em', textTransform: 'uppercase', color: 'var(--brass)', fontWeight: 700 }}>
-                  Custom Fitting App
+                <div style={{ fontSize: 9.5, letterSpacing: '0.14em', textTransform: 'uppercase', color: '#9CA3AF', fontWeight: 600 }}>
+                  Spatial Tailoring Studio
                 </div>
               </div>
             </div>
-            <p style={{ fontSize: 13.5, color: '#A8A29E', lineHeight: 1.6, marginBottom: 16 }}>
-              India's premier bespoke tailoring and custom fitting platform. Handcrafted garments, digital 9-point measurement profiles, and doorstep trial fittings.
+            <p style={{ fontSize: 13.5, color: '#9CA3AF', lineHeight: 1.6, marginBottom: 18 }}>
+              Bespoke custom tailoring, 3D spatial try-on, 360-degree fabric inspection, and doorstep measurement trials.
             </p>
-            <div style={{ fontSize: 12.5, color: '#FFFFFF', background: 'rgba(255, 255, 255, 0.08)', padding: '8px 12px', borderRadius: 'var(--radius-xs)', display: 'inline-block' }}>
-              ✨ <strong>100% Fit Perfection Guarantee</strong>
+            <div style={{ fontSize: 12, color: '#E5E7EB', background: 'rgba(255, 255, 255, 0.06)', padding: '6px 12px', borderRadius: 'var(--radius-xs)', display: 'inline-block', border: '1px solid rgba(255,255,255,0.1)' }}>
+              100% Precision Fit Guarantee
             </div>
           </div>
 
-          {/* Bespoke Services */}
+          {/* Spatial & Services */}
           <div>
-            <div style={{ fontWeight: 700, color: '#FFFFFF', textTransform: 'uppercase', fontSize: 12, letterSpacing: '0.08em', marginBottom: 16 }}>
-              Bespoke Services
+            <div style={{ fontWeight: 600, color: '#FFFFFF', textTransform: 'uppercase', fontSize: 11, letterSpacing: '0.1em', marginBottom: 16 }}>
+              Spatial &amp; Services
             </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5 }}>
-              <li><Link to="/tailors" style={{ color: '#D6CDC0' }}>Explore Master Tailors</Link></li>
-              <li><Link to="/virtual-try-on" style={{ color: '#D6CDC0' }}>Custom Studio &amp; Fitting</Link></li>
-              <li><Link to="/fabrics" style={{ color: '#D6CDC0' }}>Pure Fabrics Marketplace</Link></li>
-              <li><Link to="/alterations" style={{ color: '#D6CDC0' }}>Express Alterations</Link></li>
-              <li><Link to="/tailors" style={{ color: '#D6CDC0' }}>Doorstep Measurement Visit</Link></li>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <li><Link to="/virtual-try-on" style={{ color: '#9CA3AF' }}>3D Camera Mirror</Link></li>
+              <li><a href="/virtualfit.html" target="_blank" rel="noopener noreferrer" style={{ color: '#9CA3AF' }}>VirtualFit Spatial Arc</a></li>
+              <li><a href="/vellum.html" target="_blank" rel="noopener noreferrer" style={{ color: '#9CA3AF' }}>VELLUM 360° Turntable</a></li>
+              <li><Link to="/tailors" style={{ color: '#9CA3AF' }}>Master Tailors</Link></li>
+              <li><Link to="/alterations" style={{ color: '#9CA3AF' }}>Precision Alterations</Link></li>
             </ul>
           </div>
 
-          {/* Garments & Styles */}
+          {/* Garments & Sourcing */}
           <div>
-            <div style={{ fontWeight: 700, color: '#FFFFFF', textTransform: 'uppercase', fontSize: 12, letterSpacing: '0.08em', marginBottom: 16 }}>
-              Handcrafted Styles
+            <div style={{ fontWeight: 600, color: '#FFFFFF', textTransform: 'uppercase', fontSize: 11, letterSpacing: '0.1em', marginBottom: 16 }}>
+              Garments &amp; Mills
             </div>
-            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5 }}>
-              <li><Link to="/tailors?service=Suits" style={{ color: '#D6CDC0' }}>Bespoke 2 &amp; 3-Piece Suits</Link></li>
-              <li><Link to="/tailors?service=Sherwani" style={{ color: '#D6CDC0' }}>Royal Bandhgalas &amp; Sherwanis</Link></li>
-              <li><Link to="/tailors?service=Couture" style={{ color: '#D6CDC0' }}>Bridal Blouses &amp; Lehengas</Link></li>
-              <li><Link to="/tailors?service=Shirts" style={{ color: '#D6CDC0' }}>Tailored Dress Shirts &amp; Trousers</Link></li>
-              <li><Link to="/corporate" style={{ color: '#D6CDC0' }}>Corporate &amp; Hotel Uniforms</Link></li>
+            <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 10 }}>
+              <li><Link to="/tailors?service=Suits" style={{ color: '#9CA3AF' }}>Two &amp; Three-Piece Suits</Link></li>
+              <li><Link to="/tailors?service=Sherwani" style={{ color: '#9CA3AF' }}>Bandhgalas &amp; Sherwanis</Link></li>
+              <li><Link to="/tailors?service=Couture" style={{ color: '#9CA3AF' }}>Bridal Blouses &amp; Couture</Link></li>
+              <li><Link to="/fabrics" style={{ color: '#9CA3AF' }}>Pure Fabric Catalog</Link></li>
+              <li><Link to="/corporate" style={{ color: '#9CA3AF' }}>Corporate Uniforms</Link></li>
             </ul>
           </div>
 
-          {/* Contact & Support */}
+          {/* Concierge */}
           <div>
-            <div style={{ fontWeight: 700, color: '#FFFFFF', textTransform: 'uppercase', fontSize: 12, letterSpacing: '0.08em', marginBottom: 16 }}>
-              Support &amp; Concierge
+            <div style={{ fontWeight: 600, color: '#FFFFFF', textTransform: 'uppercase', fontSize: 11, letterSpacing: '0.1em', marginBottom: 16 }}>
+              Concierge
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, fontSize: 13.5, color: '#D6CDC0' }}>
-              <div>📞 <strong>+91 6201670460</strong> (9 AM – 9 PM)</div>
-              <div>✉️ <a href="mailto:rajpratik440@gmail.com" style={{ color: 'var(--brass)' }}>rajpratik440@gmail.com</a></div>
-              <div>📍 Hubs in <strong>Patna, Bhagalpur, Ranchi &amp; New Delhi</strong></div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, color: '#9CA3AF' }}>
+              <div className="num">Phone: <strong style={{ color: '#FFFFFF' }}>+91 6201670460</strong></div>
+              <div>Email: <a href="mailto:rajpratik440@gmail.com" style={{ color: '#E5E7EB' }}>rajpratik440@gmail.com</a></div>
+              <div>Hubs: Patna, Bhagalpur, Ranchi, Delhi</div>
               <div style={{ marginTop: 6 }}>
-                <Link to="/register" className="btn btn-outline btn-sm" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)', width: '100%', textAlign: 'center' }}>
+                <Link to="/register" className="btn btn-outline btn-sm btn-pill" style={{ color: '#FFFFFF', background: 'transparent', borderColor: 'rgba(255,255,255,0.25)', width: '100%', textAlign: 'center' }}>
                   Join as Master Tailor
                 </Link>
               </div>
@@ -109,19 +110,17 @@ export default function Footer() {
             justifyContent: 'space-between',
             alignItems: 'center',
             paddingTop: 24,
-            fontSize: 12.5,
-            color: '#A8A29E',
+            fontSize: 12,
+            color: '#6B7280',
             flexWrap: 'wrap',
             gap: 12,
           }}
         >
-          <div>
-            &copy; {new Date().getFullYear()} TailorConnect. All rights reserved. Handcrafted with precision.
-          </div>
+          <div>&copy; {new Date().getFullYear()} TailorConnect. Precision Bespoke Tailoring.</div>
           <div style={{ display: 'flex', gap: 20 }}>
-            <span>Privacy Policy</span>
-            <span>Terms of Service</span>
-            <span>Fit Guarantee Policy</span>
+            <Link to="/connect">Contact</Link>
+            <Link to="/smart-suggestions">Style Advisor</Link>
+            <Link to="/market-insights">Industry Data</Link>
           </div>
         </div>
       </div>

@@ -26,9 +26,9 @@ export default function Connect() {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1.2fr', gap: 36 }}>
-          {/* LEFT: Exact Details from Slide 13 */}
-          <div className="card" style={{ padding: 32, border: '1.5px solid var(--border)' }}>
+        <div className="connect-grid">
+          {/* LEFT: Contact Details */}
+          <div className="card" style={{ padding: 32, border: '1px solid var(--border)' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 24 }}>
               <img src="/images/logo.png" alt="ThreadCraft Logo" style={{ width: 48, height: 48, objectFit: 'contain' }} />
               <div>
@@ -117,7 +117,7 @@ export default function Connect() {
                   <input type="text" required placeholder="Full name" value={name} onChange={(e) => setName(e.target.value)} />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div className="form-grid-2">
                   <div className="field">
                     <label>Email Address</label>
                     <input type="email" required placeholder="name@example.com" value={email} onChange={(e) => setEmail(e.target.value)} />

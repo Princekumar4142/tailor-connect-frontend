@@ -1,15 +1,21 @@
 import { useState, useEffect } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
 import ARCameraTryOn from '../components/ARCameraTryOn';
+import { CameraIcon, Cube3DIcon, Rotate360Icon, RulerIcon, CheckIcon } from '../components/Icons';
 
 export default function VirtualTryOn() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const initialMode = searchParams.get('mode') || 'camera';
+
+  const [studioMode, setStudioMode] = useState(
+    ['camera', 'arc', 'turntable'].includes(initialMode) ? initialMode : 'camera'
+  );
   const [tailors, setTailors] = useState([]);
   const [selectedTailorId, setSelectedTailorId] = useState('');
-  const [unit, setUnit] = useState('inches'); // 'inches' | 'cm'
+  const [unit, setUnit] = useState('inches');
 
-  // Guided measurement inputs
   const [measurements, setMeasurements] = useState({
     chest: 40,
     waist: 34,
@@ -18,6 +24,13 @@ export default function VirtualTryOn() {
     sleeveLength: 25,
     inseam: 31,
   });
+
+  useEffect(() => {
+    const m = searchParams.get('mode');
+    if (m && ['camera', 'arc', 'turntable'].includes(m)) {
+      setStudioMode(m);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     getTailors()
@@ -30,6 +43,11 @@ export default function VirtualTryOn() {
       .catch((err) => console.error(err));
   }, []);
 
+  const switchMode = (nextMode) => {
+    setStudioMode(nextMode);
+    setSearchParams({ mode: nextMode });
+  };
+
   const handleSelectLookFromAR = (lookData) => {
     const customConfig = {
       garmentSilhouette: lookData.garment.name,
@@ -38,7 +56,6 @@ export default function VirtualTryOn() {
       fabricHexName: lookData.fabric.tag,
       collarStyle: lookData.lapel,
       lapelStyle: lookData.lapel,
-      buttonType: lookData.buttonType,
       pocketSquare: lookData.pocketSquare,
       estimatedTotal: lookData.totalEstimate,
       measurements,
@@ -52,65 +69,167 @@ export default function VirtualTryOn() {
   };
 
   return (
-    <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '40px 0 80px' }}>
+    <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '36px 0 80px' }}>
       <div className="container">
-        {/* Header */}
-        <div style={{ maxWidth: 840, marginBottom: 32 }}>
-          <div className="eyebrow">Lenskart-Style 3D Virtual Try-On</div>
-          <h1 style={{ fontSize: 'clamp(28px, 3.8vw, 44px)', marginTop: 8, marginBottom: 12, fontWeight: 700 }}>
-            Real-Time 3D Outfit Mirror &amp; Customizer
-          </h1>
-          <p style={{ color: 'var(--ink-secondary)', fontSize: 16, lineHeight: 1.6 }}>
-            Turn on your camera to see bespoke suits, bandhgalas, and kurtas drape directly over your body in real time. Customize pure wool, silk, and linen fabrics, calibrate your shoulder fit, and book your master tailor fitting session in one click.
-          </p>
-        </div>
+        {/* Header & Mode Switcher */}
+        <div className="flex-between" style={{ marginBottom: 28, alignItems: 'flex-end' }}>
+          <div style={{ maxWidth: 680 }}>
+            <div className="eyebrow">Spatial Fitting Lab</div>
+            <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 42px)', marginTop: 4, marginBottom: 10, fontWeight: 600 }}>
+              Virtual Try-On &amp; 360° Studio
+            </h1>
+            <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5, lineHeight: 1.55, margin: 0 }}>
+              Switch between live camera overlay, the VirtualFit Spatial Arc, and the VELLUM 360° WebGL turntable.
+            </p>
+          </div>
 
-        {/* PRIMARY HERO: Real-Time 3D / AR Camera Try-On Studio */}
-        <div style={{ marginBottom: 48 }}>
-          <ARCameraTryOn onSelectLook={handleSelectLookFromAR} />
-        </div>
-
-        {/* SECONDARY SECTION: 9-Point Sizing & Precision Tailor Assignment */}
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: '1.2fr 0.8fr',
-            gap: 32,
-            alignItems: 'start',
-          }}
-          className="studio-grid"
-        >
-          {/* 9-Point Sizing Box */}
+          {/* Mode Tabs */}
           <div
-            className="card"
             style={{
-              padding: 28,
-              borderRadius: 'var(--radius-xl)',
               background: '#FFFFFF',
-              border: '1.5px solid var(--border)',
+              border: '1px solid var(--border)',
+              padding: 4,
+              borderRadius: 'var(--radius-pill)',
+              display: 'inline-flex',
+              gap: 4,
+              flexWrap: 'wrap',
               boxShadow: 'var(--shadow-sm)',
             }}
           >
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 18 }}>
+            <button
+              onClick={() => switchMode('camera')}
+              style={{
+                background: studioMode === 'camera' ? '#0D0F14' : 'transparent',
+                color: studioMode === 'camera' ? '#FFFFFF' : 'var(--ink-secondary)',
+                padding: '9px 16px',
+                borderRadius: 'var(--radius-pill)',
+                fontSize: 13,
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <CameraIcon size={14} />
+              <span>Live Camera</span>
+            </button>
+
+            <button
+              onClick={() => switchMode('arc')}
+              style={{
+                background: studioMode === 'arc' ? '#0D0F14' : 'transparent',
+                color: studioMode === 'arc' ? '#FFFFFF' : 'var(--ink-secondary)',
+                padding: '9px 16px',
+                borderRadius: 'var(--radius-pill)',
+                fontSize: 13,
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <Cube3DIcon size={14} />
+              <span>Spatial Arc</span>
+            </button>
+
+            <button
+              onClick={() => switchMode('turntable')}
+              style={{
+                background: studioMode === 'turntable' ? '#1A1140' : 'transparent',
+                color: studioMode === 'turntable' ? '#FFFFFF' : 'var(--ink-secondary)',
+                padding: '9px 16px',
+                borderRadius: 'var(--radius-pill)',
+                fontSize: 13,
+                fontWeight: 600,
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: 6,
+              }}
+            >
+              <Rotate360Icon size={14} />
+              <span>360° Turntable</span>
+            </button>
+          </div>
+        </div>
+
+        {/* ACTIVE VIEWPORT */}
+        <div style={{ marginBottom: 44 }}>
+          {studioMode === 'camera' && (
+            <ARCameraTryOn onSelectLook={handleSelectLookFromAR} />
+          )}
+
+          {studioMode === 'arc' && (
+            <div className="card" style={{ overflow: 'hidden', borderRadius: 'var(--radius-xl)', background: '#0D0F14' }}>
+              <div style={{ padding: '14px 20px', background: '#0D0F14', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 500 }}>
+                  <strong>VirtualFit: Spatial Try-On Arc</strong> — Drag, flick, scroll, or click garments to trigger the optical fit scan
+                </div>
+                <a
+                  href="/virtualfit.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm btn-pill"
+                  style={{ background: '#FFFFFF', color: '#0D0F14', fontSize: 12 }}
+                >
+                  Open Fullscreen
+                </a>
+              </div>
+              <iframe
+                src="/virtualfit.html"
+                title="VirtualFit Spatial Try-On Arc"
+                style={{ width: '100%', height: 'min(78vh, 720px)', minHeight: 520, border: 'none', display: 'block' }}
+              />
+            </div>
+          )}
+
+          {studioMode === 'turntable' && (
+            <div className="card" style={{ overflow: 'hidden', borderRadius: 'var(--radius-xl)', background: '#1A1140' }}>
+              <div style={{ padding: '14px 20px', background: '#1A1140', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+                <div style={{ fontSize: 13.5, fontWeight: 500 }}>
+                  <strong>VELLUM: 360° Turntable</strong> — Drag anywhere to turn the model 360° &amp; recolour satin live in WebGL
+                </div>
+                <a
+                  href="/vellum.html"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-sm btn-pill"
+                  style={{ background: '#FFFFFF', color: '#2A1B55', fontSize: 12 }}
+                >
+                  Open Fullscreen
+                </a>
+              </div>
+              <iframe
+                src="/vellum.html"
+                title="VELLUM 360° Turntable Shop"
+                style={{ width: '100%', height: 'min(78vh, 720px)', minHeight: 520, border: 'none', display: 'block' }}
+              />
+            </div>
+          )}
+        </div>
+
+        {/* SECONDARY SECTION: 9-Point Sizing & Master Tailor Selection */}
+        <div className="studio-grid">
+          <div className="card" style={{ padding: 28, borderRadius: 'var(--radius-lg)', background: '#FFFFFF' }}>
+            <div className="flex-between" style={{ marginBottom: 18 }}>
               <div>
-                <h3 style={{ fontSize: 19, fontWeight: 700, margin: '0 0 4px' }}>
-                  📏 9-Point Anatomical Sizing (Optional)
+                <h3 style={{ fontSize: 18, fontWeight: 600, margin: '0 0 4px', display: 'flex', alignItems: 'center', gap: 8 }}>
+                  <RulerIcon size={17} />
+                  <span>9-Point Body Sizing</span>
                 </h3>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--ink-muted)' }}>
-                  Fine-tune your exact body dimensions or let your master tailor verify them during doorstep trial.
+                  Optionally enter dimensions or schedule a master tailor visit at checkout.
                 </p>
               </div>
 
-              {/* Unit Toggle */}
               <div style={{ display: 'flex', border: '1px solid var(--border)', borderRadius: 'var(--radius-pill)', overflow: 'hidden' }}>
                 <button
                   onClick={() => setUnit('inches')}
                   style={{
-                    padding: '4px 12px',
-                    background: unit === 'inches' ? 'var(--thread)' : 'transparent',
+                    padding: '5px 12px',
+                    background: unit === 'inches' ? '#0D0F14' : 'transparent',
                     color: unit === 'inches' ? '#FFFFFF' : 'var(--ink-secondary)',
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                   }}
                 >
                   Inches
@@ -118,11 +237,11 @@ export default function VirtualTryOn() {
                 <button
                   onClick={() => setUnit('cm')}
                   style={{
-                    padding: '4px 12px',
-                    background: unit === 'cm' ? 'var(--thread)' : 'transparent',
+                    padding: '5px 12px',
+                    background: unit === 'cm' ? '#0D0F14' : 'transparent',
                     color: unit === 'cm' ? '#FFFFFF' : 'var(--ink-secondary)',
                     fontSize: 12,
-                    fontWeight: 700,
+                    fontWeight: 600,
                   }}
                 >
                   CM
@@ -130,115 +249,67 @@ export default function VirtualTryOn() {
               </div>
             </div>
 
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(130px, 1fr))', gap: 12 }}>
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Chest / Bust</label>
-                <input
-                  type="number"
-                  value={measurements.chest}
-                  onChange={(e) => setMeasurements({ ...measurements, chest: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
-                />
+            <div className="form-grid-3">
+              <div className="field" style={{ margin: 0 }}>
+                <label>Chest / Bust</label>
+                <input type="number" value={measurements.chest} onChange={(e) => setMeasurements({ ...measurements, chest: Number(e.target.value) })} />
               </div>
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Waist</label>
-                <input
-                  type="number"
-                  value={measurements.waist}
-                  onChange={(e) => setMeasurements({ ...measurements, waist: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
-                />
+              <div className="field" style={{ margin: 0 }}>
+                <label>Waist</label>
+                <input type="number" value={measurements.waist} onChange={(e) => setMeasurements({ ...measurements, waist: Number(e.target.value) })} />
               </div>
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Hip</label>
-                <input
-                  type="number"
-                  value={measurements.hip}
-                  onChange={(e) => setMeasurements({ ...measurements, hip: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
-                />
+              <div className="field" style={{ margin: 0 }}>
+                <label>Hip</label>
+                <input type="number" value={measurements.hip} onChange={(e) => setMeasurements({ ...measurements, hip: Number(e.target.value) })} />
               </div>
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Shoulder Width</label>
-                <input
-                  type="number"
-                  value={measurements.shoulder}
-                  onChange={(e) => setMeasurements({ ...measurements, shoulder: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
-                />
+              <div className="field" style={{ margin: 0 }}>
+                <label>Shoulder</label>
+                <input type="number" value={measurements.shoulder} onChange={(e) => setMeasurements({ ...measurements, shoulder: Number(e.target.value) })} />
               </div>
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Sleeve Length</label>
-                <input
-                  type="number"
-                  value={measurements.sleeveLength}
-                  onChange={(e) => setMeasurements({ ...measurements, sleeveLength: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
-                />
+              <div className="field" style={{ margin: 0 }}>
+                <label>Sleeve Length</label>
+                <input type="number" value={measurements.sleeveLength} onChange={(e) => setMeasurements({ ...measurements, sleeveLength: Number(e.target.value) })} />
               </div>
-              <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: 'var(--ink-muted)', textTransform: 'uppercase' }}>Inseam / Length</label>
-                <input
-                  type="number"
-                  value={measurements.inseam}
-                  onChange={(e) => setMeasurements({ ...measurements, inseam: Number(e.target.value) })}
-                  style={{ width: '100%', padding: '8px 10px', borderRadius: 'var(--radius-sm)', border: '1px solid var(--border)', fontSize: 14 }}
-                />
+              <div className="field" style={{ margin: 0 }}>
+                <label>Inseam</label>
+                <input type="number" value={measurements.inseam} onChange={(e) => setMeasurements({ ...measurements, inseam: Number(e.target.value) })} />
               </div>
-            </div>
-
-            <div style={{ marginTop: 18, padding: '12px 16px', background: 'var(--bg-subtle)', borderRadius: 'var(--radius-sm)', display: 'flex', alignItems: 'center', gap: 10 }}>
-              <span style={{ fontSize: 20 }}>💡</span>
-              <span style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                Don't have a measuring tape? You can request a <strong>free master tailor doorstep visit</strong> to take these measurements for you during checkout.
-              </span>
             </div>
           </div>
 
-          {/* Master Tailor Selection & Guarantee Box */}
-          <div
-            className="card"
-            style={{
-              padding: 28,
-              borderRadius: 'var(--radius-xl)',
-              background: '#FFFFFF',
-              border: '1.5px solid var(--border)',
-              boxShadow: 'var(--shadow-sm)',
-            }}
-          >
-            <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 6 }}>
-              Select Master Artisan
+          <div className="card" style={{ padding: 28, borderRadius: 'var(--radius-lg)', background: '#FFFFFF' }}>
+            <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 6 }}>
+              Assign Master Artisan
             </h3>
             <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginBottom: 16 }}>
-              Choose the verified specialist craftsman who will hand-cut and stitch your configured garment.
+              Select a verified specialist to cut, baste, and stitch your configured garment.
             </p>
 
-            <div style={{ marginBottom: 20 }}>
+            <div className="field">
               <select
                 value={selectedTailorId}
                 onChange={(e) => setSelectedTailorId(e.target.value)}
-                style={{ width: '100%', padding: '11px 14px', borderRadius: 'var(--radius-sm)', border: '1.5px solid var(--border)', fontSize: 14 }}
               >
                 {tailors.map((t) => (
                   <option key={t._id} value={t._id}>
-                    {t.user?.name} ({t.location?.city || 'Patna'}) — ★{t.ratingAverage || 4.9} ({t.experienceYears || 8} yrs exp)
+                    {t.user?.name} ({t.location?.city || 'Patna'}) — {t.ratingAverage || 4.9}★
                   </option>
                 ))}
               </select>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 12, borderTop: '1px dashed var(--border)', paddingTop: 16 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                <span style={{ color: 'var(--success)', fontSize: 16 }}>✓</span>
-                <span><strong>100% Fit Guarantee:</strong> Free adjustments if fit is not flawless</span>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, borderTop: '1px solid var(--border)', paddingTop: 16, fontSize: 13, color: 'var(--ink-secondary)' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ color: 'var(--success)', display: 'flex' }}><CheckIcon size={14} /></span>
+                <span><strong>100% Fit Guarantee:</strong> Complimentary adjustments included</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                <span style={{ color: 'var(--success)', fontSize: 16 }}>✓</span>
-                <span><strong>Basted Trial Session:</strong> Try the garment before final finishing</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ color: 'var(--success)', display: 'flex' }}><CheckIcon size={14} /></span>
+                <span><strong>Basted Trial Session:</strong> Verify drape before final finish</span>
               </div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, fontSize: 13 }}>
-                <span style={{ color: 'var(--success)', fontSize: 16 }}>✓</span>
-                <span><strong>Express Delivery:</strong> 3-4 days turnaround available</span>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ color: 'var(--success)', display: 'flex' }}><CheckIcon size={14} /></span>
+                <span><strong>Doorstep Measurements:</strong> Available across hub cities</span>
               </div>
             </div>
           </div>

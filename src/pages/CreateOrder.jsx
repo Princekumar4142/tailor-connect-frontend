@@ -247,7 +247,7 @@ export default function CreateOrder() {
         )}
 
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 32 }}>
+          <div className="studio-grid">
             {/* LEFT COLUMN: Garment, Measurements, Fabric */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               {/* Step 1: Garment Selection */}
@@ -284,34 +284,34 @@ export default function CreateOrder() {
                 </div>
               </div>
 
-              {/* Step 2: Measurements (Slide 11 & 12) */}
+              {/* Step 2: Measurements */}
               <div className="card" style={{ padding: 24 }}>
                 <div className="eyebrow">Step 2 &bull; Digital Measurements</div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <div className="flex-between" style={{ marginBottom: 14 }}>
                   <h3 style={{ fontSize: 18 }}>Body Measurements</h3>
                   <div style={{ display: 'flex', gap: 6 }}>
                     <button
                       type="button"
                       onClick={() => setUnit('inches')}
-                      className={`btn btn-sm ${unit === 'inches' ? 'btn-primary' : 'btn-outline'}`}
+                      className={`btn btn-sm btn-pill ${unit === 'inches' ? 'btn-primary' : 'btn-outline'}`}
                     >
                       Inches
                     </button>
                     <button
                       type="button"
                       onClick={() => setUnit('cm')}
-                      className={`btn btn-sm ${unit === 'cm' ? 'btn-primary' : 'btn-outline'}`}
+                      className={`btn btn-sm btn-pill ${unit === 'cm' ? 'btn-primary' : 'btn-outline'}`}
                     >
                       Centimeters
                     </button>
                   </div>
                 </div>
 
-                {/* Saved Profiles Quick Selector (Slide 11: Easy Reorders) */}
+                {/* Saved Profiles Quick Selector */}
                 {profiles.length > 0 && (
                   <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 8, marginBottom: 16, border: '1px solid var(--border)' }}>
-                    <span style={{ fontSize: 12, fontWeight: 700, color: 'var(--thread)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
-                      🔁 Quick Fill from Saved Profiles:
+                    <span style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--ink)', textTransform: 'uppercase', display: 'block', marginBottom: 6 }}>
+                      Quick Fill from Saved Profiles:
                     </span>
                     <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
                       {profiles.map((p) => (
@@ -319,7 +319,7 @@ export default function CreateOrder() {
                           key={p._id}
                           type="button"
                           onClick={() => applyProfile(p)}
-                          className="btn btn-sm btn-outline"
+                          className="btn btn-sm btn-outline btn-pill"
                           style={{ fontSize: 12 }}
                         >
                           {p.label} ({p.recipientName})
@@ -330,7 +330,7 @@ export default function CreateOrder() {
                 )}
 
                 {/* 8-Point Measurement Grid */}
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 10 }}>
+                <div className="form-grid-2">
                   <div className="field">
                     <label>Chest ({unit})</label>
                     <input type="number" step="0.1" value={chest} onChange={(e) => setChest(e.target.value)} placeholder="38" />
@@ -382,7 +382,7 @@ export default function CreateOrder() {
                       onChange={(e) => setRequestHomeMeasurement(e.target.checked)}
                       style={{ width: 18, height: 18, accentColor: 'var(--thread)' }}
                     />
-                    <span>🏡 Request Master Tailor Doorstep Measurement Visit (+₹199)</span>
+                    <span>Request Master Tailor Doorstep Measurement Visit (+₹199)</span>
                   </label>
                   {requestHomeMeasurement && (
                     <div style={{ marginTop: 10, fontSize: 12.5, color: 'var(--ink-secondary)' }}>

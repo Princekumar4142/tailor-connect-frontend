@@ -2,24 +2,23 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getMyOrders, raiseDispute, reorderOrder, getMeasurementProfiles, saveMeasurementProfile, deleteMeasurementProfile, getMyAppointments } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
+import { ScissorsIcon, CameraIcon, RulerIcon, CalendarIcon, CheckIcon, CloseIcon } from '../components/Icons';
 
 const STAGES = ['Pending', 'Accepted', 'In Progress', 'Ready', 'Delivered'];
 
 export default function CustomerDashboard() {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'measurements' | 'appointments'
+  const [activeTab, setActiveTab] = useState('orders');
 
   const [orders, setOrders] = useState([]);
   const [profiles, setProfiles] = useState([]);
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Dispute modal
   const [disputeOrderId, setDisputeOrderId] = useState(null);
   const [disputeReason, setDisputeReason] = useState('');
   const [submittingDispute, setSubmittingDispute] = useState(false);
 
-  // New Measurement Profile modal
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileLabel, setProfileLabel] = useState('');
   const [recipientName, setRecipientName] = useState('Self');
@@ -55,7 +54,7 @@ export default function CustomerDashboard() {
     setSubmittingDispute(true);
     try {
       await raiseDispute(disputeOrderId, { reason: disputeReason });
-      alert('Dispute raised. TailorConnect platform mediation team has been assigned to coordinate free alterations or refunds.');
+      alert('Dispute raised. TailorConnect mediation team has been assigned.');
       setDisputeOrderId(null);
       setDisputeReason('');
       loadData();
@@ -67,10 +66,10 @@ export default function CustomerDashboard() {
   };
 
   const handleReorder = async (orderId) => {
-    if (!window.confirm('Place an instant 1-click reorder using the exact same body measurements and style specifications?')) return;
+    if (!window.confirm('Place an instant 1-click reorder using the same measurements and specifications?')) return;
     try {
       await reorderOrder(orderId);
-      alert('Reorder placed successfully! Check your active orders list.');
+      alert('Reorder placed successfully.');
       loadData();
     } catch (err) {
       alert(err.response?.data?.message || 'Error processing reorder');
@@ -90,7 +89,6 @@ export default function CustomerDashboard() {
         inseam: Number(profileInseam) || 0,
         sleeveLength: Number(profileSleeve) || 0,
       });
-      alert('Measurement profile saved!');
       setShowProfileModal(false);
       setProfileLabel('');
       setProfileChest('');
@@ -120,206 +118,166 @@ export default function CustomerDashboard() {
       <div className="container">
         {/* Welcome Banner */}
         <div
-          className="card"
+          className="flex-between"
           style={{
-            padding: 32,
+            padding: 'clamp(24px, 3.5vw, 36px)',
             borderRadius: 'var(--radius-xl)',
-            background: 'linear-gradient(135deg, #1C1917 0%, #2A241C 100%)',
+            background: '#0D0F14',
             color: '#FFFFFF',
-            marginBottom: 32,
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-            gap: 20,
+            marginBottom: 28,
             boxShadow: 'var(--shadow-md)',
           }}
         >
           <div>
-            <span className="tape-badge" style={{ background: 'rgba(255,255,255,0.15)', color: '#FFFFFF', borderColor: 'transparent' }}>
-              Customer Portal
+            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9CA3AF' }}>
+              Client Account
             </span>
-            <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(26px, 3.2vw, 36px)', marginTop: 8, marginBottom: 6, fontWeight: 700 }}>
-              Welcome back, {user?.name || 'Customer'}!
+            <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(24px, 3vw, 34px)', marginTop: 6, marginBottom: 6, fontWeight: 600 }}>
+              Welcome back, {user?.name || 'Customer'}
             </h1>
-            <p style={{ color: '#D6CDC0', fontSize: 15, margin: 0 }}>
-              Track custom stitching progress, manage saved measurement profiles, and view scheduled fitting sessions.
+            <p style={{ color: '#9CA3AF', fontSize: 14.5, margin: 0 }}>
+              Track active stitching stages, manage saved sizing profiles, and view doorstep fittings.
             </p>
           </div>
 
-          <div style={{ display: 'flex', gap: 12 }}>
-            <Link to="/tailors" className="btn btn-primary btn-pill">
-              ✂️ Book New Fitting
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <Link to="/tailors" className="btn btn-pill" style={{ background: '#FFFFFF', color: '#0D0F14' }}>
+              <ScissorsIcon size={15} />
+              <span>New Commission</span>
             </Link>
-            <Link to="/virtual-try-on" className="btn btn-outline btn-pill" style={{ color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.3)' }}>
-              🎨 3D Studio
+            <Link to="/virtual-try-on" className="btn btn-outline btn-pill" style={{ background: 'transparent', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.28)' }}>
+              <CameraIcon size={15} />
+              <span>3D Try-On</span>
             </Link>
           </div>
         </div>
 
         {/* Tab Controls */}
-        <div
-          style={{
-            display: 'flex',
-            gap: 12,
-            borderBottom: '1.5px solid var(--border)',
-            paddingBottom: 16,
-            marginBottom: 32,
-          }}
-        >
+        <div className="dash-tabs">
           <button
             onClick={() => setActiveTab('orders')}
             style={{
-              padding: '10px 22px',
+              padding: '9px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'orders' ? 'var(--thread)' : 'transparent',
+              background: activeTab === 'orders' ? '#0D0F14' : 'transparent',
               color: activeTab === 'orders' ? '#FFFFFF' : 'var(--ink-secondary)',
-              fontWeight: 700,
-              fontSize: 14.5,
-              transition: 'all 0.2s',
+              fontWeight: 600,
+              fontSize: 13.5,
             }}
           >
-            📦 Active Orders &amp; Fittings ({orders.length})
+            Orders &amp; Progress ({orders.length})
           </button>
 
           <button
             onClick={() => setActiveTab('measurements')}
             style={{
-              padding: '10px 22px',
+              padding: '9px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'measurements' ? 'var(--thread)' : 'transparent',
+              background: activeTab === 'measurements' ? '#0D0F14' : 'transparent',
               color: activeTab === 'measurements' ? '#FFFFFF' : 'var(--ink-secondary)',
-              fontWeight: 700,
-              fontSize: 14.5,
-              transition: 'all 0.2s',
+              fontWeight: 600,
+              fontSize: 13.5,
             }}
           >
-            📏 Saved Measurements ({profiles.length})
+            Measurements ({profiles.length})
           </button>
 
           <button
             onClick={() => setActiveTab('appointments')}
             style={{
-              padding: '10px 22px',
+              padding: '9px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'appointments' ? 'var(--thread)' : 'transparent',
+              background: activeTab === 'appointments' ? '#0D0F14' : 'transparent',
               color: activeTab === 'appointments' ? '#FFFFFF' : 'var(--ink-secondary)',
-              fontWeight: 700,
-              fontSize: 14.5,
-              transition: 'all 0.2s',
+              fontWeight: 600,
+              fontSize: 13.5,
             }}
           >
-            📅 Doorstep Appointments ({appointments.length})
+            Doorstep Visits ({appointments.length})
           </button>
         </div>
 
-        {/* TAB 1: ORDERS & TRACKING */}
+        {/* TAB 1: ORDERS */}
         {activeTab === 'orders' && (
           <div>
             {loading ? (
-              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--ink-muted)' }}>
-                Loading orders...
-              </div>
+              <div style={{ textAlign: 'center', padding: '60px 0', color: 'var(--ink-muted)' }}>Loading orders…</div>
             ) : orders.length === 0 ? (
               <div className="card" style={{ padding: 48, textAlign: 'center', borderRadius: 'var(--radius-lg)' }}>
-                <div style={{ fontSize: 44, marginBottom: 12 }}>🧵</div>
-                <h3 style={{ fontSize: 20, marginBottom: 8 }}>No custom orders yet</h3>
-                <p style={{ color: 'var(--ink-muted)', marginBottom: 20 }}>
-                  Explore top-rated master tailors in your city to order your first custom-fitted garment.
+                <h3 style={{ fontSize: 19, marginBottom: 8 }}>No orders yet</h3>
+                <p style={{ color: 'var(--ink-muted)', marginBottom: 20, fontSize: 14 }}>
+                  Explore verified master tailors in your city to commission your first fitted garment.
                 </p>
                 <Link to="/tailors" className="btn btn-primary btn-pill">
                   Explore Master Tailors
                 </Link>
               </div>
             ) : (
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
                 {orders.map((order) => {
                   const currentIdx = STAGES.indexOf(order.status);
                   return (
-                    <div
-                      key={order._id}
-                      className="card"
-                      style={{
-                        padding: 28,
-                        borderRadius: 'var(--radius-lg)',
-                        border: '1.5px solid var(--border)',
-                        background: '#FFFFFF',
-                      }}
-                    >
-                      {/* Top Bar */}
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 12, marginBottom: 20 }}>
+                    <div key={order._id} className="card" style={{ padding: 24, borderRadius: 'var(--radius-lg)', background: '#FFFFFF' }}>
+                      <div className="flex-between" style={{ alignItems: 'flex-start', marginBottom: 18 }}>
                         <div>
-                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                            <h3 style={{ fontSize: 18, fontWeight: 700 }}>
-                              {order.serviceType || 'Custom Bespoke Outfit'}
+                          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4, flexWrap: 'wrap' }}>
+                            <h3 style={{ fontSize: 17.5, fontWeight: 600 }}>
+                              {order.garmentType || order.serviceType || 'Custom Bespoke Outfit'}
                             </h3>
-                            <span className={`badge badge--status-${order.status}`}>
-                              {order.status}
-                            </span>
+                            <span className={`badge badge--status-${order.status.replace(/\s+/g, '')}`}>{order.status}</span>
                           </div>
-                          <div style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-                            Order #{order._id.slice(-6).toUpperCase()} &bull; Tailor: <strong>{order.tailor?.user?.name || 'Master Tailor'}</strong> &bull; Date: {new Date(order.createdAt).toLocaleDateString()}
+                          <div className="num" style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>
+                            Order #{order._id.slice(-6).toUpperCase()} &bull; Tailor: <strong>{order.tailor?.user?.name || 'Master Tailor'}</strong> &bull; {new Date(order.createdAt).toLocaleDateString()}
                           </div>
                         </div>
 
                         <div style={{ textAlign: 'right' }}>
-                          <span style={{ fontSize: 11, color: 'var(--ink-muted)', textTransform: 'uppercase', fontWeight: 700 }}>Total Paid</span>
-                          <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--thread)' }}>
-                            ₹{order.totalAmount || 0}
+                          <span style={{ fontSize: 10.5, color: 'var(--ink-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Total</span>
+                          <div className="num" style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink)' }}>
+                            ₹{order.price || order.totalAmount || 0}
                           </div>
                         </div>
                       </div>
 
-                      {/* Figma Timeline Progress Bar */}
+                      {/* Stage Timeline */}
                       <div
                         style={{
-                          background: 'var(--bg-subtle)',
+                          background: 'var(--bg)',
                           borderRadius: 'var(--radius-md)',
-                          padding: '20px 24px',
-                          marginBottom: 20,
+                          padding: '18px 16px',
+                          marginBottom: 18,
                           border: '1px solid var(--border)',
                         }}
                       >
-                        <div style={{ fontSize: 12, fontWeight: 700, textTransform: 'uppercase', color: 'var(--ink-muted)', marginBottom: 16 }}>
-                          Live Crafting Progress
+                        <div style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ink-muted)', marginBottom: 14 }}>
+                          Tailoring Stage
                         </div>
 
-                        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', position: 'relative' }}>
+                        <div className="progress-stages">
                           {STAGES.map((stage, idx) => {
                             const isDone = currentIdx >= idx;
                             const isCurrent = currentIdx === idx;
                             return (
-                              <div
-                                key={stage}
-                                style={{
-                                  display: 'flex',
-                                  flexDirection: 'column',
-                                  alignItems: 'center',
-                                  zIndex: 1,
-                                  flex: 1,
-                                  textAlign: 'center',
-                                }}
-                              >
+                              <div key={stage} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                                 <div
                                   style={{
-                                    width: 32,
-                                    height: 32,
+                                    width: 28,
+                                    height: 28,
                                     borderRadius: '50%',
-                                    background: isDone ? 'var(--thread)' : '#FFFFFF',
+                                    background: isDone ? '#0D0F14' : '#FFFFFF',
                                     color: isDone ? '#FFFFFF' : 'var(--ink-muted)',
-                                    border: isDone ? '2px solid var(--thread)' : '2px solid var(--border-strong)',
+                                    border: isDone ? '1.5px solid #0D0F14' : '1.5px solid var(--border-strong)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
-                                    fontSize: 13,
-                                    fontWeight: 700,
-                                    marginBottom: 8,
-                                    boxShadow: isCurrent ? '0 0 0 4px var(--thread-glow)' : 'none',
+                                    fontSize: 12,
+                                    fontWeight: 600,
+                                    marginBottom: 6,
                                   }}
                                 >
-                                  {isDone ? '✓' : idx + 1}
+                                  {isDone ? <CheckIcon size={13} /> : idx + 1}
                                 </div>
-                                <span style={{ fontSize: 12, fontWeight: isCurrent ? 700 : 500, color: isCurrent ? 'var(--thread)' : 'var(--ink-secondary)' }}>
+                                <span style={{ fontSize: 11.5, fontWeight: isCurrent ? 600 : 500, color: isCurrent ? 'var(--ink)' : 'var(--ink-muted)' }}>
                                   {stage}
                                 </span>
                               </div>
@@ -328,28 +286,12 @@ export default function CustomerDashboard() {
                         </div>
                       </div>
 
-                      {/* Order Specifications */}
-                      {order.garmentSpecs && (
-                        <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginBottom: 18, background: 'var(--bg)', padding: '12px 16px', borderRadius: 'var(--radius-sm)' }}>
-                          <strong>Specifications:</strong> {order.garmentSpecs.fabric ? `Fabric: ${order.garmentSpecs.fabric}` : ''} {order.garmentSpecs.lapel ? `• Lapel: ${order.garmentSpecs.lapel}` : ''} {order.garmentSpecs.fit ? `• Fit: ${order.garmentSpecs.fit}` : ''}
-                        </div>
-                      )}
-
-                      {/* Action buttons */}
-                      <div style={{ display: 'flex', gap: 12, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
-                        <button
-                          onClick={() => handleReorder(order._id)}
-                          className="btn btn-outline btn-sm btn-pill"
-                        >
-                          🔁 1-Click Reorder
+                      <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        <button onClick={() => handleReorder(order._id)} className="btn btn-outline btn-sm btn-pill">
+                          1-Click Reorder
                         </button>
-
-                        <button
-                          onClick={() => setDisputeOrderId(order._id)}
-                          className="btn btn-ghost btn-sm"
-                          style={{ color: 'var(--danger)' }}
-                        >
-                          ⚖️ Free Alteration / Dispute
+                        <button onClick={() => setDisputeOrderId(order._id)} className="btn btn-ghost btn-sm" style={{ color: 'var(--danger)' }}>
+                          Request Alteration / Mediation
                         </button>
                       </div>
                     </div>
@@ -363,24 +305,24 @@ export default function CustomerDashboard() {
         {/* TAB 2: MEASUREMENTS */}
         {activeTab === 'measurements' && (
           <div>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 24 }}>
+            <div className="flex-between" style={{ marginBottom: 24 }}>
               <div>
-                <h3 style={{ fontSize: 20, fontWeight: 700 }}>Saved Measurement Profiles</h3>
-                <p style={{ color: 'var(--ink-muted)', fontSize: 14, margin: 0 }}>
-                  Save your exact 9-point body measurements once for effortless instant reorders.
+                <h3 style={{ fontSize: 19, fontWeight: 600 }}>Saved Measurement Profiles</h3>
+                <p style={{ color: 'var(--ink-muted)', fontSize: 13.5, margin: 0 }}>
+                  Reuse exact anatomical sizes across commissions.
                 </p>
               </div>
-              <button onClick={() => setShowProfileModal(true)} className="btn btn-primary btn-pill">
-                + New Measurement Profile
+              <button onClick={() => setShowProfileModal(true)} className="btn btn-primary btn-pill btn-sm">
+                + Add Profile
               </button>
             </div>
 
             {profiles.length === 0 ? (
               <div className="card" style={{ padding: 48, textAlign: 'center', borderRadius: 'var(--radius-lg)' }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📏</div>
-                <h3 style={{ fontSize: 18, marginBottom: 8 }}>No measurement profiles saved</h3>
-                <p style={{ color: 'var(--ink-muted)', marginBottom: 20 }}>
-                  Add your sizing profile now or book a master tailor doorstep measurement session.
+                <div style={{ display: 'inline-flex', color: 'var(--ink-muted)', marginBottom: 10 }}><RulerIcon size={28} /></div>
+                <h3 style={{ fontSize: 18, marginBottom: 8 }}>No profiles saved</h3>
+                <p style={{ color: 'var(--ink-muted)', marginBottom: 20, fontSize: 14 }}>
+                  Save your body measurements once to enable instant reorders.
                 </p>
                 <button onClick={() => setShowProfileModal(true)} className="btn btn-primary btn-pill">
                   Add Measurements
@@ -389,27 +331,18 @@ export default function CustomerDashboard() {
             ) : (
               <div className="grid-3">
                 {profiles.map((p) => (
-                  <div
-                    key={p._id}
-                    className="card"
-                    style={{
-                      padding: 24,
-                      borderRadius: 'var(--radius-lg)',
-                      border: '1.5px solid var(--border)',
-                      background: '#FFFFFF',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
+                  <div key={p._id} className="card" style={{ padding: 22, borderRadius: 'var(--radius-md)', background: '#FFFFFF' }}>
+                    <div className="flex-between" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
                       <div>
-                        <h4 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>{p.label || 'Standard Fit'}</h4>
+                        <h4 style={{ fontSize: 16, fontWeight: 600 }}>{p.label || 'Standard Fit'}</h4>
                         <span style={{ fontSize: 12, color: 'var(--ink-muted)' }}>For: {p.recipientName || 'Self'}</span>
                       </div>
-                      <button onClick={() => handleDeleteProfile(p._id)} style={{ color: 'var(--danger)', fontSize: 14, background: 'none' }}>
-                        🗑️
+                      <button onClick={() => handleDeleteProfile(p._id)} style={{ color: 'var(--danger)', fontSize: 12, fontWeight: 600, background: 'none' }}>
+                        Remove
                       </button>
                     </div>
 
-                    <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, fontSize: 13, background: 'var(--bg-subtle)', padding: 14, borderRadius: 'var(--radius-sm)' }}>
+                    <div className="form-grid-2 num" style={{ fontSize: 13, background: 'var(--bg)', padding: 14, borderRadius: 'var(--radius-sm)' }}>
                       <div>Chest: <strong>{p.chest || '-'} in</strong></div>
                       <div>Waist: <strong>{p.waist || '-'} in</strong></div>
                       <div>Hip: <strong>{p.hip || '-'} in</strong></div>
@@ -428,50 +361,41 @@ export default function CustomerDashboard() {
         {activeTab === 'appointments' && (
           <div>
             <div style={{ marginBottom: 24 }}>
-              <h3 style={{ fontSize: 20, fontWeight: 700 }}>Doorstep Fitting Appointments</h3>
-              <p style={{ color: 'var(--ink-muted)', fontSize: 14, margin: 0 }}>
-                Master tailor home measurement visits and scheduled trial fittings.
+              <h3 style={{ fontSize: 19, fontWeight: 600 }}>Doorstep Fitting Appointments</h3>
+              <p style={{ color: 'var(--ink-muted)', fontSize: 13.5, margin: 0 }}>
+                Master tailor visits for measurements and trial checks.
               </p>
             </div>
 
             {appointments.length === 0 ? (
               <div className="card" style={{ padding: 48, textAlign: 'center', borderRadius: 'var(--radius-lg)' }}>
-                <div style={{ fontSize: 40, marginBottom: 12 }}>📅</div>
+                <div style={{ display: 'inline-flex', color: 'var(--ink-muted)', marginBottom: 10 }}><CalendarIcon size={28} /></div>
                 <h3 style={{ fontSize: 18, marginBottom: 8 }}>No appointments scheduled</h3>
-                <p style={{ color: 'var(--ink-muted)', marginBottom: 20 }}>
-                  Book a master tailor to visit your address with measuring tapes and luxury fabric swatches.
+                <p style={{ color: 'var(--ink-muted)', marginBottom: 20, fontSize: 14 }}>
+                  Book a master tailor to visit your residence with swatch kits.
                 </p>
                 <Link to="/tailors" className="btn btn-primary btn-pill">
-                  Schedule Home Visit
+                  Schedule Visit
                 </Link>
               </div>
             ) : (
               <div className="grid-2">
                 {appointments.map((app) => (
-                  <div
-                    key={app._id}
-                    className="card"
-                    style={{
-                      padding: 24,
-                      borderRadius: 'var(--radius-lg)',
-                      border: '1.5px solid var(--border)',
-                      background: '#FFFFFF',
-                    }}
-                  >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 14 }}>
+                  <div key={app._id} className="card" style={{ padding: 22, borderRadius: 'var(--radius-md)', background: '#FFFFFF' }}>
+                    <div className="flex-between" style={{ alignItems: 'flex-start', marginBottom: 14 }}>
                       <div>
-                        <h4 style={{ fontSize: 17, fontWeight: 700, margin: 0 }}>Doorstep Measurement Visit</h4>
-                        <span style={{ fontSize: 13, color: 'var(--thread)', fontWeight: 600 }}>
+                        <h4 style={{ fontSize: 16, fontWeight: 600 }}>Doorstep Measurement Visit</h4>
+                        <span style={{ fontSize: 13, color: 'var(--brass)', fontWeight: 600 }}>
                           Tailor: {app.tailor?.user?.name || 'Master Craftsman'}
                         </span>
                       </div>
                       <span className="badge badge--status-Accepted">{app.status || 'Confirmed'}</span>
                     </div>
 
-                    <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 16 }}>
-                      <div>🗓️ <strong>Date:</strong> {app.date ? new Date(app.date).toLocaleDateString() : 'Scheduled'}</div>
-                      <div>⏰ <strong>Slot:</strong> {app.timeSlot || '10:00 AM - 12:00 PM'}</div>
-                      <div>📍 <strong>Address:</strong> {app.address?.street}, {app.address?.city}</div>
+                    <div className="num" style={{ fontSize: 13.5, color: 'var(--ink-secondary)', display: 'flex', flexDirection: 'column', gap: 6 }}>
+                      <div><strong>Date:</strong> {app.date ? new Date(app.date).toLocaleDateString() : 'Scheduled'}</div>
+                      <div><strong>Slot:</strong> {app.timeSlot || '10:00 AM - 12:00 PM'}</div>
+                      <div><strong>Address:</strong> {app.address?.street}, {app.address?.city}</div>
                     </div>
                   </div>
                 ))}
@@ -482,136 +406,62 @@ export default function CustomerDashboard() {
 
         {/* Modal: New Measurement Profile */}
         {showProfileModal && (
-          <div
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0,0,0,0.5)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 2000,
-              padding: 20,
-            }}
-          >
-            <div
-              className="card"
-              style={{
-                width: '100%',
-                maxWidth: 480,
-                padding: 28,
-                borderRadius: 'var(--radius-lg)',
-                background: '#FFFFFF',
-              }}
-            >
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-                <h3 style={{ fontSize: 19, fontWeight: 700 }}>Add Measurement Profile</h3>
-                <button onClick={() => setShowProfileModal(false)} style={{ background: 'none', fontSize: 18 }}>✕</button>
+          <div className="modal-overlay">
+            <div className="modal-card">
+              <div className="flex-between" style={{ marginBottom: 20 }}>
+                <h3 style={{ fontSize: 18, fontWeight: 600 }}>Add Measurement Profile</h3>
+                <button onClick={() => setShowProfileModal(false)} style={{ background: 'none', padding: 4 }}><CloseIcon size={18} /></button>
               </div>
 
               <form onSubmit={handleSaveProfile}>
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12, marginBottom: 16 }}>
+                <div className="form-grid-2" style={{ marginBottom: 8 }}>
                   <div className="field">
                     <label>Profile Label</label>
-                    <input
-                      type="text"
-                      placeholder="e.g. Formal Suit Fit"
-                      value={profileLabel}
-                      onChange={(e) => setProfileLabel(e.target.value)}
-                      required
-                    />
+                    <input type="text" placeholder="e.g. Formal Suit Fit" value={profileLabel} onChange={(e) => setProfileLabel(e.target.value)} required />
                   </div>
                   <div className="field">
-                    <label>Recipient Name</label>
-                    <input
-                      type="text"
-                      value={recipientName}
-                      onChange={(e) => setRecipientName(e.target.value)}
-                    />
+                    <label>Recipient</label>
+                    <input type="text" value={recipientName} onChange={(e) => setRecipientName(e.target.value)} />
                   </div>
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: 10, marginBottom: 20 }}>
-                  <div className="field">
-                    <label>Chest (in)</label>
-                    <input type="number" value={profileChest} onChange={(e) => setProfileChest(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Waist (in)</label>
-                    <input type="number" value={profileWaist} onChange={(e) => setProfileWaist(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Hip (in)</label>
-                    <input type="number" value={profileHip} onChange={(e) => setProfileHip(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Shoulder</label>
-                    <input type="number" value={profileShoulder} onChange={(e) => setProfileShoulder(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Inseam</label>
-                    <input type="number" value={profileInseam} onChange={(e) => setProfileInseam(e.target.value)} />
-                  </div>
-                  <div className="field">
-                    <label>Sleeve</label>
-                    <input type="number" value={profileSleeve} onChange={(e) => setProfileSleeve(e.target.value)} />
-                  </div>
+                <div className="form-grid-3" style={{ marginBottom: 18 }}>
+                  <div className="field"><label>Chest (in)</label><input type="number" value={profileChest} onChange={(e) => setProfileChest(e.target.value)} /></div>
+                  <div className="field"><label>Waist (in)</label><input type="number" value={profileWaist} onChange={(e) => setProfileWaist(e.target.value)} /></div>
+                  <div className="field"><label>Hip (in)</label><input type="number" value={profileHip} onChange={(e) => setProfileHip(e.target.value)} /></div>
+                  <div className="field"><label>Shoulder</label><input type="number" value={profileShoulder} onChange={(e) => setProfileShoulder(e.target.value)} /></div>
+                  <div className="field"><label>Inseam</label><input type="number" value={profileInseam} onChange={(e) => setProfileInseam(e.target.value)} /></div>
+                  <div className="field"><label>Sleeve</label><input type="number" value={profileSleeve} onChange={(e) => setProfileSleeve(e.target.value)} /></div>
                 </div>
 
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                   <button type="button" onClick={() => setShowProfileModal(false)} className="btn btn-ghost btn-sm">Cancel</button>
-                  <button type="submit" className="btn btn-primary btn-sm btn-pill">Save Measurements</button>
+                  <button type="submit" className="btn btn-primary btn-sm btn-pill">Save Profile</button>
                 </div>
               </form>
             </div>
           </div>
         )}
 
-        {/* Modal: Dispute / Free Alteration */}
+        {/* Modal: Dispute */}
         {disputeOrderId && (
-          <div
-            style={{
-              position: 'fixed',
-              inset: 0,
-              background: 'rgba(0,0,0,0.5)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              zIndex: 2000,
-              padding: 20,
-            }}
-          >
-            <div
-              className="card"
-              style={{
-                width: '100%',
-                maxWidth: 480,
-                padding: 28,
-                borderRadius: 'var(--radius-lg)',
-                background: '#FFFFFF',
-              }}
-            >
-              <h3 style={{ fontSize: 19, fontWeight: 700, marginBottom: 8 }}>Request Free Alteration or Mediation</h3>
+          <div className="modal-overlay">
+            <div className="modal-card">
+              <h3 style={{ fontSize: 18, fontWeight: 600, marginBottom: 8 }}>Request Adjustment or Mediation</h3>
               <p style={{ color: 'var(--ink-secondary)', fontSize: 13.5, marginBottom: 18 }}>
-                Under our <strong>100% Fit Guarantee</strong>, if you are not delighted with your custom fit, our platform arranges a free doorstep correction or refund.
+                Under the 100% Fit Guarantee, our team coordinates complimentary adjustments or refunds if your fit is off.
               </p>
 
               <form onSubmit={handleRaiseDispute}>
                 <div className="field">
-                  <label>Describe the fit or finish issue</label>
-                  <textarea
-                    rows={4}
-                    placeholder="e.g. Sleeves are 0.5 inches too long, or waist needs 1 inch tapering..."
-                    value={disputeReason}
-                    onChange={(e) => setDisputeReason(e.target.value)}
-                    required
-                  />
+                  <label>Fit or Finish Notes</label>
+                  <textarea rows={4} placeholder="Describe sleeve, shoulder, or waist adjustments needed…" value={disputeReason} onChange={(e) => setDisputeReason(e.target.value)} required />
                 </div>
 
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                   <button type="button" onClick={() => setDisputeOrderId(null)} className="btn btn-ghost btn-sm">Cancel</button>
                   <button type="submit" disabled={submittingDispute} className="btn btn-primary btn-sm btn-pill">
-                    {submittingDispute ? 'Submitting...' : 'Submit Request'}
+                    {submittingDispute ? 'Submitting…' : 'Submit Request'}
                   </button>
                 </div>
               </form>

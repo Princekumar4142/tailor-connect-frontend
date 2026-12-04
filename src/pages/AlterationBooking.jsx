@@ -133,14 +133,14 @@ export default function AlterationBooking() {
         </div>
 
         <form onSubmit={handleSubmit}>
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 32 }}>
+          <div className="studio-grid">
             {/* LEFT: Garment & Adjustments Checklist */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
               {/* Step 1: Garment Type */}
               <div className="card" style={{ padding: 24 }}>
                 <div className="eyebrow">Step 1 &bull; Garment Type</div>
                 <h3 style={{ fontSize: 18, marginBottom: 14 }}>What garment needs altering?</h3>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: 10 }}>
+                <div className="form-grid-2">
                   {ALTERATION_GARMENTS.map((g) => (
                     <button
                       type="button"
@@ -149,8 +149,8 @@ export default function AlterationBooking() {
                       style={{
                         padding: '12px 14px',
                         borderRadius: 'var(--radius-sm)',
-                        border: selectedGarment.id === g.id ? '2px solid var(--thread)' : '1px solid var(--border)',
-                        background: selectedGarment.id === g.id ? 'var(--thread-light)' : '#FFFFFF',
+                        border: selectedGarment.id === g.id ? '1.5px solid #0D0F14' : '1px solid var(--border)',
+                        background: selectedGarment.id === g.id ? 'var(--bg)' : '#FFFFFF',
                         display: 'flex',
                         alignItems: 'center',
                         gap: 10,
@@ -158,10 +158,9 @@ export default function AlterationBooking() {
                         textAlign: 'left',
                       }}
                     >
-                      <span style={{ fontSize: 22 }}>{g.icon}</span>
                       <div>
-                        <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--ink)' }}>{g.name}</div>
-                        <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>From ₹{g.baseRate}</div>
+                        <div style={{ fontWeight: 600, fontSize: 13.5, color: 'var(--ink)' }}>{g.name}</div>
+                        <div className="num" style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>From ₹{g.baseRate}</div>
                       </div>
                     </button>
                   ))}
@@ -237,7 +236,7 @@ export default function AlterationBooking() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-grid-2">
                   <div className="field">
                     <label>City</label>
                     <input type="text" required value={city} onChange={(e) => setCity(e.target.value)} />

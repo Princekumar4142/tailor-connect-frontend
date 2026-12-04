@@ -120,59 +120,62 @@ export default function TailorProfile() {
             <div style={{ display: 'flex', gap: 20, alignItems: 'center' }}>
               <div
                 style={{
-                  width: 84,
-                  height: 84,
+                  width: 72,
+                  height: 72,
                   borderRadius: '50%',
-                  background: 'var(--bg-subtle)',
-                  border: '2px dashed var(--brass)',
+                  background: '#0D0F14',
+                  color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  fontSize: 36,
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 24,
+                  fontWeight: 600,
                 }}
               >
-                ✂️
+                {(tailor.user?.name || 'M').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
               </div>
 
               <div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-                  <h1 style={{ fontSize: 30, color: 'var(--ink)' }}>{tailor.user?.name}</h1>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                  <h1 style={{ fontSize: 'clamp(24px, 3vw, 30px)', color: 'var(--ink)' }}>{tailor.user?.name}</h1>
                   {tailor.isVerified && (
-                    <span className="tape-badge" style={{ background: '#DEF7EC', color: '#03543F', borderColor: '#A4E6C3' }}>
-                      ✓ Verified Master Tailor
+                    <span className="badge badge--status-Ready">
+                      Verified Master Tailor
                     </span>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16, marginTop: 6, fontSize: 14, color: 'var(--ink-muted)', flexWrap: 'wrap' }}>
-                  <span>📍 {tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}</span>
-                  <span>⏳ <strong>{tailor.turnaroundDays || 4} Days</strong> avg turnaround</span>
-                  <span>⏱️ {tailor.experienceYears} Years Experience</span>
-                  <span style={{ color: 'var(--brass-dark)', fontWeight: 700 }}>
-                    ★ {tailor.ratingAverage?.toFixed(1) || '4.8'} ({tailor.ratingCount || 0} reviews)
+                <div className="num" style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 6, fontSize: 13.5, color: 'var(--ink-muted)', flexWrap: 'wrap' }}>
+                  <span>{tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}</span>
+                  <span>&bull;</span>
+                  <span><strong>{tailor.turnaroundDays || 4} Days</strong> turnaround</span>
+                  <span>&bull;</span>
+                  <span>{tailor.experienceYears} Yrs Experience</span>
+                  <span style={{ color: 'var(--ink)', fontWeight: 600 }}>
+                    {tailor.ratingAverage?.toFixed(1) || '4.8'}★ ({tailor.ratingCount || 0})
                   </span>
                 </div>
               </div>
             </div>
 
             {/* Quick Action CTAs */}
-            <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               {tailor.atHomeVisitAvailable && (
-                <button onClick={() => setShowVisitModal(true)} className="btn btn-outline">
-                  🏡 Book Doorstep Visit
+                <button onClick={() => setShowVisitModal(true)} className="btn btn-outline btn-pill">
+                  Book Doorstep Visit
                 </button>
               )}
-              <Link to={`/order/new/${tailor._id}`} className="btn btn-primary btn-lg">
-                Hire Now / Custom Order ✂️
+              <Link to={`/order/new/${tailor._id}`} className="btn btn-primary btn-pill">
+                Commission Order
               </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* MAIN CONTENT (MAPPED STRICTLY TO SLIDE 9: TAILOR PROFILE) */}
       <div className="container" style={{ marginTop: 36 }}>
-        <div style={{ display: 'grid', gridTemplateColumns: '2fr 1fr', gap: 32 }}>
+        <div className="profile-grid">
           {/* LEFT COLUMN: 8 Slide 9 Elements */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
             {/* 1. Professional Summary */}
@@ -609,7 +612,7 @@ export default function TailorProfile() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+                <div className="form-grid-2">
                   <div className="field">
                     <label>City</label>
                     <input type="text" value={visitCity} onChange={(e) => setVisitCity(e.target.value)} required />
@@ -621,11 +624,11 @@ export default function TailorProfile() {
                 </div>
 
                 <div style={{ background: 'var(--bg-subtle)', padding: 12, borderRadius: 6, fontSize: 12, color: 'var(--ink-secondary)', marginBottom: 16 }}>
-                  ℹ️ Doorstep visit is completely free with your custom stitching order.
+                  Doorstep visit is complimentary with your custom stitching order.
                 </div>
 
-                <button type="submit" className="btn btn-primary" style={{ width: '100%' }}>
-                  Confirm Appointment 📅
+                <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%' }}>
+                  Confirm Appointment
                 </button>
               </form>
             )}

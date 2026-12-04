@@ -62,7 +62,7 @@ export default function FabricStore() {
         {/* Header */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 20, marginBottom: 36 }}>
           <div style={{ maxWidth: 640 }}>
-            <div className="eyebrow">Slides 3, 6 &bull; Fabric Sourcing Marketplace</div>
+            <div className="eyebrow">Mill Sourcing Marketplace</div>
             <h1 style={{ fontSize: 'clamp(28px, 3.8vw, 42px)', marginTop: 8, marginBottom: 10 }}>
               Pure Fabric Sourcing Catalog
             </h1>
@@ -82,11 +82,12 @@ export default function FabricStore() {
               gap: 14,
             }}
           >
-            <span style={{ fontSize: 32 }}>🧶</span>
-            <div>
-              <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--brass-dark)' }}>PURE SOURCING GUARANTEE</div>
-              <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>100% Certified Mills</div>
-              <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Free meter calculator &amp; direct delivery</div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+              <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: 'var(--brass)' }}>CERTIFIED MILLS</div>
+                <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--ink)' }}>Direct Mill Sourcing</div>
+                <div style={{ fontSize: 12, color: 'var(--ink-muted)' }}>Yardage calculator &amp; direct atelier dispatch</div>
+              </div>
             </div>
           </div>
         </div>
@@ -111,7 +112,7 @@ export default function FabricStore() {
             </div>
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1.2fr 1fr', gap: 20, alignItems: 'center' }}>
+          <div className="grid-3" style={{ alignItems: 'center' }}>
             <div className="field" style={{ margin: 0 }}>
               <label>1. Select Garment Pattern</label>
               <select

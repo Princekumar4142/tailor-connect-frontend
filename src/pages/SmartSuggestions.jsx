@@ -26,7 +26,7 @@ export default function SmartSuggestions() {
           title: 'Royal Bandhgala Suit with Antique Brass Buttons',
           silhouette: 'Structured Jodhpuri / Bandhgala Jacket with Tapered Trousers',
           recommendedFabric: 'Bhagalpuri Pure Tussar Silk or Velvet Brocade (220 GSM)',
-          colorPalette: ['Midnight Navy (#1B2A4A)', 'Raw Honey Gold (#C8963E)', 'Forest Jade (#1A4A38)'],
+          colorPalette: ['Midnight Navy (#1B2A4A)', 'Deep Plum (#2A1B55)', 'Forest Jade (#1A4A38)'],
           cutAdvice: 'Chest canvas interlining with 0.75-inch padded shoulder construction to accentuate broad frame.',
           matchingSpecialty: 'Suits & Blazers',
         };
@@ -75,7 +75,7 @@ export default function SmartSuggestions() {
       <div className="container" style={{ maxWidth: 940 }}>
         {/* Header */}
         <div style={{ textAlign: 'center', marginBottom: 40 }}>
-          <div className="eyebrow">Slide 10 Feature &bull; Smart Suggestions</div>
+          <div className="eyebrow" style={{ justifyContent: 'center' }}>Style Advisor</div>
           <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 42px)', marginTop: 8, marginBottom: 12 }}>
             Smart Sartorial Style Advisor
           </h1>

@@ -73,9 +73,9 @@ export default function CorporateOrders() {
           </p>
         </div>
 
-        <div style={{ display: 'grid', gridTemplateColumns: '1.2fr 1fr', gap: 36 }}>
+        <div className="studio-grid">
           {/* LEFT: Inquiry Form */}
-          <div className="card" style={{ padding: 32, border: '1.5px solid var(--border)' }}>
+          <div className="card" style={{ padding: 32, border: '1px solid var(--border)' }}>
             <h2 style={{ fontSize: 22, marginBottom: 18 }}>Request Institutional Quotation</h2>
 
             {successMsg ? (
@@ -95,7 +95,7 @@ export default function CorporateOrders() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+                <div className="form-grid-2">
                   <div className="field">
                     <label>Contact Person</label>
                     <input
@@ -129,7 +129,7 @@ export default function CorporateOrders() {
                   />
                 </div>
 
-                <div style={{ display: 'grid', gridTemplateColumns: '1.3fr 1fr', gap: 14 }}>
+                <div className="form-grid-2">
                   <div className="field">
                     <label>Garment Requirement</label>
                     <select
@@ -181,18 +181,18 @@ export default function CorporateOrders() {
                   <button
                     type="button"
                     onClick={calculateQuote}
-                    className="btn btn-outline"
+                    className="btn btn-outline btn-pill"
                     style={{ flex: 1 }}
                   >
-                    Calculate Estimate 🔄
+                    Calculate Estimate
                   </button>
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="btn btn-primary"
+                    className="btn btn-primary btn-pill"
                     style={{ flex: 1 }}
                   >
-                    {submitting ? 'Submitting...' : 'Submit Inquiry &rarr;'}
+                    {submitting ? 'Submitting…' : 'Submit Inquiry'}
                   </button>
                 </div>
               </form>
@@ -201,8 +201,8 @@ export default function CorporateOrders() {
 
           {/* RIGHT: Instant Bulk Price Estimator */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
-            <div className="card" style={{ padding: 28, background: '#FFFFFF', border: '1.5px solid var(--brass-border)' }}>
-              <div className="eyebrow">Slide 6 &bull; Revenue Model</div>
+            <div className="card" style={{ padding: 28, background: '#FFFFFF', border: '1px solid var(--border)' }}>
+              <div className="eyebrow">Bulk Pricing Estimator</div>
               <h3 style={{ fontSize: 19, marginBottom: 14 }}>Instant Bulk Price Estimator</h3>
 
               <div className="field">
@@ -253,10 +253,9 @@ export default function CorporateOrders() {
                 </div>
               )}
 
-              <div style={{ marginTop: 20, fontSize: 12.5, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                ✓ Includes on-site measurement trial visit by master master cutter.<br />
-                ✓ Includes sample piece pre-approval before batch cutting.<br />
-                ✓ Slide 6 target: ₹25,000 monthly corporate gross revenue.
+              <div style={{ marginTop: 20, fontSize: 12.5, color: 'var(--ink-muted)', lineHeight: 1.55 }}>
+                ✓ Includes on-site measurement trial visit by master cutter.<br />
+                ✓ Includes sample piece pre-approval before batch cutting.
               </div>
             </div>
           </div>

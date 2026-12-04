@@ -1,17 +1,17 @@
 import { Link } from 'react-router-dom';
 
 const REVENUE_STREAMS = [
-  { stream: 'Commissions (15% avg)', monthly: '₹75,000', basis: '₹5 lakh gross orders', pct: 51.7, color: '#1E3A8A' },
-  { stream: 'Fabric Sourcing Sales', monthly: '₹30,000', basis: 'Direct mill margins', pct: 20.7, color: '#B68638' },
-  { stream: 'Corporate Uniform Orders', monthly: '₹25,000', basis: 'B2B institutional contracts', pct: 17.2, color: '#A83B20' },
-  { stream: 'Advertising & Local Listing', monthly: '₹15,000', basis: 'Featured workshop badges', pct: 10.3, color: '#2563EB' },
+  { stream: 'Commissions (15% avg)', monthly: '₹75,000', basis: '₹5 lakh gross orders', pct: 51.7, color: '#0D0F14' },
+  { stream: 'Fabric Sourcing Sales', monthly: '₹30,000', basis: 'Direct mill margins', pct: 20.7, color: '#2A1B55' },
+  { stream: 'Corporate Uniform Orders', monthly: '₹25,000', basis: 'B2B institutional contracts', pct: 17.2, color: '#2563EB' },
+  { stream: 'Advertising & Local Listing', monthly: '₹15,000', basis: 'Featured workshop badges', pct: 10.3, color: '#4B5563' },
 ];
 
 const TAILOR_CHALLENGES = [
-  { label: 'Irregular Customer Flow (Off-season dip)', pct: 50, color: 'var(--thread)', solution: 'Year-round orders via ThreadCraft customer matching' },
-  { label: 'Pricing Transparency & Undervaluing', pct: 25, color: 'var(--brass)', solution: 'Standardized baseline rates & digital estimates' },
-  { label: 'Peak Season Labor Shortages', pct: 15, color: 'var(--navy)', solution: 'Load-balancing across 50+ network tailors' },
-  { label: 'Lack of Marketing & Online Presence', pct: 10, color: 'var(--ink-secondary)', solution: 'Verified digital storefronts & Google presence' },
+  { label: 'Irregular Customer Flow (Off-season dip)', pct: 50, color: '#0D0F14', solution: 'Year-round orders via TailorConnect customer matching' },
+  { label: 'Pricing Transparency & Undervaluing', pct: 25, color: '#2A1B55', solution: 'Standardized baseline rates & digital estimates' },
+  { label: 'Peak Season Labor Shortages', pct: 15, color: '#2563EB', solution: 'Load-balancing across 50+ network tailors' },
+  { label: 'Lack of Marketing & Online Presence', pct: 10, color: '#6B7280', solution: 'Verified digital storefronts & local search' },
 ];
 
 export default function MarketInsights() {
@@ -20,18 +20,18 @@ export default function MarketInsights() {
       <div className="container">
         {/* Header */}
         <div style={{ maxWidth: 760, marginBottom: 40 }}>
-          <div className="eyebrow">Slides 6, 7 &amp; 8 &bull; Market Research &amp; Monetization</div>
+          <div className="eyebrow">Market Research &amp; Economics</div>
           <h1 style={{ fontSize: 'clamp(28px, 3.8vw, 42px)', marginTop: 8, marginBottom: 12 }}>
             Industry Market Size &amp; Business Model
           </h1>
           <p style={{ color: 'var(--ink-secondary)', fontSize: 16, lineHeight: 1.6 }}>
-            Empirical data from our local field survey and Hindustan Times tailoring industry reports detailing India's ₹42,400 Crore custom stitching economy and ThreadCraft's 4-pillar monetization breakdown.
+            Empirical data from local market surveys and industry reports detailing India's ₹42,400 Crore custom stitching economy.
           </p>
         </div>
 
-        {/* SLIDE 7: MARKET SIZE IN INDIA */}
-        <div className="card" style={{ padding: 32, marginBottom: 36, border: '1.5px solid var(--border)' }}>
-          <div className="eyebrow">Slide 7 &bull; Size of the Tailoring Market</div>
+        {/* MARKET SIZE IN INDIA */}
+        <div className="card" style={{ padding: 32, marginBottom: 36, border: '1px solid var(--border)' }}>
+          <div className="eyebrow">Market Scale</div>
           <h2 style={{ fontSize: 24, marginBottom: 14 }}>The Indian Tailoring Market Opportunity</h2>
 
           <div className="grid-2" style={{ alignItems: 'center' }}>
@@ -87,9 +87,9 @@ export default function MarketInsights() {
           </div>
         </div>
 
-        {/* SLIDE 6: MONETIZATION BREAKDOWN */}
-        <div className="card" style={{ padding: 32, marginBottom: 36, border: '1.5px solid var(--border)' }}>
-          <div className="eyebrow">Slide 6 &bull; Financial Projections</div>
+        {/* MONETIZATION BREAKDOWN */}
+        <div className="card" style={{ padding: 32, marginBottom: 36, border: '1px solid var(--border)' }}>
+          <div className="eyebrow">Financial Projections</div>
           <h2 style={{ fontSize: 24, marginBottom: 6 }}>Monetization Breakdown</h2>
           <div style={{ fontSize: 14, color: 'var(--ink-muted)', marginBottom: 24 }}>
             1st month forecast after listing <strong>50 Tailors</strong> on the ThreadCraft platform:
@@ -160,9 +160,9 @@ export default function MarketInsights() {
           </div>
         </div>
 
-        {/* SLIDE 8: LOCAL MARKET SURVEY */}
-        <div className="card" style={{ padding: 32, border: '1.5px solid var(--border)' }}>
-          <div className="eyebrow">Slide 8 &bull; Field Survey Analysis</div>
+        {/* LOCAL MARKET SURVEY */}
+        <div className="card" style={{ padding: 32, border: '1px solid var(--border)' }}>
+          <div className="eyebrow">Field Survey Analysis</div>
           <h2 style={{ fontSize: 24, marginBottom: 8 }}>Local Market Survey (100 Sample Respondents)</h2>
           <p style={{ color: 'var(--ink-secondary)', fontSize: 15, marginBottom: 24 }}>
             Conducted directly in regional markets to understand customer demand and identify tailor pain points.
@@ -202,7 +202,7 @@ export default function MarketInsights() {
                       <div style={{ width: `${c.pct * 1.8}%`, height: '100%', backgroundColor: c.color }} />
                     </div>
                     <div style={{ fontSize: 11.5, color: 'var(--ink-muted)' }}>
-                      💡 ThreadCraft: {c.solution}
+                      TailorConnect: {c.solution}
                     </div>
                   </div>
                 ))}
@@ -212,12 +212,12 @@ export default function MarketInsights() {
         </div>
 
         {/* Action button */}
-        <div style={{ textAlign: 'center', marginTop: 36 }}>
-          <Link to="/corporate" className="btn btn-primary btn-lg" style={{ marginRight: 12 }}>
-            Explore Corporate Bulk Solutions &rarr;
+        <div style={{ textAlign: 'center', marginTop: 36, display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
+          <Link to="/corporate" className="btn btn-primary btn-pill btn-lg">
+            Explore Corporate Bulk Solutions
           </Link>
-          <Link to="/tailors" className="btn btn-outline btn-lg">
-            Browse Registered Tailors ✂️
+          <Link to="/tailors" className="btn btn-outline btn-pill btn-lg">
+            Browse Registered Tailors
           </Link>
         </div>
       </div>

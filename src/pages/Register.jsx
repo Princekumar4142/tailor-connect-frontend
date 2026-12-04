@@ -34,42 +34,25 @@ export default function Register() {
   };
 
   return (
-    <div style={{ background: 'var(--bg)', minHeight: 'calc(100vh - 140px)', padding: '54px 24px' }}>
-      <div className="container" style={{ maxWidth: 480 }}>
+    <div style={{ background: 'var(--bg)', minHeight: 'calc(100vh - 140px)', padding: '56px 16px' }}>
+      <div className="container" style={{ maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
-          <div
-            style={{
-              width: 50,
-              height: 50,
-              borderRadius: '14px',
-              background: 'linear-gradient(135deg, var(--thread) 0%, var(--thread-dark) 100%)',
-              color: '#FFFFFF',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              fontSize: 24,
-              marginBottom: 12,
-              boxShadow: '0 4px 12px var(--thread-glow)',
-            }}
-          >
-            ✂️
-          </div>
-          <div className="eyebrow" style={{ justifyContent: 'center' }}>Get Started</div>
-          <h1 style={{ fontSize: 30, marginTop: 4, fontWeight: 700 }}>Join TailorConnect</h1>
-          <p style={{ color: 'var(--ink-muted)', fontSize: 14 }}>
-            {role === 'customer' ? 'Bespoke custom tailoring & precision alterations' : 'Digital storefront & order management for master tailors'}
+          <div className="eyebrow" style={{ justifyContent: 'center' }}>Create Account</div>
+          <h1 style={{ fontSize: 28, marginTop: 4, fontWeight: 600 }}>Join TailorConnect</h1>
+          <p style={{ color: 'var(--ink-muted)', fontSize: 14, marginTop: 6 }}>
+            {role === 'customer' ? 'Bespoke tailoring, spatial try-on & precision alterations' : 'Digital storefront & order queue for master tailors'}
           </p>
         </div>
 
         {/* Role toggle */}
-        <div style={{ display: 'flex', gap: 10, marginBottom: 20 }}>
+        <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
           <button
             type="button"
             onClick={() => setRole('customer')}
             className={role === 'customer' ? 'btn btn-primary btn-pill' : 'btn btn-outline btn-pill'}
             style={{ flex: 1, fontSize: 13 }}
           >
-            👤 I Need Custom Stitching
+            Customer Account
           </button>
           <button
             type="button"
@@ -77,11 +60,11 @@ export default function Register() {
             className={role === 'tailor' ? 'btn btn-secondary btn-pill' : 'btn btn-outline btn-pill'}
             style={{ flex: 1, fontSize: 13 }}
           >
-            ✂️ I am a Master Tailor
+            Master Tailor
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="card" style={{ padding: 32, borderRadius: 'var(--radius-xl)', border: '1.5px solid var(--border)', background: '#FFFFFF', boxShadow: 'var(--shadow-md)' }}>
+        <form onSubmit={handleSubmit} className="card" style={{ padding: 28, borderRadius: 'var(--radius-lg)', background: '#FFFFFF', boxShadow: 'var(--shadow-md)' }}>
           {error && (
             <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: 12, borderRadius: 'var(--radius-sm)', fontSize: 13.5, marginBottom: 16 }}>
               {error}
@@ -98,7 +81,7 @@ export default function Register() {
             <input type="email" name="email" required value={form.email} onChange={handleChange} placeholder="you@example.com" />
           </div>
 
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
+          <div className="form-grid-2">
             <div className="field">
               <label>Phone Number</label>
               <input name="phone" required value={form.phone} onChange={handleChange} placeholder="9876543210" />
@@ -122,11 +105,11 @@ export default function Register() {
           </div>
 
           <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
-            {loading ? 'Creating Account…' : 'Create Account &rarr;'}
+            {loading ? 'Creating Account…' : 'Create Account'}
           </button>
 
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-            Already have an account? <Link to="/login" style={{ color: 'var(--thread)', fontWeight: 700 }}>Log In</Link>
+            Already have an account? <Link to="/login" style={{ color: 'var(--brass)', fontWeight: 600 }}>Sign in</Link>
           </div>
         </form>
       </div>
