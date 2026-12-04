@@ -154,9 +154,9 @@ export default function TailorList() {
             <div className="num" style={{ marginBottom: 16, fontSize: 13.5, color: 'var(--ink-muted)', fontWeight: 500 }}>
               Showing {tailors.length} verified master tailors
             </div>
-            <div className="grid-3">
-              {tailors.map((tailor) => (
-                <TailorCard key={tailor._id} tailor={tailor} />
+            <div className="grid-4">
+              {tailors.map((tailor, idx) => (
+                <TailorCard key={tailor._id} tailor={tailor} featured={idx < 2} />
               ))}
             </div>
           </div>

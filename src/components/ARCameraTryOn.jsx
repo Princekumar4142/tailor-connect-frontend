@@ -223,7 +223,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
       {/* Top Studio Header Bar */}
       <div
         style={{
-          background: '#0D0F14',
+          background: '#002F34',
           color: '#FFFFFF',
           padding: '16px 24px',
           display: 'flex',
@@ -238,9 +238,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             style={{
               width: 36,
               height: 36,
-              borderRadius: '10px',
-              background: 'rgba(255,255,255,0.1)',
-              border: '1px solid rgba(255,255,255,0.16)',
+              borderRadius: '8px',
+              background: '#3A77FF',
+              color: '#FFFFFF',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -613,9 +613,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       padding: '10px 12px',
                       borderRadius: 'var(--radius-sm)',
-                      border: active ? '1.5px solid #0D0F14' : '1px solid var(--border)',
-                      background: active ? '#0D0F14' : '#FFFFFF',
-                      color: active ? '#FFFFFF' : 'var(--ink)',
+                      border: active ? '1.5px solid #3A77FF' : '1px solid var(--border)',
+                      background: active ? '#EDF3FF' : '#FFFFFF',
+                      color: '#002F34',
                       fontWeight: 600,
                       fontSize: 12.5,
                       textAlign: 'left',

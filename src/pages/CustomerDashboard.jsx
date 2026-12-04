@@ -120,32 +120,31 @@ export default function CustomerDashboard() {
         <div
           className="flex-between"
           style={{
-            padding: 'clamp(24px, 3.5vw, 36px)',
-            borderRadius: 'var(--radius-xl)',
-            background: '#0D0F14',
+            padding: 'clamp(22px, 3vw, 32px)',
+            borderRadius: 'var(--radius-md)',
+            background: '#002F34',
             color: '#FFFFFF',
-            marginBottom: 28,
-            boxShadow: 'var(--shadow-md)',
+            marginBottom: 24,
           }}
         >
           <div>
-            <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#9CA3AF' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#23E5DB' }}>
               Client Account
             </span>
-            <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(24px, 3vw, 34px)', marginTop: 6, marginBottom: 6, fontWeight: 600 }}>
+            <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(22px, 3vw, 32px)', marginTop: 6, marginBottom: 6, fontWeight: 700 }}>
               Welcome back, {user?.name || 'Customer'}
             </h1>
-            <p style={{ color: '#9CA3AF', fontSize: 14.5, margin: 0 }}>
+            <p style={{ color: '#D1DCE0', fontSize: 14, margin: 0 }}>
               Track active stitching stages, manage saved sizing profiles, and view doorstep fittings.
             </p>
           </div>
 
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-            <Link to="/tailors" className="btn btn-pill" style={{ background: '#FFFFFF', color: '#0D0F14' }}>
+            <Link to="/tailors" className="btn btn-primary btn-pill">
               <ScissorsIcon size={15} />
               <span>New Commission</span>
             </Link>
-            <Link to="/virtual-try-on" className="btn btn-outline btn-pill" style={{ background: 'transparent', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.28)' }}>
+            <Link to="/virtual-try-on" className="btn btn-outline btn-pill" style={{ background: 'transparent', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.35)' }}>
               <CameraIcon size={15} />
               <span>3D Try-On</span>
             </Link>
@@ -157,9 +156,9 @@ export default function CustomerDashboard() {
           <button
             onClick={() => setActiveTab('orders')}
             style={{
-              padding: '9px 18px',
+              padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'orders' ? '#0D0F14' : 'transparent',
+              background: activeTab === 'orders' ? '#3A77FF' : 'transparent',
               color: activeTab === 'orders' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -171,9 +170,9 @@ export default function CustomerDashboard() {
           <button
             onClick={() => setActiveTab('measurements')}
             style={{
-              padding: '9px 18px',
+              padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'measurements' ? '#0D0F14' : 'transparent',
+              background: activeTab === 'measurements' ? '#3A77FF' : 'transparent',
               color: activeTab === 'measurements' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -185,9 +184,9 @@ export default function CustomerDashboard() {
           <button
             onClick={() => setActiveTab('appointments')}
             style={{
-              padding: '9px 18px',
+              padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'appointments' ? '#0D0F14' : 'transparent',
+              background: activeTab === 'appointments' ? '#3A77FF' : 'transparent',
               color: activeTab === 'appointments' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,

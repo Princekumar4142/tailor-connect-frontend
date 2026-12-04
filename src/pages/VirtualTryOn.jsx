@@ -99,8 +99,8 @@ export default function VirtualTryOn() {
             <button
               onClick={() => switchMode('camera')}
               style={{
-                background: studioMode === 'camera' ? '#0D0F14' : 'transparent',
-                color: studioMode === 'camera' ? '#FFFFFF' : 'var(--ink-secondary)',
+                background: studioMode === 'camera' ? '#3A77FF' : 'transparent',
+                color: studioMode === 'camera' ? '#FFFFFF' : '#002F34',
                 padding: '9px 16px',
                 borderRadius: 'var(--radius-pill)',
                 fontSize: 13,
@@ -117,8 +117,8 @@ export default function VirtualTryOn() {
             <button
               onClick={() => switchMode('arc')}
               style={{
-                background: studioMode === 'arc' ? '#0D0F14' : 'transparent',
-                color: studioMode === 'arc' ? '#FFFFFF' : 'var(--ink-secondary)',
+                background: studioMode === 'arc' ? '#002F34' : 'transparent',
+                color: studioMode === 'arc' ? '#FFFFFF' : '#002F34',
                 padding: '9px 16px',
                 borderRadius: 'var(--radius-pill)',
                 fontSize: 13,
@@ -136,7 +136,7 @@ export default function VirtualTryOn() {
               onClick={() => switchMode('turntable')}
               style={{
                 background: studioMode === 'turntable' ? '#1A1140' : 'transparent',
-                color: studioMode === 'turntable' ? '#FFFFFF' : 'var(--ink-secondary)',
+                color: studioMode === 'turntable' ? '#FFFFFF' : '#002F34',
                 padding: '9px 16px',
                 borderRadius: 'var(--radius-pill)',
                 fontSize: 13,
