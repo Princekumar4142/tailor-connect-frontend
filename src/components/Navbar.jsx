@@ -21,10 +21,9 @@ const SUBBAR_CHIPS = [
   { label: 'Spatial Closet', to: '/virtual-try-on?mode=arc' },
   { label: 'Custom Suits', to: '/tailors?service=Suits' },
   { label: 'Ethnic & Sherwani', to: '/tailors?service=Wedding' },
-  { label: 'Bridal & Blouses', to: '/tailors?service=Women' },
+  { label: 'Bridal Blouses', to: '/tailors?service=Women' },
   { label: 'Alterations', to: '/alterations' },
   { label: 'Mill Fabrics', to: '/fabrics' },
-  { label: 'Corporate Bulk', to: '/corporate' },
 ];
 
 export default function Navbar() {

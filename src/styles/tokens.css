@@ -260,12 +260,12 @@ img {
   flex: 1;
 }
 
-/* OLX Category Tile Grid */
+/* OLX / TailorConnect Category Showcase Grid (Balanced 6x2 Desktop, 4x3 Tablet, 3x4 Mobile) */
 .olx-cat-grid {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  gap: 20px 14px;
-  justify-items: center;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 16px 14px;
+  justify-items: stretch;
 }
 
 .olx-cat-item {
@@ -273,33 +273,81 @@ img {
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 8px;
+  gap: 7px;
   width: 100%;
-  max-width: 126px;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .olx-cat-box {
+  position: relative;
   width: 100%;
-  aspect-ratio: 1.05 / 1;
-  background: #F5F7F9;
-  border-radius: 12px;
+  aspect-ratio: 1.28 / 1;
+  background: linear-gradient(180deg, #F8FAFC 0%, #EEF2F7 100%);
+  border: 1px solid #E3E8EF;
+  border-radius: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 12px;
-  transition: background-color 0.16s ease, transform 0.16s ease;
+  padding: 10px 14px;
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, background 0.18s ease;
+}
+
+.olx-cat-box img {
+  max-width: 78%;
+  max-height: 92%;
+  object-fit: contain;
+  filter: drop-shadow(0 8px 12px rgba(0, 47, 52, 0.16));
+  transition: transform 0.2s ease;
 }
 
 .olx-cat-item:hover .olx-cat-box {
-  background: #EBEEF2;
-  transform: translateY(-2px);
+  background: linear-gradient(180deg, #FFFFFF 0%, #EDF3FF 100%);
+  border-color: #3A77FF;
+  box-shadow: 0 10px 22px -12px rgba(58, 119, 255, 0.35);
+  transform: translateY(-3px);
+}
+
+.olx-cat-item:hover .olx-cat-box img {
+  transform: scale(1.06);
+}
+
+.olx-cat-badge {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 6px;
+  border-radius: 99px;
+  background: #3A77FF;
+  color: #FFFFFF;
+}
+
+.olx-cat-badge.is-gold {
+  background: #FFCE32;
+  color: #002F34;
+}
+
+.olx-cat-badge.is-teal {
+  background: #002F34;
+  color: #23E5DB;
 }
 
 .olx-cat-label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ink);
-  line-height: 1.25;
+  line-height: 1.2;
+}
+
+.olx-cat-sub {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  line-height: 1.1;
 }
 
 /* OLX Post Ad / Book CTA Ring */
@@ -662,6 +710,9 @@ img {
   overflow-x: auto;
   scrollbar-width: none;
   flex: 1;
+  padding-right: 18px;
+  -webkit-mask-image: linear-gradient(to right, #000 94%, transparent 100%);
+  mask-image: linear-gradient(to right, #000 94%, transparent 100%);
 }
 
 .olx-chips-scroll::-webkit-scrollbar {
@@ -669,19 +720,26 @@ img {
 }
 
 .olx-chip {
-  padding: 6px 14px;
+  padding: 5px 13px;
   border-radius: 999px;
   border: 1px solid #D8DFE6;
   background: #FFFFFF;
   color: #002F34;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
 .olx-chip:hover {
-  background: #F2F4F5;
+  background: #EDF3FF;
+  border-color: #93C5FD;
+}
+
+.olx-date-tag {
+  padding-left: 12px;
+  border-left: 1px solid #E2E8F0;
 }
 
 .olx-all-cat-btn {
@@ -829,12 +887,21 @@ img {
   }
 
   .olx-cat-grid {
-    grid-template-columns: repeat(4, 1fr);
-    gap: 12px 8px;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px 8px;
+  }
+
+  .olx-cat-box {
+    aspect-ratio: 1.15 / 1;
+    padding: 8px;
   }
 
   .olx-cat-label {
-    font-size: 11px;
+    font-size: 11.5px;
+  }
+
+  .olx-cat-sub {
+    display: none;
   }
 
   .grid-4 {

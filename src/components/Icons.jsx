@@ -136,147 +136,125 @@ export function CalendarIcon({ size = 16 }) {
   );
 }
 
-/* OLX-Style Full-Color Category Tile Graphics */
-export function CatSuitArt() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <path d="M14 14L24 10L32 20L40 10L50 14L56 26L49 30L46 23V54H18V23L15 30L8 26L14 14Z" fill="#1E3A5F" />
-      <path d="M24 10L32 28L40 10" fill="#FFFFFF" />
-      <path d="M30 18L34 18L33 34L32 37L31 34Z" fill="#E11D48" />
-      <path d="M24 10L20 24L27 28L32 28L24 10Z" fill="#142947" />
-      <path d="M40 10L44 24L37 28L32 28L40 10Z" fill="#142947" />
-      <rect x="21" y="34" width="8" height="2.5" rx="1" fill="#93C5FD" />
-    </svg>
-  );
-}
-
+/* Layered Dimensional Service & Tool Tile Artwork */
 export function CatCameraArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <rect x="10" y="18" width="44" height="32" rx="7" fill="#3A77FF" />
-      <path d="M23 18L26 12H38L41 18H23Z" fill="#2554C7" />
-      <circle cx="32" cy="34" r="11" fill="#FFFFFF" />
-      <circle cx="32" cy="34" r="7.5" fill="#002F34" />
-      <circle cx="35" cy="31" r="2.2" fill="#23E5DB" />
-      <circle cx="46" cy="24" r="2.2" fill="#FFCE32" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <defs>
+        <linearGradient id="camBody" x1="8" y1="16" x2="56" y2="52" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#3A77FF" />
+          <stop offset="1" stopColor="#1E40AF" />
+        </linearGradient>
+      </defs>
+      <ellipse cx="32" cy="53" rx="20" ry="4" fill="#002F34" opacity="0.12" />
+      <rect x="8" y="17" width="48" height="33" rx="9" fill="url(#camBody)" />
+      <path d="M22 17L25.5 11H38.5L42 17H22Z" fill="#2563EB" />
+      <circle cx="32" cy="34" r="12" fill="#FFFFFF" />
+      <circle cx="32" cy="34" r="8.5" fill="#002F34" />
+      <circle cx="32" cy="34" r="5" fill="#0F172A" />
+      <circle cx="35" cy="31" r="2.4" fill="#23E5DB" />
+      <circle cx="47" cy="23" r="2.5" fill="#FFCE32" />
     </svg>
   );
 }
 
 export function CatArcArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <rect x="20" y="10" width="24" height="38" rx="6" fill="#002F34" />
-      <rect x="10" y="18" width="16" height="28" rx="5" fill="#CBD5E1" transform="rotate(-10 18 32)" />
-      <rect x="38" y="18" width="16" height="28" rx="5" fill="#CBD5E1" transform="rotate(10 46 32)" />
-      <rect x="23" y="14" width="18" height="26" rx="4" fill="#E2E8F0" />
-      <path d="M26 24H38" stroke="#23E5DB" strokeWidth="2.5" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-export function CatTurntableArt() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <ellipse cx="32" cy="48" rx="22" ry="7" fill="#2A1B55" opacity="0.2" />
-      <ellipse cx="32" cy="47" rx="18" ry="5" stroke="#3A77FF" strokeWidth="2.5" />
-      <path d="M24 14L27 10H37L40 14L38 24L45 45H19L26 24L24 14Z" fill="#5A1650" />
-      <path d="M28 14L32 22L36 14" stroke="#F5D0FE" strokeWidth="1.5" />
-      <circle cx="43" cy="50" r="2.5" fill="#FFCE32" />
-    </svg>
-  );
-}
-
-export function CatBridalArt() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <path d="M20 14C24 18 40 18 44 14L46 26H18L20 14Z" fill="#BE123C" />
-      <path d="M18 28L46 28L54 52H10L18 28Z" fill="#E11D48" />
-      <path d="M12 48H52" stroke="#FFCE32" strokeWidth="3" strokeDasharray="4 2" />
-      <path d="M26 28L23 52M32 28V52M38 28L41 52" stroke="#FDA4AF" strokeWidth="1.3" />
-    </svg>
-  );
-}
-
-export function CatShirtArt() {
-  return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <path d="M18 14L25 11L32 17L39 11L46 14L55 24L48 31L44 26V52H20V26L16 31L9 24L18 14Z" fill="#FFCE32" />
-      <path d="M25 11L32 21L39 11" fill="#FEF08A" />
-      <circle cx="32" cy="27" r="1.5" fill="#002F34" />
-      <circle cx="32" cy="35" r="1.5" fill="#002F34" />
-      <circle cx="32" cy="43" r="1.5" fill="#002F34" />
-      <rect x="23" y="27" width="6" height="7" rx="1" fill="#FEF08A" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="54" rx="22" ry="4" fill="#002F34" opacity="0.12" />
+      <rect x="6" y="16" width="17" height="29" rx="5" fill="#CBD5E1" transform="rotate(-12 14 30)" />
+      <rect x="41" y="16" width="17" height="29" rx="5" fill="#CBD5E1" transform="rotate(12 50 30)" />
+      <rect x="19" y="9" width="26" height="42" rx="7" fill="#002F34" />
+      <rect x="22" y="13" width="20" height="29" rx="4" fill="#F8FAFC" />
+      <path d="M27 18L32 23L37 18" stroke="#3A77FF" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M24 29H40" stroke="#23E5DB" strokeWidth="2.6" strokeLinecap="round" />
+      <rect x="24" y="45" width="16" height="3" rx="1.5" fill="#FFCE32" />
     </svg>
   );
 }
 
 export function CatAlterArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <path d="M14 44L46 14" stroke="#64748B" strokeWidth="4.5" strokeLinecap="round" />
-      <path d="M50 44L18 14" stroke="#94A3B8" strokeWidth="4.5" strokeLinecap="round" />
-      <circle cx="15" cy="45" r="6" stroke="#FFCE32" strokeWidth="3.5" fill="none" />
-      <circle cx="49" cy="45" r="6" stroke="#3A77FF" strokeWidth="3.5" fill="none" />
-      <circle cx="32" cy="27" r="2.2" fill="#002F34" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="54" rx="18" ry="3.5" fill="#002F34" opacity="0.1" />
+      <path d="M16 42L48 12" stroke="#475569" strokeWidth="5" strokeLinecap="round" />
+      <path d="M48 42L16 12" stroke="#94A3B8" strokeWidth="5" strokeLinecap="round" />
+      <circle cx="17" cy="45" r="7.5" fill="#FFFBEB" stroke="#F59E0B" strokeWidth="4" />
+      <circle cx="47" cy="45" r="7.5" fill="#EFF6FF" stroke="#3A77FF" strokeWidth="4" />
+      <circle cx="32" cy="27" r="2.8" fill="#002F34" />
+      <path d="M12 20H20M44 20H52" stroke="#23E5DB" strokeWidth="2" strokeLinecap="round" strokeDasharray="3 3" />
     </svg>
   );
 }
 
 export function CatFabricArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <rect x="14" y="18" width="36" height="10" rx="4" fill="#3A77FF" />
-      <rect x="14" y="27" width="36" height="10" rx="4" fill="#23E5DB" />
-      <rect x="14" y="36" width="36" height="10" rx="4" fill="#002F34" />
-      <circle cx="46" cy="23" r="3" fill="#FFFFFF" opacity="0.6" />
-      <circle cx="46" cy="32" r="3" fill="#FFFFFF" opacity="0.6" />
-      <circle cx="46" cy="41" r="3" fill="#FFFFFF" opacity="0.6" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="53" rx="20" ry="4" fill="#002F34" opacity="0.12" />
+      <rect x="11" y="34" width="42" height="13" rx="6" fill="#002F34" />
+      <rect x="11" y="24" width="42" height="13" rx="6" fill="#23E5DB" />
+      <rect x="11" y="14" width="42" height="13" rx="6" fill="#3A77FF" />
+      <circle cx="47" cy="20.5" r="3.8" fill="#DBEAFE" />
+      <circle cx="47" cy="30.5" r="3.8" fill="#CCFBF1" />
+      <circle cx="47" cy="40.5" r="3.8" fill="#334155" />
     </svg>
   );
 }
 
 export function CatDoorstepArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <path d="M12 28L32 12L52 28V50H12V28Z" fill="#CBD5E1" />
-      <path d="M8 29L32 10L56 29" stroke="#002F34" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-      <rect x="26" y="33" width="12" height="17" rx="2" fill="#3A77FF" />
-      <circle cx="35" cy="42" r="1.5" fill="#FFCE32" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="54" rx="21" ry="3.5" fill="#002F34" opacity="0.12" />
+      <path d="M12 27L32 12L52 27V51H12V27Z" fill="#E2E8F0" />
+      <path d="M8 28L32 10L56 28" stroke="#002F34" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="24" y="31" width="16" height="20" rx="3" fill="#3A77FF" />
+      <circle cx="37" cy="41" r="2" fill="#FFCE32" />
+      <circle cx="48" cy="46" r="7" fill="#16794F" />
+      <path d="M45 46L47.2 48.2L51.5 43.8" stroke="#FFFFFF" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function CatAdvisorArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <rect x="16" y="12" width="32" height="40" rx="5" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
-      <path d="M23 24H41M23 32H41M23 40H33" stroke="#002F34" strokeWidth="2.5" strokeLinecap="round" />
-      <circle cx="45" cy="45" r="8" fill="#23E5DB" />
-      <path d="M41 45L44 48L49 42" stroke="#002F34" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="54" rx="18" ry="3.5" fill="#002F34" opacity="0.1" />
+      <rect x="14" y="10" width="34" height="42" rx="7" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+      <rect x="20" y="17" width="12" height="4" rx="2" fill="#3A77FF" />
+      <path d="M20 27H42M20 34H42M20 41H32" stroke="#002F34" strokeWidth="2.6" strokeLinecap="round" />
+      <circle cx="46" cy="44" r="9" fill="#FFCE32" />
+      <path d="M42.5 44L45 46.5L50 41" stroke="#002F34" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
 
 export function CatCorporateArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <rect x="12" y="22" width="40" height="28" rx="4" fill="#92400E" />
-      <path d="M24 22V16C24 14.3 25.3 13 27 13H37C38.7 13 40 14.3 40 16V22" stroke="#78350F" strokeWidth="3" />
-      <path d="M12 31H52" stroke="#F59E0B" strokeWidth="2.5" />
-      <rect x="29" y="29" width="6" height="6" rx="1" fill="#FFCE32" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="54" rx="21" ry="3.5" fill="#002F34" opacity="0.12" />
+      <rect x="10" y="21" width="44" height="29" rx="6" fill="#0F172A" />
+      <rect x="10" y="21" width="44" height="13" rx="5" fill="#1E293B" />
+      <path d="M24 21V15C24 13.3 25.3 12 27 12H37C38.7 12 40 13.3 40 15V21" stroke="#334155" strokeWidth="3.5" />
+      <path d="M10 33H54" stroke="#3A77FF" strokeWidth="2.5" />
+      <rect x="28" y="29" width="8" height="8" rx="2" fill="#FFCE32" />
     </svg>
   );
 }
 
 export function CatConnectArt() {
   return (
-    <svg width="56" height="56" viewBox="0 0 64 64" fill="none">
-      <path d="M12 16H44V38H24L14 46V38H12V16Z" fill="#3A77FF" />
-      <path d="M26 26H52V46H46V52L38 46H26V26Z" fill="#002F34" />
-      <circle cx="34" cy="36" r="2" fill="#FFFFFF" />
-      <circle cx="40" cy="36" r="2" fill="#FFFFFF" />
-      <circle cx="46" cy="36" r="2" fill="#FFFFFF" />
+    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+      <ellipse cx="32" cy="54" rx="20" ry="3.5" fill="#002F34" opacity="0.1" />
+      <path d="M10 14H44V37H23L13 46V37H10V14Z" fill="#3A77FF" />
+      <path d="M26 25H54V46H47V53L38 46H26V25Z" fill="#002F34" />
+      <circle cx="34" cy="35.5" r="2.2" fill="#23E5DB" />
+      <circle cx="40" cy="35.5" r="2.2" fill="#FFFFFF" />
+      <circle cx="46" cy="35.5" r="2.2" fill="#FFCE32" />
     </svg>
   );
 }
+
+export function CatSuitArt() { return null; }
+export function CatTurntableArt() { return null; }
+export function CatBridalArt() { return null; }
+export function CatShirtArt() { return null; }

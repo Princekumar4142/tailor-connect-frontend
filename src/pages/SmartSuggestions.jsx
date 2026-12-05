@@ -64,7 +64,7 @@ export default function SmartSuggestions() {
           colorPalette: ['Oatmeal Natural (#D9CBBA)', 'Terracotta Rust (#BA533C)'],
           cutAdvice: 'Relaxed waist ease with French seams for effortless breathable day-long elegance.',
           matchingSpecialty: 'Women Clothing',
-          itemSlug: 'silk-kurta-pyjama-set',
+          itemSlug: 'handloom-silk-kurta-pajama',
           tryOnId: 'kurta',
         };
       }

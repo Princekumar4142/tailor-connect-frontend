@@ -5,12 +5,8 @@ import { TAILOR_ITEMS } from '../data/tailorItems';
 import { getSavedSlugs, toggleSavedSlug } from '../utils/savedItems';
 import TailorCard from '../components/TailorCard';
 import {
-  CatSuitArt,
   CatCameraArt,
   CatArcArt,
-  CatTurntableArt,
-  CatBridalArt,
-  CatShirtArt,
   CatAlterArt,
   CatFabricArt,
   CatDoorstepArt,
@@ -21,18 +17,18 @@ import {
 } from '../components/Icons';
 
 const OLX_CATEGORIES = [
-  { id: 'suits', label: 'Suits & Blazers', filter: "Men's Tailoring", Art: CatSuitArt },
-  { id: 'bridal', label: 'Bridal & Blouses', filter: "Women's Couture", Art: CatBridalArt },
-  { id: 'shirts', label: 'Shirts & Trousers', filter: "Men's Tailoring", Art: CatShirtArt },
-  { id: 'ethnic', label: 'Kurta & Sherwani', filter: 'Ethnic & Wedding', Art: CatTurntableArt },
-  { id: 'alter', label: 'Alterations', filter: 'Alterations & Uniforms', Art: CatAlterArt },
-  { id: 'fabrics', label: 'Pure Fabrics', to: '/fabrics', Art: CatFabricArt },
-  { id: 'camera', label: 'Photo 3D Try-On', to: '/virtual-try-on?mode=camera', Art: CatCameraArt },
-  { id: 'arc', label: 'Spatial Closet', to: '/virtual-try-on?mode=arc', Art: CatArcArt },
-  { id: 'doorstep', label: 'Doorstep Fitting', to: '/tailors', Art: CatDoorstepArt },
-  { id: 'advisor', label: 'Style Advisor', to: '/smart-suggestions', Art: CatAdvisorArt },
-  { id: 'corporate', label: 'Corporate Bulk', to: '/corporate', Art: CatCorporateArt },
-  { id: 'connect', label: 'Tailor Support', to: '/connect', Art: CatConnectArt },
+  { id: 'suits', label: 'Suits & Blazers', sub: 'From ₹2,450', filter: "Men's Tailoring", img: '/garments/navy-suit.png' },
+  { id: 'bridal', label: 'Bridal & Blouses', sub: 'From ₹750', filter: "Women's Couture", img: '/garments/bridal-blouse.png' },
+  { id: 'shirts', label: 'Shirts & Trousers', sub: 'From ₹480', filter: "Men's Tailoring", img: '/garments/oxford-shirt.png' },
+  { id: 'ethnic', label: 'Kurta & Sherwani', sub: 'From ₹750', filter: 'Ethnic & Wedding', img: '/garments/sherwani.png' },
+  { id: 'camera', label: 'Photo 3D Try-On', sub: 'Try on Your Photo', to: '/virtual-try-on?mode=camera', Art: CatCameraArt, badge: 'AI LIVE', badgeTone: 'is-teal' },
+  { id: 'arc', label: 'Spatial Closet', sub: '16 Outfits Swap', to: '/virtual-try-on?mode=arc', Art: CatArcArt, badge: 'NEW', badgeTone: 'is-blue' },
+  { id: 'alter', label: 'Alterations', sub: 'Express 24h Fix', filter: 'Alterations & Uniforms', Art: CatAlterArt },
+  { id: 'fabrics', label: 'Pure Fabrics', sub: 'Raymond · Silk', to: '/fabrics', Art: CatFabricArt },
+  { id: 'doorstep', label: 'Doorstep Fitting', sub: 'Free With Order', to: '/tailors', Art: CatDoorstepArt, badge: 'AT HOME', badgeTone: 'is-gold' },
+  { id: 'advisor', label: 'Style Advisor', sub: 'Event Outfit Match', to: '/smart-suggestions', Art: CatAdvisorArt },
+  { id: 'corporate', label: 'Corporate Bulk', sub: 'Uniform Contracts', to: '/corporate', Art: CatCorporateArt },
+  { id: 'connect', label: 'Tailor Support', sub: '24h Fit Guarantee', to: '/connect', Art: CatConnectArt },
 ];
 
 const ITEM_FILTERS = ['All Items', "Men's Tailoring", "Women's Couture", 'Ethnic & Wedding', 'Alterations & Uniforms'];
@@ -76,17 +72,21 @@ export default function Home() {
 
   return (
     <div style={{ background: '#FFFFFF', minHeight: '100vh' }}>
-      {/* SECTION 1: OLX CATEGORY TILE GRID */}
-      <section style={{ padding: '26px 0 22px', background: '#FFFFFF' }}>
-        <div className="container" style={{ maxWidth: 1120 }}>
+      {/* SECTION 1: SYMMETRICAL 6x2 MARKETPLACE LAUNCHER */}
+      <section style={{ padding: '24px 0 22px', background: '#FFFFFF' }}>
+        <div className="container" style={{ maxWidth: 1180 }}>
           <div className="olx-cat-grid">
-            {OLX_CATEGORIES.map(({ id, label, to, filter, Art }) =>
+            {OLX_CATEGORIES.map(({ id, label, sub, to, filter, img, Art, badge, badgeTone }) =>
               to ? (
                 <Link key={id} to={to} className="olx-cat-item">
                   <div className="olx-cat-box">
-                    <Art />
+                    {badge && <span className={`olx-cat-badge ${badgeTone || ''}`}>{badge}</span>}
+                    {img ? <img src={img} alt={label} /> : <Art />}
                   </div>
-                  <span className="olx-cat-label">{label}</span>
+                  <div>
+                    <div className="olx-cat-label">{label}</div>
+                    {sub && <div className="olx-cat-sub">{sub}</div>}
+                  </div>
                 </Link>
               ) : (
                 <button
@@ -102,14 +102,19 @@ export default function Home() {
                 >
                   <div
                     className="olx-cat-box"
-                    style={{
-                      border: selectedFilter === filter ? '2px solid #3A77FF' : 'none',
-                      background: selectedFilter === filter ? '#EDF3FF' : '#F5F7F9',
-                    }}
+                    style={
+                      selectedFilter === filter
+                        ? { borderColor: '#3A77FF', background: 'linear-gradient(180deg, #FFFFFF 0%, #EDF3FF 100%)', boxShadow: '0 8px 20px -10px rgba(58,119,255,0.35)' }
+                        : undefined
+                    }
                   >
-                    <Art />
+                    {badge && <span className={`olx-cat-badge ${badgeTone || ''}`}>{badge}</span>}
+                    {img ? <img src={img} alt={label} /> : <Art />}
                   </div>
-                  <span className="olx-cat-label">{label}</span>
+                  <div>
+                    <div className="olx-cat-label">{label}</div>
+                    {sub && <div className="olx-cat-sub">{sub}</div>}
+                  </div>
                 </button>
               )
             )}
