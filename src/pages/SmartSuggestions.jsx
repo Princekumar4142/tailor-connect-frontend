@@ -29,6 +29,8 @@ export default function SmartSuggestions() {
           colorPalette: ['Midnight Navy (#1B2A4A)', 'Deep Plum (#2A1B55)', 'Forest Jade (#1A4A38)'],
           cutAdvice: 'Chest canvas interlining with 0.75-inch padded shoulder construction to accentuate broad frame.',
           matchingSpecialty: 'Suits & Blazers',
+          itemSlug: 'jodhpuri-bandhgala-suit',
+          tryOnId: 'bandhgala',
         };
       } else {
         rec = {
@@ -38,6 +40,8 @@ export default function SmartSuggestions() {
           colorPalette: ['Charcoal Slate (#374151)', 'Deep Indigo (#1E3A8A)'],
           cutAdvice: 'Pick-stitched lapels with functional surgeon cuffs and high armhole for ease of laptop work.',
           matchingSpecialty: 'Suits & Blazers',
+          itemSlug: 'two-three-piece-bespoke-suit',
+          tryOnId: 'suit',
         };
       }
     } else {
@@ -49,6 +53,8 @@ export default function SmartSuggestions() {
           colorPalette: ['Deep Crimson Wine (#8B1E2B)', 'Emerald Gold (#134E4A)'],
           cutAdvice: 'Reinforced boning along side seams for immaculate posture and zero cup gaping.',
           matchingSpecialty: 'Women Clothing',
+          itemSlug: 'bridal-zardozi-saree-blouse',
+          tryOnId: 'blouse',
         };
       } else {
         rec = {
@@ -58,6 +64,8 @@ export default function SmartSuggestions() {
           colorPalette: ['Oatmeal Natural (#D9CBBA)', 'Terracotta Rust (#BA533C)'],
           cutAdvice: 'Relaxed waist ease with French seams for effortless breathable day-long elegance.',
           matchingSpecialty: 'Women Clothing',
+          itemSlug: 'silk-kurta-pyjama-set',
+          tryOnId: 'kurta',
         };
       }
     }
@@ -127,8 +135,8 @@ export default function SmartSuggestions() {
             </div>
 
             <div style={{ marginTop: 24, textAlign: 'center' }}>
-              <button type="submit" className="btn btn-primary btn-lg" style={{ padding: '14px 36px' }}>
-                Generate Smart Recommendation 💡
+              <button type="submit" className="btn btn-primary btn-lg" style={{ padding: '13px 32px' }}>
+                Generate Outfit Recommendation
               </button>
             </div>
           </form>
@@ -136,10 +144,10 @@ export default function SmartSuggestions() {
 
         {/* RESULTS SECTION */}
         {hasResult && recommendation && (
-          <div className="card" style={{ padding: 36, border: '2px solid var(--brass)', background: '#FFFFFF' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
-              <span className="tape-badge">Smart Style Match</span>
-              <span style={{ fontSize: 13, color: 'var(--ink-muted)' }}>Tailored for {fit} &bull; {occasion}</span>
+          <div className="card" style={{ padding: 32, border: '2px solid #3A77FF', background: '#FFFFFF' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14, flexWrap: 'wrap', gap: 8 }}>
+              <span className="badge badge--status-Accepted">Recommended Match</span>
+              <span style={{ fontSize: 13, color: '#5C7A7D' }}>Tailored for {fit} &bull; {occasion}</span>
             </div>
 
             <h2 style={{ fontSize: 26, color: 'var(--ink)', marginBottom: 8 }}>
@@ -175,21 +183,21 @@ export default function SmartSuggestions() {
               </div>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
                 {recommendation.colorPalette.map((cp) => (
-                  <span key={cp} className="badge" style={{ padding: '6px 14px', fontSize: 13 }}>
-                    🎨 {cp}
+                  <span key={cp} className="badge" style={{ padding: '6px 12px', fontSize: 12.5, background: '#EDF3FF', color: '#002F34' }}>
+                    {cp}
                   </span>
                 ))}
               </div>
             </div>
 
-            {/* Matched Tailor Recommendation */}
+            {/* Matched Tailor & Direct Try-On Actions */}
             {matchedTailor && (
               <div
                 style={{
-                  background: 'var(--bg-subtle)',
+                  background: '#F7F9FA',
                   padding: 20,
                   borderRadius: 10,
-                  border: '1px solid var(--border)',
+                  border: '1px solid #D8DFE6',
                   display: 'flex',
                   justifyContent: 'space-between',
                   alignItems: 'center',
@@ -198,19 +206,19 @@ export default function SmartSuggestions() {
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--thread)' }}>RECOMMENDED SPECIALIST TAILOR</div>
-                  <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>{matchedTailor.user?.name}</div>
-                  <div style={{ fontSize: 13, color: 'var(--ink-muted)' }}>
-                    📍 {matchedTailor.location?.city} &bull; ★ {matchedTailor.ratingAverage || 4.8} &bull; Turnaround {matchedTailor.turnaroundDays} Days
+                  <div style={{ fontSize: 11.5, fontWeight: 700, color: '#3A77FF' }}>RECOMMENDED MASTER TAILOR</div>
+                  <div style={{ fontSize: 17.5, fontWeight: 700, color: '#002F34' }}>{matchedTailor.user?.name}</div>
+                  <div className="num" style={{ fontSize: 13, color: '#5C7A7D' }}>
+                    {matchedTailor.location?.city} &bull; ★ {matchedTailor.ratingAverage || 4.8} &bull; Turnaround {matchedTailor.turnaroundDays} Days
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', gap: 10 }}>
-                  <Link to={`/tailors/${matchedTailor._id}`} className="btn btn-outline btn-sm">
-                    View Tailor Profile
+                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                  <Link to={`/item/${recommendation.itemSlug}`} className="btn btn-outline btn-sm">
+                    View Garment &amp; Specs
                   </Link>
-                  <Link to="/virtual-try-on" className="btn btn-primary btn-sm">
-                    Open in Virtual Try-On Studio 🪄
+                  <Link to={`/virtual-try-on?mode=camera&garment=${recommendation.tryOnId}`} className="btn btn-primary btn-sm">
+                    Try This in 3D on Photo
                   </Link>
                 </div>
               </div>

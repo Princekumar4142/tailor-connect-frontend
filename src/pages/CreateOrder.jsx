@@ -457,7 +457,7 @@ export default function CreateOrder() {
                         setFabricSourcingRequested(true);
                       }}
                     />
-                    <span>Source fabric via ThreadCraft</span>
+                    <span>Source fabric via TailorConnect Mill Network</span>
                   </label>
                 </div>
 
@@ -529,11 +529,11 @@ export default function CreateOrder() {
                   className="btn btn-primary btn-lg"
                   style={{ width: '100%' }}
                 >
-                  {submitting ? 'Placing Order...' : 'Confirm & Place Custom Order ✂️'}
+                  {submitting ? 'Placing Order...' : 'Confirm & Place Custom Order'}
                 </button>
 
                 <div style={{ textAlign: 'center', marginTop: 14, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>
-                  🛡️ ThreadCraft Dispute Guarantee: 100% mediation with free alteration or refund if not satisfied.
+                  TailorConnect Fit Guarantee: 100% mediation with free alteration or refund if not satisfied.
                 </div>
               </div>
             </div>

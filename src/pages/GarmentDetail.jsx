@@ -2,7 +2,8 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getTailorItemBySlug, TAILOR_ITEMS } from '../data/tailorItems';
 import { getTailors } from '../api/endpoints';
-import { CameraIcon, CheckIcon, ScissorsIcon, RulerIcon, MapPinIcon } from '../components/Icons';
+import { CameraIcon, CheckIcon, ScissorsIcon, RulerIcon, MapPinIcon, HeartIcon } from '../components/Icons';
+import { isItemSaved, toggleSavedSlug } from '../utils/savedItems';
 
 export default function GarmentDetail() {
   const { slug } = useParams();
@@ -15,10 +16,12 @@ export default function GarmentDetail() {
   const [tailors, setTailors] = useState([]);
   const [selectedTailorId, setSelectedTailorId] = useState('');
   const [loadingTailors, setLoadingTailors] = useState(true);
+  const [saved, setSaved] = useState(() => isItemSaved(slug));
 
   useEffect(() => {
     window.scrollTo(0, 0);
     setActivePhoto(0);
+    setSaved(isItemSaved(slug));
     if (item) {
       setSelectedLapel(item.customizationOptions?.[0] || '');
       setLoadingTailors(true);
@@ -232,8 +235,22 @@ export default function GarmentDetail() {
                 </span>
               </div>
 
-              <div className="num" style={{ fontSize: 30, fontWeight: 800, color: '#002F34', lineHeight: 1.15, marginBottom: 6 }}>
-                ₹ {activePrice.toLocaleString('en-IN')}
+              <div className="flex-between" style={{ marginBottom: 6 }}>
+                <div className="num" style={{ fontSize: 30, fontWeight: 800, color: '#002F34', lineHeight: 1.15 }}>
+                  ₹ {activePrice.toLocaleString('en-IN')}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = toggleSavedSlug(item.slug);
+                    setSaved(next.includes(item.slug));
+                  }}
+                  className="btn btn-outline btn-sm btn-pill"
+                  style={{ borderColor: saved ? '#E11D48' : '#D8DFE6', color: saved ? '#E11D48' : '#002F34' }}
+                >
+                  <HeartIcon size={15} filled={saved} />
+                  <span>{saved ? 'Saved' : 'Save'}</span>
+                </button>
               </div>
 
               <h1 style={{ fontSize: 18, fontWeight: 600, color: '#002F34', marginBottom: 14 }}>

@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
 import { TAILOR_ITEMS } from '../data/tailorItems';
+import { getSavedSlugs, toggleSavedSlug } from '../utils/savedItems';
 import TailorCard from '../components/TailorCard';
 import {
   CatSuitArt,
@@ -26,8 +27,8 @@ const OLX_CATEGORIES = [
   { id: 'ethnic', label: 'Kurta & Sherwani', filter: 'Ethnic & Wedding', Art: CatTurntableArt },
   { id: 'alter', label: 'Alterations', filter: 'Alterations & Uniforms', Art: CatAlterArt },
   { id: 'fabrics', label: 'Pure Fabrics', to: '/fabrics', Art: CatFabricArt },
-  { id: 'camera', label: '3D Camera Try-On', to: '/virtual-try-on?mode=camera', Art: CatCameraArt },
-  { id: 'arc', label: 'VirtualFit Arc', to: '/virtual-try-on?mode=arc', Art: CatArcArt },
+  { id: 'camera', label: 'Photo 3D Try-On', to: '/virtual-try-on?mode=camera', Art: CatCameraArt },
+  { id: 'arc', label: 'Spatial Closet', to: '/virtual-try-on?mode=arc', Art: CatArcArt },
   { id: 'doorstep', label: 'Doorstep Fitting', to: '/tailors', Art: CatDoorstepArt },
   { id: 'advisor', label: 'Style Advisor', to: '/smart-suggestions', Art: CatAdvisorArt },
   { id: 'corporate', label: 'Corporate Bulk', to: '/corporate', Art: CatCorporateArt },
@@ -39,8 +40,18 @@ const ITEM_FILTERS = ['All Items', "Men's Tailoring", "Women's Couture", 'Ethnic
 export default function Home() {
   const [tailors, setTailors] = useState([]);
   const [selectedFilter, setSelectedFilter] = useState('All Items');
-  const [savedSlugs, setSavedSlugs] = useState({});
+  const [savedList, setSavedList] = useState(getSavedSlugs);
   const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    const syncSaved = () => setSavedList(getSavedSlugs());
+    window.addEventListener('tc-saved-change', syncSaved);
+    window.addEventListener('storage', syncSaved);
+    return () => {
+      window.removeEventListener('tc-saved-change', syncSaved);
+      window.removeEventListener('storage', syncSaved);
+    };
+  }, []);
 
   useEffect(() => {
     getTailors()
@@ -53,7 +64,7 @@ export default function Home() {
   const toggleSave = (e, slug) => {
     e.preventDefault();
     e.stopPropagation();
-    setSavedSlugs((prev) => ({ ...prev, [slug]: !prev[slug] }));
+    setSavedList(toggleSavedSlug(slug));
   };
 
   const filteredItems =
@@ -138,7 +149,7 @@ export default function Home() {
 
           <div className="grid-4">
             {visibleItems.map((item) => {
-              const isSaved = !!savedSlugs[item.slug];
+              const isSaved = savedList.includes(item.slug);
               return (
                 <div key={item.slug} className={`olx-card ${item.featured ? 'is-featured' : ''}`}>
                   <div className="olx-card-media">
@@ -252,29 +263,50 @@ export default function Home() {
         </section>
       )}
 
-      {/* SECTION 4: 3D VIRTUAL TRY-ON PROMO STRIP */}
-      <section style={{ background: '#FFFFFF', borderTop: '1px solid #E5EAEE', padding: '32px 0' }}>
+      {/* SECTION 4: STARTUP HOW IT WORKS & 3D PHOTO TRY-ON STRIP */}
+      <section style={{ background: '#FFFFFF', borderTop: '1px solid #E5EAEE', padding: '36px 0' }}>
         <div className="container">
-          <div className="flex-between" style={{ gap: 20 }}>
+          <div className="grid-3" style={{ gap: 16, marginBottom: 28 }}>
+            <div style={{ padding: 18, borderRadius: 10, background: '#F7F9FA', border: '1px solid #E5EAEE' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#3A77FF', textTransform: 'uppercase', marginBottom: 4 }}>Step 1 · Try Before Stitching</div>
+              <div style={{ fontSize: 15.5, fontWeight: 700, color: '#002F34', marginBottom: 4 }}>Upload Your Photo in 3D Closet</div>
+              <p style={{ margin: 0, fontSize: 13, color: '#5C7A7D', lineHeight: 1.5 }}>
+                Preview 16+ tailored suits, bandhgalas, kurtas &amp; bridal blouses directly on your body before paying.
+              </p>
+            </div>
+            <div style={{ padding: 18, borderRadius: 10, background: '#F7F9FA', border: '1px solid #E5EAEE' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#3A77FF', textTransform: 'uppercase', marginBottom: 4 }}>Step 2 · Precision Measurements</div>
+              <div style={{ fontSize: 15.5, fontWeight: 700, color: '#002F34', marginBottom: 4 }}>Master Tailor Visits Your Doorstep</div>
+              <p style={{ margin: 0, fontSize: 13, color: '#5C7A7D', lineHeight: 1.5 }}>
+                Verified tailor visits with physical fabric swatch books and measuring tape for a zero-guesswork cut.
+              </p>
+            </div>
+            <div style={{ padding: 18, borderRadius: 10, background: '#F7F9FA', border: '1px solid #E5EAEE' }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: '#16794F', textTransform: 'uppercase', marginBottom: 4 }}>Step 3 · Fit Protection</div>
+              <div style={{ fontSize: 15.5, fontWeight: 700, color: '#002F34', marginBottom: 4 }}>7-Day Free Fit Alteration Guarantee</div>
+              <p style={{ margin: 0, fontSize: 13, color: '#5C7A7D', lineHeight: 1.5 }}>
+                Every stitch order includes doorstep delivery, real-time tracking, and complimentary fit adjustments.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex-between" style={{ gap: 20, paddingTop: 12, borderTop: '1px solid #E5EAEE' }}>
             <div>
               <h3 style={{ fontSize: 20, fontWeight: 700, color: '#002F34', marginBottom: 4 }}>
-                Try tailored outfits live on your body before ordering
+                Upload your photo &amp; swap 16 bespoke outfits live
               </h3>
               <p style={{ margin: 0, fontSize: 14, color: '#5C7A7D' }}>
-                AI Pose Tracking maps suits, bandhgalas, kurtas &amp; blouses directly onto your shoulders in camera or portrait photo.
+                AI Pose Tracking aligns collars, shoulders &amp; sleeves seamlessly in Portrait Upload, Live Camera, or Spatial Try-On.
               </p>
             </div>
 
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <Link to="/virtual-try-on?mode=camera" className="btn btn-primary btn-sm">
-                Open Live 3D Camera
+                Upload Photo / Camera Fit
               </Link>
-              <a href="/virtualfit.html" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                VirtualFit Arc
-              </a>
-              <a href="/vellum.html" target="_blank" rel="noopener noreferrer" className="btn btn-outline btn-sm">
-                VELLUM 360°
-              </a>
+              <Link to="/virtual-try-on?mode=arc" className="btn btn-outline btn-sm">
+                Spatial Photo Closet
+              </Link>
             </div>
           </div>
         </div>

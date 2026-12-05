@@ -317,14 +317,14 @@ export default function TailorProfile() {
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {tailor.certifications.map((cert, idx) => (
                       <div key={idx} style={{ fontSize: 13.5 }}>
-                        <strong style={{ color: 'var(--brass-dark)', display: 'block' }}>🏆 {cert.title}</strong>
+                        <strong style={{ color: 'var(--brass-dark)', display: 'block' }}>{cert.title}</strong>
                         <span style={{ color: 'var(--ink-muted)' }}>{cert.issuedBy} ({cert.year})</span>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <p style={{ fontSize: 13.5, color: 'var(--ink-muted)' }}>
-                    Certified by ThreadCraft Quality Assurance Standards.
+                    Certified by TailorConnect Quality Assurance Standards.
                   </p>
                 )}
               </div>
@@ -514,29 +514,29 @@ export default function TailorProfile() {
 
                 <div>
                   <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>WORKSHOP LOCATION</span>
-                  <span style={{ color: 'var(--ink)', lineHeight: 1.4 }}>
-                    📍 {tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}
-                  </span>
+                    <span style={{ color: 'var(--ink)', lineHeight: 1.4 }}>
+                      {tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}
+                    </span>
+                  </div>
+
+                  <div>
+                    <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>PLATFORM MEDIATION</span>
+                    <span style={{ color: 'var(--success)', fontWeight: 600 }}>
+                      Protected by TailorConnect 7-Day Fit Guarantee
+                    </span>
+                  </div>
                 </div>
 
-                <div>
-                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>PLATFORM MEDIATION</span>
-                  <span style={{ color: 'var(--success)', fontWeight: 600 }}>
-                    🛡️ Protected by ThreadCraft Guarantee
-                  </span>
-                </div>
-              </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <Link to={`/order/new/${tailor._id}`} className="btn btn-primary" style={{ width: '100%' }}>
+                    Place Custom Order
+                  </Link>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <Link to={`/order/new/${tailor._id}`} className="btn btn-primary" style={{ width: '100%' }}>
-                  Place Custom Order ✂️
-                </Link>
-
-                {tailor.atHomeVisitAvailable && (
-                  <button onClick={() => setShowVisitModal(true)} className="btn btn-outline" style={{ width: '100%' }}>
-                    🏡 Book Home Fitting Visit
-                  </button>
-                )}
+                  {tailor.atHomeVisitAvailable && (
+                    <button onClick={() => setShowVisitModal(true)} className="btn btn-outline" style={{ width: '100%' }}>
+                      Book Home Fitting Visit
+                    </button>
+                  )}
 
                 <Link to="/virtual-try-on" className="btn btn-ghost" style={{ width: '100%', textAlign: 'center', fontSize: 13 }}>
                   ✨ Open Virtual Try-On First

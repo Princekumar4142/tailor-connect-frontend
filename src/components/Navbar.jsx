@@ -1,6 +1,8 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { TAILOR_ITEMS } from '../data/tailorItems';
+import { getSavedSlugs } from '../utils/savedItems';
 import {
   MapPinIcon,
   SearchIcon,
@@ -15,13 +17,14 @@ import {
 const CITIES = ['India', 'Patna', 'Bhagalpur', 'Ranchi', 'Kolkata', 'New Delhi', 'Mumbai'];
 
 const SUBBAR_CHIPS = [
-  { label: 'Bespoke Suits', to: '/tailors?service=Suits' },
-  { label: '3D Camera Try-On', to: '/virtual-try-on?mode=camera' },
-  { label: 'VirtualFit Spatial Arc', to: '/virtual-try-on?mode=arc' },
-  { label: 'VELLUM 360° Turntable', to: '/virtual-try-on?mode=turntable' },
+  { label: 'Photo 3D Try-On', to: '/virtual-try-on?mode=camera' },
+  { label: 'Spatial Closet', to: '/virtual-try-on?mode=arc' },
+  { label: 'Custom Suits', to: '/tailors?service=Suits' },
+  { label: 'Ethnic & Sherwani', to: '/tailors?service=Wedding' },
   { label: 'Bridal & Blouses', to: '/tailors?service=Women' },
   { label: 'Alterations', to: '/alterations' },
-  { label: 'Pure Fabrics', to: '/fabrics' },
+  { label: 'Mill Fabrics', to: '/fabrics' },
+  { label: 'Corporate Bulk', to: '/corporate' },
 ];
 
 export default function Navbar() {
@@ -31,6 +34,26 @@ export default function Navbar() {
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [searchFocused, setSearchFocused] = useState(false);
+  const [savedCount, setSavedCount] = useState(() => getSavedSlugs().length);
+
+  useEffect(() => {
+    const sync = () => setSavedCount(getSavedSlugs().length);
+    window.addEventListener('tc-saved-change', sync);
+    window.addEventListener('storage', sync);
+    return () => {
+      window.removeEventListener('tc-saved-change', sync);
+      window.removeEventListener('storage', sync);
+    };
+  }, []);
+
+  const searchMatches = searchQuery.trim()
+    ? TAILOR_ITEMS.filter(
+        (item) =>
+          item.title.toLowerCase().includes(searchQuery.trim().toLowerCase()) ||
+          item.category.toLowerCase().includes(searchQuery.trim().toLowerCase())
+      ).slice(0, 5)
+    : [];
 
   const handleLogout = () => {
     logout();
@@ -149,17 +172,85 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Main Search Pill */}
-          <form onSubmit={handleSearchSubmit} className="olx-search-pill olx-search-desktop">
+          {/* Main Search Pill with Instant Item + Tailor Autocomplete */}
+          <form onSubmit={handleSearchSubmit} className="olx-search-pill olx-search-desktop" style={{ position: 'relative' }}>
             <input
               type="text"
-              placeholder='Search "Custom Suits, Blouses, Alterations"'
+              placeholder='Search "Custom Suits, Blouses, Sherwani, Alterations"'
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onFocus={() => setSearchFocused(true)}
+              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setSearchFocused(true);
+              }}
             />
             <button type="submit" className="olx-search-circle" aria-label="Search">
               <SearchIcon size={17} />
             </button>
+
+            {searchFocused && searchQuery.trim().length > 0 && (
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '108%',
+                  left: 0,
+                  right: 0,
+                  background: '#FFFFFF',
+                  border: '1px solid #D8DFE6',
+                  borderRadius: 8,
+                  boxShadow: '0 12px 28px rgba(0, 47, 52, 0.16)',
+                  zIndex: 1200,
+                  overflow: 'hidden',
+                }}
+              >
+                {searchMatches.map((item) => (
+                  <Link
+                    key={item.slug}
+                    to={`/item/${item.slug}`}
+                    onClick={() => {
+                      setSearchFocused(false);
+                      setSearchQuery('');
+                    }}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '9px 14px',
+                      borderBottom: '1px solid #F1F5F9',
+                      color: '#002F34',
+                      textDecoration: 'none',
+                    }}
+                  >
+                    <img src={item.images[0]} alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 4 }} />
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {item.title}
+                      </div>
+                      <div style={{ fontSize: 11, color: '#5C7A7D' }}>{item.category}</div>
+                    </div>
+                    <strong className="num" style={{ fontSize: 12.5, color: '#3A77FF' }}>
+                      ₹{item.startingPrice.toLocaleString('en-IN')}
+                    </strong>
+                  </Link>
+                ))}
+                <button
+                  type="button"
+                  onMouseDown={handleSearchSubmit}
+                  style={{
+                    width: '100%',
+                    textAlign: 'left',
+                    padding: '10px 14px',
+                    background: '#F7F9FA',
+                    color: '#3A77FF',
+                    fontSize: 12.5,
+                    fontWeight: 700,
+                  }}
+                >
+                  Search all verified tailors for &ldquo;{searchQuery.trim()}&rdquo; &rarr;
+                </button>
+              </div>
+            )}
           </form>
 
           {/* Mobile Right Quick CTA */}
@@ -180,20 +271,12 @@ export default function Navbar() {
             </Link>
 
             <Link
-              to={
-                user
-                  ? user.role === 'admin'
-                    ? '/admin-dashboard'
-                    : user.role === 'tailor'
-                    ? '/tailor-dashboard'
-                    : '/dashboard'
-                  : '/dashboard'
-              }
+              to="/saved"
               className="olx-icon-action"
-              title="Orders & Saved"
+              title="Saved Tailoring Designs"
             >
-              <HeartIcon size={19} />
-              <span>{user?.role === 'admin' ? 'Admin' : user?.role === 'tailor' ? 'Studio' : 'Orders'}</span>
+              <HeartIcon size={19} filled={savedCount > 0} />
+              <span>{savedCount > 0 ? `Saved (${savedCount})` : 'Saved'}</span>
             </Link>
 
             {!user ? (
@@ -296,13 +379,13 @@ export default function Navbar() {
             ))}
           </div>
           <Link to="/virtual-try-on?mode=camera" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 700, color: '#3A77FF', fontSize: 14.5 }}>
-            3D Camera Try-On (Live)
+            Photo &amp; Camera 3D Try-On
           </Link>
           <Link to="/virtual-try-on?mode=arc" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            VirtualFit Spatial Arc
+            Spatial Photo Closet
           </Link>
-          <Link to="/virtual-try-on?mode=turntable" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            VELLUM 360° Turntable
+          <Link to="/saved" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
+            Saved Designs {savedCount > 0 ? `(${savedCount})` : ''}
           </Link>
           <Link to="/tailors" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
             Browse All Tailors

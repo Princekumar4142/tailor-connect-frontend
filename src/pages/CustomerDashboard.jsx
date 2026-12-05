@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getMyOrders, raiseDispute, reorderOrder, getMeasurementProfiles, saveMeasurementProfile, deleteMeasurementProfile, getMyAppointments } from '../api/endpoints';
+import { getMyOrders, raiseDispute, reorderOrder, getMeasurementProfiles, saveMeasurementProfile, deleteMeasurementProfile, getMyAppointments, addTailorReview } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
-import { ScissorsIcon, CameraIcon, RulerIcon, CalendarIcon, CheckIcon, CloseIcon } from '../components/Icons';
+import { ScissorsIcon, CameraIcon, RulerIcon, CalendarIcon, CheckIcon, CloseIcon, HeartIcon } from '../components/Icons';
 
 const STAGES = ['Pending', 'Accepted', 'In Progress', 'Ready', 'Delivered'];
 
@@ -18,6 +18,11 @@ export default function CustomerDashboard() {
   const [disputeOrderId, setDisputeOrderId] = useState(null);
   const [disputeReason, setDisputeReason] = useState('');
   const [submittingDispute, setSubmittingDispute] = useState(false);
+
+  const [reviewTarget, setReviewTarget] = useState(null);
+  const [reviewRating, setReviewRating] = useState(5);
+  const [reviewComment, setReviewComment] = useState('');
+  const [submittingReview, setSubmittingReview] = useState(false);
 
   const [showProfileModal, setShowProfileModal] = useState(false);
   const [profileLabel, setProfileLabel] = useState('');
@@ -62,6 +67,28 @@ export default function CustomerDashboard() {
       alert(err.response?.data?.message || 'Failed to raise dispute');
     } finally {
       setSubmittingDispute(false);
+    }
+  };
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    if (!reviewTarget?.tailor?._id) return;
+    setSubmittingReview(true);
+    try {
+      await addTailorReview(reviewTarget.tailor._id, {
+        rating: reviewRating,
+        comment: reviewComment.trim() || 'Great custom stitching and fit!',
+        order: reviewTarget._id,
+      });
+      alert('Thank you! Your verified review has been published.');
+      setReviewTarget(null);
+      setReviewRating(5);
+      setReviewComment('');
+      loadData();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Could not submit review');
+    } finally {
+      setSubmittingReview(false);
     }
   };
 
@@ -143,6 +170,10 @@ export default function CustomerDashboard() {
             <Link to="/tailors" className="btn btn-primary btn-pill">
               <ScissorsIcon size={15} />
               <span>New Commission</span>
+            </Link>
+            <Link to="/saved" className="btn btn-outline btn-pill" style={{ background: 'transparent', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.35)' }}>
+              <HeartIcon size={15} />
+              <span>Saved Designs</span>
             </Link>
             <Link to="/virtual-try-on" className="btn btn-outline btn-pill" style={{ background: 'transparent', color: '#FFFFFF', borderColor: 'rgba(255,255,255,0.35)' }}>
               <CameraIcon size={15} />
@@ -263,9 +294,9 @@ export default function CustomerDashboard() {
                                     width: 28,
                                     height: 28,
                                     borderRadius: '50%',
-                                    background: isDone ? '#0D0F14' : '#FFFFFF',
+                                    background: isDone ? '#002F34' : '#FFFFFF',
                                     color: isDone ? '#FFFFFF' : 'var(--ink-muted)',
-                                    border: isDone ? '1.5px solid #0D0F14' : '1.5px solid var(--border-strong)',
+                                    border: isDone ? '1.5px solid #002F34' : '1.5px solid var(--border-strong)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -286,6 +317,18 @@ export default function CustomerDashboard() {
                       </div>
 
                       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        {order.status === 'Delivered' && order.tailor?._id && (
+                          <button
+                            onClick={() => {
+                              setReviewTarget(order);
+                              setReviewRating(5);
+                              setReviewComment('');
+                            }}
+                            className="btn btn-primary btn-sm btn-pill"
+                          >
+                            Rate Tailor &amp; Fit
+                          </button>
+                        )}
                         <button onClick={() => handleReorder(order._id)} className="btn btn-outline btn-sm btn-pill">
                           1-Click Reorder
                         </button>
@@ -436,6 +479,63 @@ export default function CustomerDashboard() {
                 <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
                   <button type="button" onClick={() => setShowProfileModal(false)} className="btn btn-ghost btn-sm">Cancel</button>
                   <button type="submit" className="btn btn-primary btn-sm btn-pill">Save Profile</button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Modal: Verified Tailor Rating */}
+        {reviewTarget && (
+          <div className="modal-overlay">
+            <div className="modal-card">
+              <div className="flex-between" style={{ marginBottom: 12 }}>
+                <h3 style={{ fontSize: 18, fontWeight: 700, margin: 0 }}>Rate Your Fitting &amp; Tailor</h3>
+                <button type="button" onClick={() => setReviewTarget(null)} style={{ background: 'none', padding: 4 }}><CloseIcon size={18} /></button>
+              </div>
+              <p style={{ color: 'var(--ink-secondary)', fontSize: 13.5, marginBottom: 16 }}>
+                Share how well <strong>{reviewTarget.tailor?.user?.name || 'the master tailor'}</strong> crafted your <strong>{reviewTarget.garmentType}</strong>.
+              </p>
+
+              <form onSubmit={handleSubmitReview}>
+                <div className="field">
+                  <label>Star Rating</label>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    {[1, 2, 3, 4, 5].map((star) => (
+                      <button
+                        key={star}
+                        type="button"
+                        onClick={() => setReviewRating(star)}
+                        className="btn btn-sm btn-pill"
+                        style={{
+                          background: reviewRating >= star ? '#FFCE32' : '#F1F5F9',
+                          color: '#002F34',
+                          borderColor: reviewRating >= star ? '#F59E0B' : '#D8DFE6',
+                          fontWeight: 700,
+                        }}
+                      >
+                        {star} ★
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label>Review Comment</label>
+                  <textarea
+                    rows={3}
+                    placeholder="Comment on shoulder drape, stitching cleanliness, and delivery timing..."
+                    value={reviewComment}
+                    onChange={(e) => setReviewComment(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end' }}>
+                  <button type="button" onClick={() => setReviewTarget(null)} className="btn btn-ghost btn-sm">Cancel</button>
+                  <button type="submit" disabled={submittingReview} className="btn btn-primary btn-sm btn-pill">
+                    {submittingReview ? 'Submitting...' : 'Publish Review'}
+                  </button>
                 </div>
               </form>
             </div>

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
 import ARCameraTryOn from '../components/ARCameraTryOn';
-import { CameraIcon, Cube3DIcon, Rotate360Icon, RulerIcon, CheckIcon } from '../components/Icons';
+import { CameraIcon, Cube3DIcon, RulerIcon, CheckIcon } from '../components/Icons';
 
 export default function VirtualTryOn() {
   const navigate = useNavigate();
@@ -11,7 +11,7 @@ export default function VirtualTryOn() {
   const initialGarment = searchParams.get('garment') || 'suit';
 
   const [studioMode, setStudioMode] = useState(
-    ['camera', 'arc', 'turntable'].includes(initialMode) ? initialMode : 'camera'
+    ['camera', 'arc'].includes(initialMode) ? initialMode : 'camera'
   );
   const [tailors, setTailors] = useState([]);
   const [selectedTailorId, setSelectedTailorId] = useState('');
@@ -28,7 +28,7 @@ export default function VirtualTryOn() {
 
   useEffect(() => {
     const m = searchParams.get('mode');
-    if (m && ['camera', 'arc', 'turntable'].includes(m)) {
+    if (m && ['camera', 'arc'].includes(m)) {
       setStudioMode(m);
     }
   }, [searchParams]);
@@ -140,25 +140,7 @@ export default function VirtualTryOn() {
               }}
             >
               <Cube3DIcon size={14} />
-              <span>Spatial Arc</span>
-            </button>
-
-            <button
-              onClick={() => switchMode('turntable')}
-              style={{
-                background: studioMode === 'turntable' ? '#1A1140' : 'transparent',
-                color: studioMode === 'turntable' ? '#FFFFFF' : '#002F34',
-                padding: '9px 16px',
-                borderRadius: 'var(--radius-pill)',
-                fontSize: 13,
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: 6,
-              }}
-            >
-              <Rotate360Icon size={14} />
-              <span>360° Turntable</span>
+              <span>Spatial Photo Closet</span>
             </button>
           </div>
         </div>
@@ -173,7 +155,7 @@ export default function VirtualTryOn() {
             <div className="card" style={{ overflow: 'hidden', borderRadius: 'var(--radius-xl)', background: '#0D0F14' }}>
               <div style={{ padding: '14px 20px', background: '#0D0F14', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                  <strong>VirtualFit: Spatial Photo Try-On Arc</strong> — Upload your photo top-right, then drag or click any of 16 garments to scan-swap onto yourself
+                  <strong>Spatial Photo Try-On Closet</strong> — Upload your photo top-right, then drag or click any of 16 garments to scan-swap onto yourself
                 </div>
                 <a
                   href="/virtualfit.html"
@@ -187,32 +169,8 @@ export default function VirtualTryOn() {
               </div>
               <iframe
                 src="/virtualfit.html"
-                title="VirtualFit Spatial Try-On Arc"
+                title="Spatial Photo Try-On Closet"
                 style={{ width: '100%', height: 'min(82vh, 760px)', minHeight: 580, border: 'none', display: 'block' }}
-              />
-            </div>
-          )}
-
-          {studioMode === 'turntable' && (
-            <div className="card" style={{ overflow: 'hidden', borderRadius: 'var(--radius-xl)', background: '#1A1140' }}>
-              <div style={{ padding: '14px 20px', background: '#1A1140', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                  <strong>VELLUM: 360° Turntable</strong> — Drag anywhere to turn the model 360° &amp; recolour satin live in WebGL
-                </div>
-                <a
-                  href="/vellum.html"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-sm btn-pill"
-                  style={{ background: '#FFFFFF', color: '#2A1B55', fontSize: 12 }}
-                >
-                  Open Fullscreen
-                </a>
-              </div>
-              <iframe
-                src="/vellum.html"
-                title="VELLUM 360° Turntable Shop"
-                style={{ width: '100%', height: 'min(78vh, 720px)', minHeight: 520, border: 'none', display: 'block' }}
               />
             </div>
           )}

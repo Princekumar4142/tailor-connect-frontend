@@ -20,6 +20,7 @@ import CustomerDashboard from './pages/CustomerDashboard';
 import TailorDashboard from './pages/TailorDashboard';
 import GarmentDetail from './pages/GarmentDetail';
 import AdminDashboard from './pages/AdminDashboard';
+import SavedItems from './pages/SavedItems';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="/tailors" element={<TailorList />} />
           <Route path="/tailors/:id" element={<TailorProfile />} />
           <Route path="/item/:slug" element={<GarmentDetail />} />
+          <Route path="/saved" element={<SavedItems />} />
           <Route path="/virtual-try-on" element={<VirtualTryOn />} />
           <Route path="/smart-suggestions" element={<SmartSuggestions />} />
           <Route path="/fabrics" element={<FabricStore />} />

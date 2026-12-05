@@ -452,7 +452,7 @@ export default function TailorDashboard() {
               </div>
 
               <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', lineHeight: 1.6 }}>
-                <strong>ThreadCraft Platform Benefits:</strong> The 15% commission covers customer acquisition, marketing, digital measurement tools, door-to-door courier logistics, and dispute mediation protection.
+                <strong>TailorConnect Platform Benefits:</strong> The 15% commission covers customer acquisition, 3D try-on conversion tools, door-to-door logistics, and dispute mediation protection.
               </div>
             </div>
           </div>

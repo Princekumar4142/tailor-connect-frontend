@@ -38,9 +38,9 @@ export default function Footer() {
                 3D Try-On Studio
               </div>
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7, color: '#5C7A7D' }}>
-                <li><Link to="/virtual-try-on?mode=camera">Live Camera Mirror</Link></li>
-                <li><a href="/virtualfit.html" target="_blank" rel="noopener noreferrer">VirtualFit Spatial Arc</a></li>
-                <li><a href="/vellum.html" target="_blank" rel="noopener noreferrer">VELLUM 360° Turntable</a></li>
+                <li><Link to="/virtual-try-on?mode=camera">Photo &amp; Camera Fit</Link></li>
+                <li><Link to="/virtual-try-on?mode=arc">Spatial Photo Swapper</Link></li>
+                <li><Link to="/saved">Saved Designs</Link></li>
                 <li><Link to="/smart-suggestions">Smart Style Advisor</Link></li>
               </ul>
             </div>
@@ -52,7 +52,7 @@ export default function Footer() {
               <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: 7, color: '#5C7A7D' }}>
                 <li><Link to="/register">Register as Tailor</Link></li>
                 <li><Link to="/connect">Contact Concierge</Link></li>
-                <li><Link to="/market-insights">Market Insights</Link></li>
+                <li><Link to="/corporate">Corporate Tailoring</Link></li>
                 <li><Link to="/dashboard">Track Orders</Link></li>
               </ul>
             </div>
