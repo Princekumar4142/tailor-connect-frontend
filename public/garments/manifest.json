@@ -1,0 +1,290 @@
+{
+  "navy-suit": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.1734,
+    "shoulderLeftU": 0.25,
+    "shoulderRightU": 0.75,
+    "armpitV": 0.4516,
+    "torsoLeftU": 0.2906,
+    "torsoRightU": 0.7063,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.1203,
+      0.8187
+    ],
+    "cuffRight": [
+      0.8758,
+      0.8187
+    ]
+  },
+  "ivory-blazer": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.1359,
+    "shoulderLeftU": 0.3109,
+    "shoulderRightU": 0.6859,
+    "armpitV": 0.3703,
+    "torsoLeftU": 0.3094,
+    "torsoRightU": 0.6891,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.3109,
+      0.8106
+    ],
+    "cuffRight": [
+      0.6859,
+      0.8106
+    ]
+  },
+  "black-tuxedo": {
+    "collarTopV": 0.0422,
+    "shoulderV": 0.1562,
+    "shoulderLeftU": 0.2719,
+    "shoulderRightU": 0.725,
+    "armpitV": 0.45,
+    "torsoLeftU": 0.2891,
+    "torsoRightU": 0.7063,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.1617,
+      0.8203
+    ],
+    "cuffRight": [
+      0.8352,
+      0.8203
+    ]
+  },
+  "bandhgala": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.1516,
+    "shoulderLeftU": 0.2703,
+    "shoulderRightU": 0.7312,
+    "armpitV": 0.4406,
+    "torsoLeftU": 0.2953,
+    "torsoRightU": 0.7,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.1422,
+      0.8187
+    ],
+    "cuffRight": [
+      0.8555,
+      0.8187
+    ]
+  },
+  "nehru-waistcoat": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.1672,
+    "shoulderLeftU": 0.2469,
+    "shoulderRightU": 0.75,
+    "armpitV": 0.5062,
+    "torsoLeftU": 0.2859,
+    "torsoRightU": 0.7109,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.1313,
+      0.8187
+    ],
+    "cuffRight": [
+      0.8648,
+      0.8187
+    ]
+  },
+  "sherwani": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.1266,
+    "shoulderLeftU": 0.325,
+    "shoulderRightU": 0.6703,
+    "armpitV": 0.375,
+    "torsoLeftU": 0.3375,
+    "torsoRightU": 0.6578,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.2555,
+      0.7219
+    ],
+    "cuffRight": [
+      0.7367,
+      0.7234
+    ]
+  },
+  "silk-kurta": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.15,
+    "shoulderLeftU": 0.3063,
+    "shoulderRightU": 0.6906,
+    "armpitV": 0.3375,
+    "torsoLeftU": 0.3516,
+    "torsoRightU": 0.6453,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.3063,
+      0.7777
+    ],
+    "cuffRight": [
+      0.7609,
+      0.6109
+    ]
+  },
+  "oxford-shirt": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.1578,
+    "shoulderLeftU": 0.2875,
+    "shoulderRightU": 0.7109,
+    "armpitV": 0.4594,
+    "torsoLeftU": 0.3,
+    "torsoRightU": 0.6984,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.1812,
+      0.8187
+    ],
+    "cuffRight": [
+      0.8172,
+      0.8187
+    ]
+  },
+  "bomber-jacket": {
+    "collarTopV": 0.0422,
+    "shoulderV": 0.1625,
+    "shoulderLeftU": 0.2359,
+    "shoulderRightU": 0.7547,
+    "armpitV": 0.5266,
+    "torsoLeftU": 0.25,
+    "torsoRightU": 0.7391,
+    "hemV": 0.9422,
+    "cuffLeft": [
+      0.1094,
+      0.8063
+    ],
+    "cuffRight": [
+      0.8867,
+      0.8063
+    ]
+  },
+  "casual-hoodie": {
+    "collarTopV": 0.0406,
+    "shoulderV": 0.2188,
+    "shoulderLeftU": 0.2437,
+    "shoulderRightU": 0.7531,
+    "armpitV": 0.5281,
+    "torsoLeftU": 0.2828,
+    "torsoRightU": 0.7094,
+    "hemV": 0.9469,
+    "cuffLeft": [
+      0.1195,
+      0.8109
+    ],
+    "cuffRight": [
+      0.8766,
+      0.8109
+    ]
+  },
+  "bridal-blouse": {
+    "collarTopV": 0.325,
+    "shoulderV": 0.325,
+    "shoulderLeftU": 0.1172,
+    "shoulderRightU": 0.8812,
+    "armpitV": 0.5891,
+    "torsoLeftU": 0.2391,
+    "torsoRightU": 0.7594,
+    "hemV": 0.8125,
+    "cuffLeft": [
+      0.1625,
+      0.7375
+    ],
+    "cuffRight": [
+      0.8367,
+      0.7375
+    ]
+  },
+  "basic-tee": {
+    "collarTopV": 0.0766,
+    "shoulderV": 0.1328,
+    "shoulderLeftU": 0.2719,
+    "shoulderRightU": 0.7281,
+    "armpitV": 0.4437,
+    "torsoLeftU": 0.2766,
+    "torsoRightU": 0.7266,
+    "hemV": 0.9563,
+    "cuffLeft": [
+      0.2719,
+      0.866
+    ],
+    "cuffRight": [
+      0.7516,
+      0.4672
+    ]
+  },
+  "basic-sweater": {
+    "collarTopV": 0.0469,
+    "shoulderV": 0.1609,
+    "shoulderLeftU": 0.2531,
+    "shoulderRightU": 0.75,
+    "armpitV": 0.3641,
+    "torsoLeftU": 0.3094,
+    "torsoRightU": 0.6891,
+    "hemV": 0.9281,
+    "cuffLeft": [
+      0.1406,
+      0.7953
+    ],
+    "cuffRight": [
+      0.8594,
+      0.7953
+    ]
+  },
+  "linen-shirt": {
+    "collarTopV": 0.0422,
+    "shoulderV": 0.1359,
+    "shoulderLeftU": 0.2844,
+    "shoulderRightU": 0.7219,
+    "armpitV": 0.6844,
+    "torsoLeftU": 0.2687,
+    "torsoRightU": 0.7312,
+    "hemV": 0.9563,
+    "cuffLeft": [
+      0.1734,
+      0.8187
+    ],
+    "cuffRight": [
+      0.8266,
+      0.8187
+    ]
+  },
+  "ringer-tee": {
+    "collarTopV": 0.0437,
+    "shoulderV": 0.1047,
+    "shoulderLeftU": 0.2578,
+    "shoulderRightU": 0.7438,
+    "armpitV": 0.4016,
+    "torsoLeftU": 0.2531,
+    "torsoRightU": 0.7422,
+    "hemV": 0.9578,
+    "cuffLeft": [
+      0.2578,
+      0.8403
+    ],
+    "cuffRight": [
+      0.7875,
+      0.4391
+    ]
+  },
+  "navy-tee": {
+    "collarTopV": 0.0453,
+    "shoulderV": 0.1016,
+    "shoulderLeftU": 0.2578,
+    "shoulderRightU": 0.7453,
+    "armpitV": 0.4234,
+    "torsoLeftU": 0.2531,
+    "torsoRightU": 0.7469,
+    "hemV": 0.9563,
+    "cuffLeft": [
+      0.2578,
+      0.8607
+    ],
+    "cuffRight": [
+      0.7719,
+      0.45
+    ]
+  }
+}

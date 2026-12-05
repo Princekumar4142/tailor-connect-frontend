@@ -388,3 +388,4 @@ export const TAILOR_ITEMS = [
 
 export const getTailorItemBySlug = (slug) =>
   TAILOR_ITEMS.find((item) => item.slug === slug);
+

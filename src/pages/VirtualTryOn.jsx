@@ -44,6 +44,16 @@ export default function VirtualTryOn() {
       .catch((err) => console.error(err));
   }, []);
 
+  useEffect(() => {
+    const onMsg = (ev) => {
+      if (ev?.data?.type === 'tc-virtualfit-order' && ev.data.look) {
+        handleSelectLookFromAR(ev.data.look);
+      }
+    };
+    window.addEventListener('message', onMsg);
+    return () => window.removeEventListener('message', onMsg);
+  }, [tailors, selectedTailorId, measurements, unit]);
+
   const switchMode = (nextMode) => {
     setStudioMode(nextMode);
     setSearchParams({ mode: nextMode });
@@ -80,7 +90,7 @@ export default function VirtualTryOn() {
               Virtual Try-On &amp; 360° Studio
             </h1>
             <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5, lineHeight: 1.55, margin: 0 }}>
-              Switch between live camera overlay, the VirtualFit Spatial Arc, and the VELLUM 360° WebGL turntable.
+              Upload your portrait photo or open live camera to swap across 16 photorealistic outfits in Photo/Camera Mirror or the Spatial Try-On Arc.
             </p>
           </div>
 
@@ -112,7 +122,7 @@ export default function VirtualTryOn() {
               }}
             >
               <CameraIcon size={14} />
-              <span>Live Camera</span>
+              <span>Photo &amp; Camera</span>
             </button>
 
             <button
@@ -163,7 +173,7 @@ export default function VirtualTryOn() {
             <div className="card" style={{ overflow: 'hidden', borderRadius: 'var(--radius-xl)', background: '#0D0F14' }}>
               <div style={{ padding: '14px 20px', background: '#0D0F14', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 500 }}>
-                  <strong>VirtualFit: Spatial Try-On Arc</strong> — Drag, flick, scroll, or click garments to trigger the optical fit scan
+                  <strong>VirtualFit: Spatial Photo Try-On Arc</strong> — Upload your photo top-right, then drag or click any of 16 garments to scan-swap onto yourself
                 </div>
                 <a
                   href="/virtualfit.html"
@@ -178,7 +188,7 @@ export default function VirtualTryOn() {
               <iframe
                 src="/virtualfit.html"
                 title="VirtualFit Spatial Try-On Arc"
-                style={{ width: '100%', height: 'min(78vh, 720px)', minHeight: 520, border: 'none', display: 'block' }}
+                style={{ width: '100%', height: 'min(82vh, 760px)', minHeight: 580, border: 'none', display: 'block' }}
               />
             </div>
           )}

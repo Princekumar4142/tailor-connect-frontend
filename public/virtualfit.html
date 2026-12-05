@@ -15,7 +15,6 @@
       --CW:min(14.8vw,33vh);
       --room:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080623_c94c85a3-23d5-4a0c-afff-41be1b5b8191.png&w=2400&q=85");
       --model:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080717_e02cb856-b812-4c9b-9b86-8a741c7f65eb.png&w=2688&q=85");
-      --garm:url("https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261104_080719_f5a4cca2-cf42-4957-ab3b-ddec34d2b71a.png&w=2048&q=85");
     }
     @media(max-width:767px){
       :root{
@@ -34,7 +33,7 @@
       user-select:none;
       -webkit-user-select:none;
     }
-    button{
+    button,label{
       font:inherit;
       color:inherit;
       background:none;
@@ -43,6 +42,7 @@
     }
     @media(pointer:fine){
       html,body,button{cursor:none}
+      .interactive-native{cursor:pointer !important}
     }
 
     /* Layer 1: Room */
@@ -89,10 +89,10 @@
 
     /* Layer 3: Glass material */
     .glass{
-      background:linear-gradient(155deg, rgba(250,248,245,.30), rgba(150,144,136,.20) 48%, rgba(205,200,192,.24));
+      background:linear-gradient(155deg, rgba(250,248,245,.34), rgba(150,144,136,.22) 48%, rgba(205,200,192,.28));
       -webkit-backdrop-filter:blur(22px) saturate(1.5);
       backdrop-filter:blur(22px) saturate(1.5);
-      border:1px solid rgba(255,255,255,.5);
+      border:1px solid rgba(255,255,255,.52);
       box-shadow:inset 0 1px 0 rgba(255,255,255,.7), inset 0 -1px 0 rgba(255,255,255,.12), 0 20px 50px -24px rgba(40,30,20,.45);
     }
 
@@ -100,43 +100,133 @@
     .tabs{
       position:fixed;
       left:50%;
-      top:4.2vh;
+      top:3.4vh;
       transform:translateX(-50%);
-      z-index:30;
+      z-index:35;
       padding:5px;
       border-radius:999px;
       display:flex;
       align-items:center;
       gap:2px;
       max-width:calc(100vw - 24px);
+      overflow-x:auto;
+      scrollbar-width:none;
     }
+    .tabs::-webkit-scrollbar{display:none}
     .tabs .pill{
       position:absolute;
       left:0;
       top:5px;
-      height:38px;
+      height:36px;
       border-radius:999px;
-      background:rgba(255,255,255,.92);
+      background:rgba(255,255,255,.94);
       box-shadow:0 4px 14px -6px rgba(0,0,0,.3);
-      transition:transform .6s var(--ease), width .6s var(--ease);
+      transition:transform .55s var(--ease), width .55s var(--ease);
       pointer-events:none;
       z-index:0;
     }
     .tabs button{
       position:relative;
       z-index:1;
-      height:38px;
-      padding:0 22px;
+      height:36px;
+      padding:0 16px;
       border-radius:999px;
       font-weight:500;
-      font-size:14px;
-      color:rgba(30,30,32,.72);
+      font-size:13px;
+      color:rgba(25,25,28,.78);
       white-space:nowrap;
       transition:color .35s var(--ease);
       flex-shrink:0;
     }
     .tabs button.on{
       color:#111;
+      font-weight:600;
+    }
+
+    /* Top-right Personal Photo Controls */
+    .photo-dock{
+      position:fixed;
+      right:max(18px,1.8vw);
+      top:3.4vh;
+      z-index:45;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    .dock-btn{
+      height:44px;
+      padding:0 16px;
+      border-radius:999px;
+      font-size:13px;
+      font-weight:600;
+      color:#111;
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(255,255,255,.8);
+      box-shadow:0 10px 26px -10px rgba(20,16,12,.4);
+      display:inline-flex;
+      align-items:center;
+      gap:7px;
+      transition:transform .2s var(--ease), background .2s;
+      cursor:pointer;
+    }
+    .dock-btn:hover{
+      background:#fff;
+      transform:translateY(-1px);
+    }
+    .dock-btn.primary{
+      background:#002F34;
+      color:#fff;
+      border-color:rgba(255,255,255,.35);
+    }
+    .dock-btn.primary:hover{
+      background:#01444B;
+    }
+    .dock-btn.mini{
+      height:36px;
+      padding:0 12px;
+      font-size:11.5px;
+      background:rgba(20,24,30,.72);
+      color:#fff;
+      border:1px solid rgba(255,255,255,.28);
+      backdrop-filter:blur(12px);
+    }
+    .dock-btn svg{
+      width:15px;
+      height:15px;
+      flex-shrink:0;
+    }
+    .user-status-bar{
+      position:fixed;
+      top:calc(3.4vh + 52px);
+      right:max(18px,1.8vw);
+      z-index:45;
+      display:none;
+      align-items:center;
+      gap:6px;
+      padding:5px 10px;
+      border-radius:999px;
+      background:rgba(0,47,52,.82);
+      color:#fff;
+      font-size:11.5px;
+      backdrop-filter:blur(14px);
+      border:1px solid rgba(255,255,255,.24);
+    }
+    body.has-user-photo .user-status-bar{
+      display:flex;
+    }
+    .nudge-btn{
+      padding:3px 7px;
+      border-radius:999px;
+      background:rgba(255,255,255,.16);
+      color:#fff;
+      font-size:11px;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .nudge-btn:hover{
+      background:rgba(255,255,255,.3);
     }
 
     /* Layer 5: Rail */
@@ -145,30 +235,31 @@
       left:max(18px,1.8vw);
       top:50%;
       transform:translateY(-50%);
-      z-index:30;
+      z-index:35;
       padding:8px;
       display:flex;
       flex-direction:column;
       gap:10px;
       border-radius:999px;
     }
-    .rail button{
+    .rail button,.rail label{
       width:42px;
       height:42px;
       border-radius:50%;
       display:grid;
       place-items:center;
-      color:rgba(30,30,32,.8);
+      color:rgba(30,30,32,.84);
       transition:background .3s var(--ease), color .3s var(--ease), transform .2s var(--ease);
+      cursor:pointer;
     }
-    .rail button:hover{
-      background:rgba(255,255,255,.35);
+    .rail button:hover,.rail label:hover{
+      background:rgba(255,255,255,.45);
     }
-    .rail button.on{
-      background:rgba(255,255,255,.9);
+    .rail button.on,.rail label.on{
+      background:rgba(255,255,255,.92);
       color:#111;
     }
-    .rail button svg{
+    .rail svg{
       width:20px;
       height:20px;
       display:block;
@@ -201,27 +292,32 @@
     }
     .card .g{
       position:absolute;
-      left:8%;
-      right:8%;
-      top:5%;
-      height:66%;
-      background-image:var(--garm);
-      background-size:320% 212.5%;
-      background-repeat:no-repeat;
-      filter:drop-shadow(0 14px 14px rgba(40,30,20,.22));
+      left:7%;
+      right:7%;
+      top:6%;
+      height:64%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
       pointer-events:none;
+    }
+    .card .g img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      filter:drop-shadow(0 12px 14px rgba(30,22,14,.22));
     }
     .card .name{
       position:absolute;
       left:8%;
       right:8%;
-      bottom:17%;
+      bottom:18%;
       text-align:center;
-      font-weight:500;
-      font-size:calc(var(--CW) * .068);
+      font-weight:600;
+      font-size:calc(var(--CW) * .066);
       line-height:1.15;
       color:#fff;
-      text-shadow:0 1px 8px rgba(0,0,0,.18);
+      text-shadow:0 1px 8px rgba(0,0,0,.28);
       white-space:nowrap;
       overflow:hidden;
       text-overflow:ellipsis;
@@ -234,10 +330,10 @@
       bottom:7%;
       text-align:center;
       font-weight:700;
-      font-size:calc(var(--CW) * .095);
+      font-size:calc(var(--CW) * .088);
       line-height:1.1;
       color:#fff;
-      text-shadow:0 1px 8px rgba(0,0,0,.18);
+      text-shadow:0 1px 8px rgba(0,0,0,.28);
       pointer-events:none;
     }
     .card .sheen{
@@ -248,7 +344,7 @@
       pointer-events:none;
     }
 
-    /* Layer 7: Model & Scan */
+    /* Layer 7: Model & User Photo Stage */
     .model{
       position:fixed;
       left:50%;
@@ -258,6 +354,12 @@
       aspect-ratio:524/1360;
       z-index:50;
       pointer-events:none;
+      transition:aspect-ratio .35s var(--ease);
+    }
+    body.has-user-photo .model{
+      aspect-ratio:3/4;
+      width:min(82vw, calc(var(--MH) * 0.78));
+      height:var(--MH);
     }
     .fig{
       position:absolute;
@@ -268,12 +370,32 @@
       background-repeat:no-repeat;
       will-change:clip-path,transform;
     }
-    #mCur{
-      opacity:0;
+    body.has-user-photo .fig{
+      display:none;
     }
-    #mNext{
+    .user-canvas{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      display:none;
+      will-change:clip-path,transform;
+      border-radius:18px 18px 0 0;
+    }
+    body.has-user-photo .user-canvas{
+      display:block;
+    }
+    #mCur{opacity:0}
+    #mNext,#uNext{
       clip-path:inset(0 0 100% 0);
       transform-origin:50% 60%;
+    }
+    #demoTailorOverlay{
+      position:absolute;
+      inset:0;
+      width:100%;
+      height:100%;
+      pointer-events:none;
     }
     .grid{
       position:absolute;
@@ -291,7 +413,7 @@
       height:2px;
       opacity:0;
       background:linear-gradient(90deg, transparent, #fff 18%, #fff 82%, transparent);
-      box-shadow:0 0 18px 4px rgba(255,255,255,.75), 0 0 60px 10px rgba(190,225,255,.45);
+      box-shadow:0 0 18px 4px rgba(255,255,255,.8), 0 0 60px 10px rgba(190,225,255,.5);
       transform-origin:center;
       pointer-events:none;
     }
@@ -302,7 +424,7 @@
       right:0;
       bottom:0;
       height:calc(var(--MH) * .12);
-      background:linear-gradient(to top, rgba(220,238,255,.32), transparent);
+      background:linear-gradient(to top, rgba(220,238,255,.35), transparent);
       pointer-events:none;
     }
 
@@ -316,66 +438,60 @@
       border-radius:50%;
       display:grid;
       place-items:center;
-      z-index:30;
+      z-index:35;
       color:#222;
       transition:transform .25s var(--ease), background .25s var(--ease);
     }
-    .arr:hover{
-      background:rgba(255,255,255,.42);
-    }
-    .arr:active{
-      transform:translateY(-50%) scale(.92);
-    }
-    .arr svg{
-      width:16px;
-      height:16px;
-      display:block;
-    }
-    #prevBtn{left:calc(max(18px,1.8vw) + 76px)}
+    .arr:hover{background:rgba(255,255,255,.45)}
+    .arr:active{transform:translateY(-50%) scale(.92)}
+    .arr svg{width:16px;height:16px;display:block}
+    #prevBtn{left:calc(max(18px,1.8vw) + 74px)}
     #nextBtn{right:max(18px,1.8vw)}
 
     /* Layer 9: Buy card */
     .buy{
       position:fixed;
       left:50%;
-      bottom:4.6vh;
+      bottom:3.6vh;
       transform:translateX(-50%);
       z-index:60;
-      width:min(640px, calc(100vw - 32px));
+      width:min(740px, calc(100vw - 24px));
       display:flex;
       align-items:center;
-      gap:22px;
-      padding:12px 22px 12px 12px;
+      gap:18px;
+      padding:11px 18px 11px 11px;
       border-radius:24px;
       color:#fff;
-      text-shadow:0 1px 6px rgba(0,0,0,.18);
+      text-shadow:0 1px 6px rgba(0,0,0,.22);
     }
     .thumb{
-      width:64px;
-      height:64px;
-      flex:0 0 64px;
+      width:60px;
+      height:60px;
+      flex:0 0 60px;
       border-radius:14px;
-      background:rgba(255,255,255,.3);
+      background:rgba(255,255,255,.35);
       position:relative;
       overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:5px;
     }
-    .thumb-g{
-      position:absolute;
-      inset:6px;
-      background-image:var(--garm);
-      background-size:320% 212.5%;
-      background-repeat:no-repeat;
+    .thumb img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
       will-change:transform;
     }
     .info{
-      min-width:118px;
+      min-width:130px;
       flex:1;
       display:flex;
       flex-direction:column;
       gap:3px;
     }
     .ln{
-      height:1.15em;
+      height:1.2em;
       overflow:hidden;
       position:relative;
     }
@@ -391,225 +507,107 @@
       display:block;
       will-change:transform;
     }
-    .b-name{
-      font-weight:600;
-      font-size:16px;
-      line-height:1.15;
-    }
-    .b-price{
-      font-weight:500;
-      font-size:14px;
-      line-height:1.15;
-      color:rgba(255,255,255,.9);
-    }
-    .sizes{
-      display:flex;
-      flex-direction:column;
-      gap:6px;
-    }
-    .sizes .lbl{
-      font-weight:500;
-      font-size:12px;
-      opacity:.85;
-      line-height:1.15;
-    }
-    .chips{
-      display:flex;
-      gap:6px;
-    }
+    .b-name{font-weight:600;font-size:15.5px;line-height:1.15}
+    .b-price{font-weight:600;font-size:13.5px;line-height:1.15;color:rgba(255,255,255,.92)}
+    .sizes{display:flex;flex-direction:column;gap:5px}
+    .sizes .lbl{font-weight:500;font-size:11px;opacity:.9;line-height:1.15}
+    .chips{display:flex;gap:5px}
     .chips button{
-      width:30px;
-      height:30px;
-      border-radius:50%;
-      background:rgba(255,255,255,.22);
+      width:28px;height:28px;border-radius:50%;
+      background:rgba(255,255,255,.24);color:#fff;font-size:11.5px;font-weight:600;
+      display:grid;place-items:center;transition:background .25s var(--ease), color .25s var(--ease);
+    }
+    .chips button.on{background:#fff;color:#111;text-shadow:none}
+    .colors{display:flex;flex-direction:column;gap:5px;min-width:118px}
+    .c-lbl-wrap{font-weight:500;font-size:11.5px;opacity:.9;line-height:1.15;white-space:nowrap}
+    .dots{display:flex;gap:7px;align-items:center;height:28px}
+    .dots button{width:18px;height:18px;border-radius:50%;border:1px solid rgba(255,255,255,.45);transition:transform .2s var(--ease), box-shadow .2s var(--ease)}
+    .dots button.on{box-shadow:0 0 0 2px #fff, 0 0 0 4px rgba(0,0,0,.18);transform:scale(1.12)}
+    .stitch-btn{
+      padding:9px 14px;
+      border-radius:999px;
+      background:#002F34;
       color:#fff;
       font-size:12px;
-      font-weight:600;
-      display:grid;
-      place-items:center;
-      transition:background .25s var(--ease), color .25s var(--ease), transform .15s var(--ease);
-    }
-    .chips button.on{
-      background:#fff;
-      color:#111;
-      text-shadow:none;
-    }
-    .chips button:active{
-      transform:scale(.9);
-    }
-    .colors{
-      display:flex;
-      flex-direction:column;
-      gap:6px;
-      min-width:112px;
-    }
-    .c-lbl-wrap{
-      font-weight:500;
-      font-size:12px;
-      opacity:.85;
-      line-height:1.15;
+      font-weight:700;
       white-space:nowrap;
+      box-shadow:0 6px 16px rgba(0,0,0,.22);
+      cursor:pointer;
+      transition:transform .2s, background .2s;
     }
-    .dots{
-      display:flex;
-      gap:8px;
-      align-items:center;
-      height:30px;
+    .stitch-btn:hover{background:#01444B;transform:translateY(-1px)}
+
+    /* Processing toast */
+    .toast{
+      position:fixed;
+      left:50%;
+      top:11vh;
+      transform:translateX(-50%);
+      z-index:80;
+      background:rgba(0,47,52,.9);
+      color:#fff;
+      padding:8px 16px;
+      border-radius:999px;
+      font-size:12.5px;
+      font-weight:600;
+      backdrop-filter:blur(12px);
+      border:1px solid rgba(255,255,255,.25);
+      display:none;
     }
-    .dots button{
-      width:18px;
-      height:18px;
-      border-radius:50%;
-      transition:transform .2s var(--ease), box-shadow .2s var(--ease);
-    }
-    .dots button.on{
-      box-shadow:0 0 0 2px rgba(255,255,255,.95), 0 0 0 4px rgba(0,0,0,.12);
-    }
+    .toast.show{display:block}
 
     /* Layer 10: Cursor */
     .cur{
-      position:fixed;
-      left:0;
-      top:0;
-      width:58px;
-      height:58px;
-      margin:-29px 0 0 -29px;
-      z-index:100;
-      pointer-events:none;
-      display:none;
-      will-change:transform;
+      position:fixed;left:0;top:0;width:58px;height:58px;margin:-29px 0 0 -29px;
+      z-index:100;pointer-events:none;display:none;will-change:transform;
     }
-    @media(pointer:fine){
-      .cur{display:block}
-    }
-    .cur-scale{
-      position:absolute;
-      inset:0;
-      transition:transform .25s var(--ease);
-    }
-    .cur[data-down="1"] .cur-scale{
-      transform:scale(1.05);
-    }
+    @media(pointer:fine){.cur{display:block}}
+    .cur-scale{position:absolute;inset:0;transition:transform .25s var(--ease)}
+    .cur[data-down="1"] .cur-scale{transform:scale(1.05)}
     .cur-ring{
-      position:absolute;
-      inset:0;
-      border-radius:50%;
-      border:1.5px solid rgba(255,255,255,.95);
-      background:rgba(255,255,255,.14);
-      -webkit-backdrop-filter:blur(6px);
-      backdrop-filter:blur(6px);
-      box-shadow:0 6px 20px -8px rgba(0,0,0,.35);
-      transition:transform .5s var(--ease), background .5s var(--ease), border-color .5s var(--ease);
+      position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(255,255,255,.95);
+      background:rgba(255,255,255,.14);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+      box-shadow:0 6px 20px -8px rgba(0,0,0,.35);transition:transform .5s var(--ease), background .5s var(--ease);
     }
-    .cur-dot{
-      position:absolute;
-      left:50%;
-      top:50%;
-      width:6px;
-      height:6px;
-      margin:-3px 0 0 -3px;
-      border-radius:50%;
-      background:#fff;
-      transition:transform .4s var(--ease), opacity .4s var(--ease);
-    }
-    .cur-lbl{
-      position:absolute;
-      inset:0;
-      display:grid;
-      place-items:center;
-      font-weight:700;
-      font-size:10px;
-      letter-spacing:.12em;
-      opacity:0;
-      transform:scale(.6);
-      transition:opacity .45s var(--ease), transform .45s var(--ease);
-      white-space:nowrap;
-    }
+    .cur-dot{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px 0 0 -3px;border-radius:50%;background:#fff;transition:transform .4s var(--ease), opacity .4s var(--ease)}
+    .cur-lbl{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:10px;letter-spacing:.12em;opacity:0;transform:scale(.6);transition:opacity .45s var(--ease), transform .45s var(--ease);white-space:nowrap}
     .cur-try{color:#111}
     .cur-drag{color:#fff}
-    .cur[data-mode="try"] .cur-ring{
-      transform:scale(1.5);
-      background:rgba(255,255,255,.92);
-    }
-    .cur[data-mode="try"] .cur-dot{
-      opacity:0;
-      transform:scale(0);
-    }
-    .cur[data-mode="try"] .cur-try{
-      opacity:1;
-      transform:scale(1);
-    }
-    .cur[data-mode="drag"] .cur-ring{
-      transform:scale(1.2);
-    }
-    .cur[data-mode="drag"] .cur-dot{
-      opacity:0;
-      transform:scale(0);
-    }
-    .cur[data-mode="drag"] .cur-drag{
-      opacity:1;
-      transform:scale(1);
-    }
-    .cur[data-mode="btn"] .cur-ring{
-      transform:scale(.6);
-    }
+    .cur[data-mode="try"] .cur-ring{transform:scale(1.5);background:rgba(255,255,255,.92)}
+    .cur[data-mode="try"] .cur-dot{opacity:0;transform:scale(0)}
+    .cur[data-mode="try"] .cur-try{opacity:1;transform:scale(1)}
+    .cur[data-mode="drag"] .cur-ring{transform:scale(1.2)}
+    .cur[data-mode="drag"] .cur-dot{opacity:0;transform:scale(0)}
+    .cur[data-mode="drag"] .cur-drag{opacity:1;transform:scale(1)}
+    .cur[data-mode="btn"] .cur-ring{transform:scale(.6)}
 
-    /* Phones (<=767px) */
-    @media(max-width:767px){
-      .tabs{
-        overflow-x:auto;
-        scrollbar-width:none;
-      }
-      .tabs::-webkit-scrollbar{display:none}
-      .tabs .pill{
-        height:32px;
-      }
-      .tabs button{
-        height:32px;
-        padding:0 13px;
-        font-size:12px;
-      }
-      .rail{
-        left:10px;
+    @media(max-width:960px){
+      .photo-dock{
         top:auto;
-        bottom:calc(4.6vh + 150px);
-        transform:none;
-        padding:6px;
-        gap:6px;
+        bottom:calc(3.6vh + 152px);
+        right:12px;
       }
-      .rail button{
-        width:34px;
-        height:34px;
-      }
-      .rail button svg{
-        width:16px;
-        height:16px;
-      }
-      .arr{
-        display:none;
-      }
-      .buy{
-        flex-wrap:wrap;
-        gap:12px 16px;
-        padding:10px 14px;
-      }
-      .thumb{
-        width:52px;
-        height:52px;
-        flex:0 0 52px;
-      }
-      .info{
-        min-width:140px;
-      }
-      .sizes,.colors{
-        flex:1 1 auto;
+      .user-status-bar{
+        top:calc(3.4vh + 48px);
+        left:50%;
+        right:auto;
+        transform:translateX(-50%);
       }
     }
-
-    @media(prefers-reduced-motion:reduce){
-      .tabs .pill,.cur-ring,.cur-dot,.cur-lbl{
-        transition:none !important;
+    @media(max-width:767px){
+      .tabs{top:2.2vh}
+      .tabs .pill{height:30px}
+      .tabs button{height:30px;padding:0 11px;font-size:11.5px}
+      .rail{
+        left:10px;top:auto;bottom:calc(3.6vh + 152px);transform:none;padding:6px;gap:6px;
       }
+      .rail button,.rail label{width:34px;height:34px}
+      .rail svg{width:16px;height:16px}
+      .arr{display:none}
+      .buy{flex-wrap:wrap;gap:10px 12px;padding:9px 12px;bottom:2.2vh}
+      .thumb{width:46px;height:46px;flex:0 0 46px}
+      .info{min-width:120px}
+      .stitch-btn{width:100%;text-align:center}
     }
   </style>
 </head>
@@ -622,35 +620,64 @@
 
   <nav class="tabs glass" id="tabs" aria-label="Categories">
     <div class="pill" id="tabPill"></div>
-    <button type="button" class="on" data-tab="Tops">Tops</button>
-    <button type="button" data-tab="Bottoms">Bottoms</button>
-    <button type="button" data-tab="Outerwear">Outerwear</button>
-    <button type="button" data-tab="Shoes">Shoes</button>
-    <button type="button" data-tab="Accessories">Accessories</button>
+    <button type="button" class="on" data-tab="All">All (16)</button>
+    <button type="button" data-tab="Formals & Suits">Suits &amp; Blazers</button>
+    <button type="button" data-tab="Ethnic & Festive">Ethnic &amp; Bridal</button>
+    <button type="button" data-tab="Shirts & Casuals">Shirts &amp; Tees</button>
+    <button type="button" data-tab="Jackets & Knitwear">Jackets &amp; Knit</button>
   </nav>
 
+  <!-- Hidden file input shared by Upload buttons -->
+  <input type="file" id="userPhotoInput" accept="image/*" style="display:none" />
+
+  <!-- Top-Right Upload My Photo Dock -->
+  <div class="photo-dock">
+    <label for="userPhotoInput" class="dock-btn primary interactive-native" title="Upload your own photo to try all 16 outfits">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="17 8 12 3 7 8"/>
+        <line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <span id="uploadPillTxt">Upload My Photo</span>
+    </label>
+  </div>
+
+  <!-- Calibration / Background Bar shown when User Photo is loaded -->
+  <div class="user-status-bar" id="userStatusBar">
+    <span id="poseBadgeTxt">AI Fitted</span>
+    <button type="button" class="nudge-btn interactive-native" id="toggleBgBtn">BG: Cutout</button>
+    <button type="button" class="nudge-btn interactive-native" id="scaleDownBtn">-</button>
+    <button type="button" class="nudge-btn interactive-native" id="scaleUpBtn">+</button>
+    <button type="button" class="nudge-btn interactive-native" id="upBtn">&uarr;</button>
+    <button type="button" class="nudge-btn interactive-native" id="downBtn">&darr;</button>
+    <button type="button" class="nudge-btn interactive-native" id="resetDemoBtn">Reset Demo</button>
+  </div>
+
+  <div class="toast" id="toastMsg">Analyzing your shoulders &amp; silhouette...</div>
+
   <aside class="rail glass" aria-label="Tools">
-    <button type="button" class="on" aria-label="Apparel">
+    <button type="button" class="on" id="railWardrobeBtn" aria-label="Wardrobe" title="Wardrobe Arc">
       <svg viewBox="0 0 24 24" fill="currentColor">
         <path d="M16.2 3.5 21 6.5l-2.1 4.2-2.7-1.1V20.5H7.8V9.6L5.1 10.7 3 6.5l4.8-3c.8 1.5 2.4 2.4 4.2 2.4s3.4-.9 4.2-2.4Z"/>
       </svg>
     </button>
-    <button type="button" aria-label="Cart">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <label for="userPhotoInput" aria-label="Upload Your Photo" title="Try On Your Photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+        <circle cx="12" cy="13" r="4"/>
+      </svg>
+    </label>
+    <button type="button" id="railSaveBtn" aria-label="Download Look" title="Download Fitted Photo">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+        <polyline points="7 10 12 15 17 10"/>
+        <line x1="12" y1="15" x2="12" y2="3"/>
+      </svg>
+    </button>
+    <button type="button" id="railOrderBtn" aria-label="Order Stitching" title="Stitch This Fit">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/>
         <path d="M3 4h2.5l2.2 11h10.5l2-8H6.3"/>
-      </svg>
-    </button>
-    <button type="button" aria-label="Calendar">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
-        <path d="M8 3.2v3.6M16 3.2v3.6M3.5 9.8h17"/>
-      </svg>
-    </button>
-    <button type="button" aria-label="Profile">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-        <circle cx="12" cy="8.5" r="3.6"/>
-        <path d="M5 19.8c1.4-3.2 4-4.8 7-4.8s5.6 1.6 7 4.8"/>
       </svg>
     </button>
   </aside>
@@ -662,6 +689,8 @@
   <div class="model" id="model" aria-hidden="true">
     <div class="fig" id="mCur"></div>
     <div class="fig" id="mNext"></div>
+    <canvas class="user-canvas" id="uCur"></canvas>
+    <canvas class="user-canvas" id="uNext"></canvas>
     <div class="grid" id="scanGrid"></div>
     <div class="scan" id="scanLine"></div>
   </div>
@@ -679,11 +708,11 @@
 
   <section class="buy glass" id="buyCard" aria-label="Selected garment">
     <div class="thumb">
-      <div class="thumb-g" id="buyThumb"></div>
+      <img id="buyThumbImg" alt="" />
     </div>
     <div class="info">
-      <div class="ln b-name"><span class="ln-inner" id="buyName">Basic T-shirt</span></div>
-      <div class="ln b-price"><span class="ln-inner" id="buyPrice">$45</span></div>
+      <div class="ln b-name"><span class="ln-inner" id="buyName">Navy Bespoke Suit</span></div>
+      <div class="ln b-price"><span class="ln-inner" id="buyPrice">&#8377;2,450 Stitch</span></div>
     </div>
     <div class="sizes">
       <span class="lbl">Size</span>
@@ -695,9 +724,10 @@
       </div>
     </div>
     <div class="colors">
-      <div class="ln c-lbl-wrap"><span class="ln-inner" id="colorLabel">Color · White</span></div>
+      <div class="ln c-lbl-wrap"><span class="ln-inner" id="colorLabel">Shade · Original</span></div>
       <div class="dots" id="colorDots"></div>
     </div>
+    <button type="button" class="stitch-btn interactive-native" id="stitchCtaBtn">Stitch This Look</button>
   </section>
 
   <div class="cur" id="cur" data-mode="" data-down="0" aria-hidden="true">
@@ -709,498 +739,802 @@
     </div>
   </div>
 
-  <script>
-    (() => {
-      const ITEMS=[
-        {n:"Basic T-shirt", p:45,  g:[1.14,3.06],  m:.37,   c:[["White","#f4f2ee"],["Ash","#c9c7c2"],["Charcoal","#3b3c3f"],["Navy","#27324d"]]},
-        {n:"Basic Sweater", p:105, g:[49.7,1.39],  m:25.0,  c:[["White","#f6f4ef"],["Oat","#ddd3c2"],["Sage","#b9c2ae"],["Black","#1f1f21"]]},
-        {n:"Linen Shirt",   p:95,  g:[98.2,3.33],  m:49.86, c:[["White","#f7f6f1"],["Sand","#d9ccb4"],["Sky","#bcd0e2"],["Olive","#717556"]]},
-        {n:"Grey Hoodie",   p:110, g:[1.14,93.3],  m:74.77, c:[["Heather","#a9a9a8"],["Bone","#e6e1d6"],["Forest","#33463a"],["Black","#1f1f21"]]},
-        {n:"Ringer Tee",    p:55,  g:[49.7,95.3],  m:99.35, c:[["White / Black","#f4f2ee"],["Cream / Navy","#efe6d3"],["Grey / Red","#c9c7c2"],["White / Green","#e9efe8"]]},
-      ];
+  <script src="/tryon-core.js"></script>
+  <script type="module">
+    const core = window.TailorTryOnCore;
+    const ALL_ITEMS = core.GARMENT_WARDROBE;
 
-      const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const mod = (n, m) => ((n % m) + m) % m;
+    // Preload all garment PNGs immediately
+    core.preloadAllGarments();
 
-      const root = document.documentElement;
-      const roomEl = document.getElementById("room");
-      const ghostEl = document.getElementById("ghost");
-      const ghostSpans = Array.from(ghostEl.querySelectorAll("span"));
-      const arcEl = document.getElementById("arc");
-      const stageEl = document.getElementById("stage");
-      const mCur = document.getElementById("mCur");
-      const mNext = document.getElementById("mNext");
-      const scanGrid = document.getElementById("scanGrid");
-      const scanLine = document.getElementById("scanLine");
+    // Map stock `--model` poses for the 5 classic casual shirts/hoodie when user hasn't uploaded own photo
+    const DEMO_SHEET_X = {
+      'basic-tee': 0.37,
+      'basic-sweater': 25.0,
+      'linen-shirt': 49.86,
+      'casual-hoodie': 74.77,
+      'ringer-tee': 99.35,
+    };
 
-      const buyThumb = document.getElementById("buyThumb");
-      const buyName = document.getElementById("buyName");
-      const buyPrice = document.getElementById("buyPrice");
-      const sizeChips = document.getElementById("sizeChips");
-      const colorLabel = document.getElementById("colorLabel");
-      const colorDots = document.getElementById("colorDots");
+    // Synthetic neutral demo pose aligned to the white-tee base model (`m: 0.37`) in --model
+    const DEMO_BASE_LANDMARKS = (() => {
+      const lm = new Array(33).fill(null).map(() => ({ x: 0.5, y: 0.5, visibility: 0.1 }));
+      lm[9] = { x: 0.47, y: 0.25, visibility: 0.95 };
+      lm[10] = { x: 0.53, y: 0.25, visibility: 0.95 };
+      lm[11] = { x: 0.68, y: 0.42, visibility: 0.98 };
+      lm[12] = { x: 0.32, y: 0.42, visibility: 0.98 };
+      lm[13] = { x: 0.78, y: 0.63, visibility: 0.92 };
+      lm[14] = { x: 0.22, y: 0.63, visibility: 0.92 };
+      lm[15] = { x: 0.80, y: 0.82, visibility: 0.85 };
+      lm[16] = { x: 0.20, y: 0.82, visibility: 0.85 };
+      lm[23] = { x: 0.62, y: 0.85, visibility: 0.92 };
+      lm[24] = { x: 0.38, y: 0.85, visibility: 0.92 };
+      return lm;
+    })();
 
-      const tabsEl = document.getElementById("tabs");
-      const tabPill = document.getElementById("tabPill");
-      const curEl = document.getElementById("cur");
+    const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mod = (n, m) => ((n % m) + m) % m;
 
-      let W = window.innerWidth;
-      let H = window.innerHeight;
-      let isPhone = W <= 767;
-      let XS = [];
+    const root = document.documentElement;
+    const roomEl = document.getElementById("room");
+    const ghostEl = document.getElementById("ghost");
+    const ghostSpans = Array.from(ghostEl.querySelectorAll("span"));
+    const arcEl = document.getElementById("arc");
+    const stageEl = document.getElementById("stage");
+    const modelEl = document.getElementById("model");
+    const mCur = document.getElementById("mCur");
+    const mNext = document.getElementById("mNext");
+    const uCur = document.getElementById("uCur");
+    const uNext = document.getElementById("uNext");
+    const scanGrid = document.getElementById("scanGrid");
+    const scanLine = document.getElementById("scanLine");
+    const toastEl = document.getElementById("toastMsg");
 
-      function updateLayout(){
-        W = window.innerWidth;
-        H = window.innerHeight;
-        isPhone = W <= 767;
-        const cw = isPhone ? Math.min(0.30 * W, 170) : Math.min(0.148 * W, 0.33 * H);
-        root.style.setProperty("--CW", cw + "px");
-        XS = isPhone
-          ? [0, .36 * W, .50 * W, .56 * W, .60 * W, .62 * W]
-          : [0, .215 * W, .345 * W, .432 * W, .49 * W, .52 * W];
-        positionTabPill(tabsEl.querySelector("button.on"), false);
+    const buyThumbImg = document.getElementById("buyThumbImg");
+    const buyName = document.getElementById("buyName");
+    const buyPrice = document.getElementById("buyPrice");
+    const sizeChips = document.getElementById("sizeChips");
+    const colorLabel = document.getElementById("colorLabel");
+    const colorDots = document.getElementById("colorDots");
+
+    const tabsEl = document.getElementById("tabs");
+    const tabPill = document.getElementById("tabPill");
+    const curEl = document.getElementById("cur");
+    const photoInput = document.getElementById("userPhotoInput");
+
+    // Personal Photo + AI Vision State
+    let userPhotoImg = null;
+    let userPoseLandmarks = null;
+    let userSegMask = null;
+    let hasUserPhoto = false;
+    let userCal = { scale: 1.0, offsetY: 0, shoulderFactor: 1.0, cutoutBg: true };
+    let poseLandmarker = null;
+    let imageSegmenter = null;
+    let visionLoading = false;
+
+    async function ensureVisionModels() {
+      if (poseLandmarker) return true;
+      if (visionLoading) return false;
+      visionLoading = true;
+      try {
+        const modVision = await import("/mediapipe-wasm/vision_bundle.mjs");
+        const { FilesetResolver, PoseLandmarker, ImageSegmenter } = modVision;
+        const vision = await FilesetResolver.forVisionTasks("/mediapipe-wasm");
+        const poseUrl = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+        const segUrl = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+
+        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
+          baseOptions: { modelAssetPath: poseUrl, delegate: "CPU" },
+          runningMode: "IMAGE",
+          numPoses: 1,
+        });
+
+        try {
+          imageSegmenter = await ImageSegmenter.createFromOptions(vision, {
+            baseOptions: { modelAssetPath: segUrl, delegate: "CPU" },
+            runningMode: "IMAGE",
+            outputConfidenceMasks: true,
+          });
+        } catch {
+          imageSegmenter = null;
+        }
+        return true;
+      } catch (err) {
+        console.warn("MediaPipe spatial model fallback:", err);
+        return false;
+      } finally {
+        visionLoading = false;
+      }
+    }
+
+    function showToast(msg, ms = 0) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      if (ms > 0) {
+        setTimeout(() => toastEl.classList.remove("show"), ms);
+      }
+    }
+
+    async function handleUserFile(file) {
+      if (!file || !file.type.startsWith("image/")) return;
+      showToast("Detecting pose & separating studio cutout...");
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        const img = new Image();
+        img.onload = async () => {
+          userPhotoImg = img;
+          userPoseLandmarks = null;
+          userSegMask = null;
+          userCal = { scale: 1.0, offsetY: 0, shoulderFactor: 1.0, cutoutBg: true };
+          document.getElementById("toggleBgBtn").textContent = "BG: Cutout";
+
+          await ensureVisionModels();
+          if (poseLandmarker) {
+            try {
+              const pRes = poseLandmarker.detect(img);
+              if (pRes?.landmarks?.[0]?.length >= 25) {
+                userPoseLandmarks = pRes.landmarks[0];
+              }
+            } catch {}
+          }
+          if (imageSegmenter) {
+            try {
+              const sRes = imageSegmenter.segment(img);
+              const conf = sRes?.confidenceMasks?.[0];
+              if (conf) {
+                userSegMask = { width: conf.width, height: conf.height, data: new Float32Array(conf.getAsFloat32Array()) };
+                conf.close?.();
+              }
+              sRes?.close?.();
+            } catch {}
+          }
+
+          hasUserPhoto = true;
+          document.body.classList.add("has-user-photo");
+          document.getElementById("uploadPillTxt").textContent = "Change Photo";
+          document.getElementById("poseBadgeTxt").textContent = userPoseLandmarks ? "Pose Locked" : "Manual Fit";
+          syncUserCanvasSize();
+          toastEl.classList.remove("show");
+          hasRevealedFirst = false;
+          shownItem = -1;
+          runTryOn(currentActiveIdx(), currentSelectedColor);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    photoInput.addEventListener("change", (e) => {
+      if (e.target.files?.[0]) handleUserFile(e.target.files[0]);
+      e.target.value = "";
+    });
+
+    // Support drag & drop of user portrait straight onto window
+    window.addEventListener("dragover", (e) => e.preventDefault());
+    window.addEventListener("drop", (e) => {
+      e.preventDefault();
+      if (e.dataTransfer?.files?.[0]) handleUserFile(e.dataTransfer.files[0]);
+    });
+
+    function syncUserCanvasSize() {
+      const rect = modelEl.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cw = Math.max(280, Math.round(rect.width * dpr));
+      const ch = Math.max(380, Math.round(rect.height * dpr));
+      uCur.width = cw;
+      uCur.height = ch;
+      uNext.width = cw;
+      uNext.height = ch;
+    }
+
+    // Calibration controls for user photo
+    document.getElementById("toggleBgBtn").addEventListener("click", () => {
+      userCal.cutoutBg = !userCal.cutoutBg;
+      document.getElementById("toggleBgBtn").textContent = userCal.cutoutBg ? "BG: Cutout" : "BG: Room";
+      if (hasUserPhoto) runTryOn(currentActiveIdx(), currentSelectedColor);
+    });
+    document.getElementById("scaleUpBtn").addEventListener("click", () => {
+      userCal.scale = Math.min(1.45, userCal.scale + 0.06);
+      if (hasUserPhoto) runTryOn(currentActiveIdx(), currentSelectedColor);
+    });
+    document.getElementById("scaleDownBtn").addEventListener("click", () => {
+      userCal.scale = Math.max(0.7, userCal.scale - 0.06);
+      if (hasUserPhoto) runTryOn(currentActiveIdx(), currentSelectedColor);
+    });
+    document.getElementById("upBtn").addEventListener("click", () => {
+      userCal.offsetY -= 14;
+      if (hasUserPhoto) runTryOn(currentActiveIdx(), currentSelectedColor);
+    });
+    document.getElementById("downBtn").addEventListener("click", () => {
+      userCal.offsetY += 14;
+      if (hasUserPhoto) runTryOn(currentActiveIdx(), currentSelectedColor);
+    });
+    document.getElementById("resetDemoBtn").addEventListener("click", () => {
+      hasUserPhoto = false;
+      userPhotoImg = null;
+      userPoseLandmarks = null;
+      userSegMask = null;
+      document.body.classList.remove("has-user-photo");
+      document.getElementById("uploadPillTxt").textContent = "Upload My Photo";
+      shownItem = -1;
+      hasRevealedFirst = false;
+      runTryOn(currentActiveIdx(), currentSelectedColor);
+    });
+
+    // Dynamic Category Filtering + Seamless Looping Card Arc
+    let filteredItems = [...ALL_ITEMS];
+    let cards = [];
+    let currentSelectedColor = null;
+
+    function buildCardsForCategory(cat) {
+      if (cat === "All") filteredItems = [...ALL_ITEMS];
+      else if (cat === "Ethnic & Festive") {
+        filteredItems = ALL_ITEMS.filter((g) => g.category === "Ethnic & Festive" || g.category === "Women & Bridal");
+      } else {
+        filteredItems = ALL_ITEMS.filter((g) => g.category === cat);
       }
 
-      function xAt(a){
-        const cl = Math.min(5, Math.max(0, a));
-        const idx = Math.min(4, Math.floor(cl));
-        const f = cl - idx;
-        return XS[idx] + (XS[idx + 1] - XS[idx]) * f;
+      // Repeat short categories so the 3D arc loops luxuriously around the model
+      const repeatCount = filteredItems.length < 6 ? 3 : 1;
+      const deck = [];
+      for (let r = 0; r < repeatCount; r++) {
+        filteredItems.forEach((item, idx) => deck.push({ item, itemIdx: idx }));
       }
 
-      // Build 10 cards (2 copies of 5 items)
-      const cards = [];
-      for(let i = 0; i < 10; i++){
-        const item = ITEMS[i % 5];
+      arcEl.innerHTML = "";
+      cards = deck.map((entry, i) => {
         const el = document.createElement("div");
         el.className = "card glass";
         el.dataset.idx = String(i);
         el.innerHTML =
-          `<div class="g" style="background-position:${item.g[0]}% ${item.g[1]}%"></div>` +
-          `<div class="name">${item.n}</div>` +
-          `<div class="price">$${item.p}</div>` +
+          `<div class="g"><img src="${entry.item.img}" alt="${entry.item.name}" loading="eager" /></div>` +
+          `<div class="name">${entry.item.name}</div>` +
+          `<div class="price">&#8377;${entry.item.baseStitch.toLocaleString("en-IN")}</div>` +
           `<div class="sheen"></div>`;
         const sheen = el.querySelector(".sheen");
         el.addEventListener("pointerenter", () => {
-          if(reduceMotion) return;
-          sheen.getAnimations().forEach(a => a.cancel());
+          if (reduceMotion) return;
+          sheen.getAnimations().forEach((a) => a.cancel());
           sheen.animate(
-            [{transform:"translateX(-120%)"}, {transform:"translateX(120%)"}],
-            {duration:1000, easing:"cubic-bezier(.2,.8,.2,1)", fill:"none"}
+            [{ transform: "translateX(-120%)" }, { transform: "translateX(120%)" }],
+            { duration: 950, easing: "cubic-bezier(.2,.8,.2,1)", fill: "none" }
           );
         });
         arcEl.appendChild(el);
-        cards.push({
-          el,
-          seed: i * 1.37 + 0.4,
-          idx: i
-        });
+        return { el, seed: i * 1.37 + 0.4, idx: i, item: entry.item, itemIdx: entry.itemIdx };
+      });
+
+      pos = 0;
+      target = 0;
+      shownItem = -1;
+      hasRevealedFirst = false;
+      currentSelectedColor = filteredItems[0]?.colors?.[0] || null;
+      runTryOn(0, currentSelectedColor);
+    }
+
+    function currentActiveIdx() {
+      const N = cards.length || 1;
+      const cardSlot = mod(Math.round(target), N);
+      return cards[cardSlot]?.itemIdx ?? 0;
+    }
+
+    let W = window.innerWidth;
+    let H = window.innerHeight;
+    let isPhone = W <= 767;
+    let XS = [];
+
+    function updateLayout() {
+      W = window.innerWidth;
+      H = window.innerHeight;
+      isPhone = W <= 767;
+      const cw = isPhone ? Math.min(0.30 * W, 165) : Math.min(0.145 * W, 0.31 * H);
+      root.style.setProperty("--CW", cw + "px");
+      XS = isPhone
+        ? [0, .36 * W, .50 * W, .56 * W, .60 * W, .62 * W]
+        : [0, .23 * W, .355 * W, .44 * W, .495 * W, .525 * W];
+      positionTabPill(tabsEl.querySelector("button.on"), false);
+      if (hasUserPhoto) syncUserCanvasSize();
+    }
+
+    function xAt(a) {
+      const cl = Math.min(5, Math.max(0, a));
+      const idx = Math.min(4, Math.floor(cl));
+      const f = cl - idx;
+      return XS[idx] + (XS[idx + 1] - XS[idx]) * f;
+    }
+
+    function positionTabPill(btn, animate = true) {
+      if (!btn) return;
+      if (!animate) tabPill.style.transition = "none";
+      tabPill.style.width = btn.offsetWidth + "px";
+      tabPill.style.transform = `translateX(${btn.offsetLeft}px)`;
+      if (!animate) {
+        tabPill.offsetHeight;
+        tabPill.style.transition = "";
       }
+    }
 
-      // Tabs
-      function positionTabPill(btn, animate = true){
-        if(!btn) return;
-        if(!animate){
-          tabPill.style.transition = "none";
-        }
-        tabPill.style.width = btn.offsetWidth + "px";
-        tabPill.style.transform = `translateX(${btn.offsetLeft}px)`;
-        if(!animate){
-          tabPill.offsetHeight;
-          tabPill.style.transition = "";
-        }
-      }
+    tabsEl.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      tabsEl.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+      positionTabPill(btn, true);
+      buildCardsForCategory(btn.dataset.tab || "All");
+    });
 
-      tabsEl.addEventListener("click", (e) => {
-        const btn = e.target.closest("button");
-        if(!btn) return;
-        tabsEl.querySelectorAll("button").forEach(b => b.classList.remove("on"));
-        btn.classList.add("on");
-        positionTabPill(btn, true);
-        target += 5;
-        if(reduceMotion) pos = target;
-      });
+    sizeChips.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      sizeChips.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
+      btn.classList.add("on");
+    });
 
-      // Rail active state
-      document.querySelectorAll(".rail button").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".rail button").forEach(b => b.classList.remove("on"));
-          btn.classList.add("on");
-        });
-      });
-
-      // Size chips
-      sizeChips.addEventListener("click", (e) => {
-        const btn = e.target.closest("button");
-        if(!btn) return;
-        sizeChips.querySelectorAll("button").forEach(b => b.classList.remove("on"));
-        btn.classList.add("on");
-      });
-
-      // Buy card rolling helper
-      function rollText(el, nextText){
-        if(el.textContent === nextText) return;
-        if(reduceMotion){
-          el.textContent = nextText;
-          return;
-        }
-        const parent = el.parentElement;
-        parent.querySelectorAll(".ln-clone").forEach(c => c.remove());
-
-        const oldClone = document.createElement("span");
-        oldClone.className = "ln-clone";
-        oldClone.textContent = el.textContent;
-        parent.appendChild(oldClone);
-
+    function rollText(el, nextText) {
+      if (el.textContent === nextText) return;
+      if (reduceMotion) {
         el.textContent = nextText;
+        return;
+      }
+      const parent = el.parentElement;
+      parent.querySelectorAll(".ln-clone").forEach((c) => c.remove());
+      const oldClone = document.createElement("span");
+      oldClone.className = "ln-clone";
+      oldClone.textContent = el.textContent;
+      parent.appendChild(oldClone);
+      el.textContent = nextText;
+      oldClone.animate(
+        [{ transform: "translateY(0)" }, { transform: "translateY(-110%)" }],
+        { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }
+      ).onfinish = () => oldClone.remove();
+      el.getAnimations().forEach((a) => a.cancel());
+      el.animate(
+        [{ transform: "translateY(110%)" }, { transform: "translateY(0)" }],
+        { duration: 550, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }
+      );
+    }
 
-        oldClone.animate(
-          [{transform:"translateY(0)"}, {transform:"translateY(-110%)"}],
-          {duration:620, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"}
-        ).onfinish = () => oldClone.remove();
+    function updateBuyCard(itemIdx, forcedColor) {
+      const item = filteredItems[itemIdx] || ALL_ITEMS[0];
+      const activeColor = forcedColor || item.colors[0];
+      currentSelectedColor = activeColor;
 
-        el.getAnimations().forEach(a => a.cancel());
-        el.animate(
-          [{transform:"translateY(110%)"}, {transform:"translateY(0)"}],
-          {duration:620, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"}
+      buyThumbImg.src = item.img;
+      buyThumbImg.alt = item.name;
+      if (!reduceMotion) {
+        buyThumbImg.getAnimations().forEach((a) => a.cancel());
+        buyThumbImg.animate(
+          [{ transform: "translateY(70%) scale(.8)" }, { transform: "translateY(0) scale(1)" }],
+          { duration: 600, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }
         );
       }
 
-      function updateBuyCard(itemIdx){
-        const item = ITEMS[itemIdx];
-        buyThumb.style.backgroundPosition = `${item.g[0]}% ${item.g[1]}%`;
-        if(!reduceMotion){
-          buyThumb.getAnimations().forEach(a => a.cancel());
-          buyThumb.animate(
-            [{transform:"translateY(70%) scale(.8)"}, {transform:"translateY(0) scale(1)"}],
-            {duration:650, easing:"cubic-bezier(.2,.8,.2,1)", fill:"forwards"}
-          );
-        }
+      rollText(buyName, item.name);
+      rollText(buyPrice, `₹${item.baseStitch.toLocaleString("en-IN")} Stitch`);
 
-        rollText(buyName, item.n);
-        rollText(buyPrice, "$" + item.p);
-
-        colorDots.innerHTML = "";
-        item.c.forEach(([cname, chex], idx) => {
-          const d = document.createElement("button");
-          d.type = "button";
-          d.style.background = chex;
-          d.setAttribute("aria-label", cname);
-          if(idx === 0) d.classList.add("on");
-          d.addEventListener("click", () => {
-            colorDots.querySelectorAll("button").forEach(b => b.classList.remove("on"));
-            d.classList.add("on");
-            rollText(colorLabel, "Color · " + cname);
-          });
-          colorDots.appendChild(d);
+      colorDots.innerHTML = "";
+      item.colors.forEach((cTuple) => {
+        const [cname, chex] = cTuple;
+        const d = document.createElement("button");
+        d.type = "button";
+        d.style.background = chex;
+        d.setAttribute("aria-label", cname);
+        if (activeColor[0] === cname) d.classList.add("on");
+        d.addEventListener("click", () => {
+          colorDots.querySelectorAll("button").forEach((b) => b.classList.remove("on"));
+          d.classList.add("on");
+          currentSelectedColor = cTuple;
+          rollText(colorLabel, "Shade · " + cname);
+          runTryOn(itemIdx, cTuple, true);
         });
-        rollText(colorLabel, "Color · " + item.c[0][0]);
+        colorDots.appendChild(d);
+      });
+      rollText(colorLabel, "Shade · " + activeColor[0]);
+    }
+
+    // Helper: draw either user's real photo+outfit OR stock living-room model with tailored garment
+    function drawModelFrame(canvasEl, bgDivEl, item, colorTuple) {
+      if (hasUserPhoto && userPhotoImg) {
+        syncUserCanvasSize();
+        core.compositePersonAndGarment(
+          canvasEl,
+          userPhotoImg,
+          userSegMask,
+          userPoseLandmarks,
+          item,
+          colorTuple,
+          userCal
+        );
+        return;
       }
 
-      // Try-on scan
-      let activeAnims = [];
-      let shownItem = -1;
-      let hasRevealedFirst = false;
-
-      function cancelScan(){
-        activeAnims.forEach(a => a.cancel());
-        activeAnims = [];
-      }
-
-      function runTryOn(itemIdx){
-        const item = ITEMS[itemIdx];
-        shownItem = itemIdx;
-        updateBuyCard(itemIdx);
-
-        if(reduceMotion){
-          cancelScan();
-          mCur.style.backgroundPositionX = item.m + "%";
-          mCur.style.opacity = "1";
-          hasRevealedFirst = true;
-          return;
+      // Stock demo model path
+      const sheetX = DEMO_SHEET_X[item.slug];
+      if (sheetX !== undefined && colorTuple?.[2] === "none") {
+        bgDivEl.style.backgroundImage = "var(--model)";
+        bgDivEl.style.backgroundPositionX = sheetX + "%";
+        bgDivEl.innerHTML = "";
+      } else {
+        // Show clean neutral base model + composite garment PNG seamlessly in stock preview
+        bgDivEl.style.backgroundImage = "var(--model)";
+        bgDivEl.style.backgroundPositionX = "0.37%";
+        let cv = bgDivEl.querySelector("canvas");
+        if (!cv) {
+          cv = document.createElement("canvas");
+          cv.style.cssText = "position:absolute;inset:0;width:100%;height:100%;pointer-events:none;";
+          bgDivEl.appendChild(cv);
         }
-
-        cancelScan();
-        mNext.style.backgroundPositionX = item.m + "%";
-
-        const scanEase = "cubic-bezier(.65,0,.35,1)";
-
-        const aClip = mNext.animate(
-          [{clipPath:"inset(0 0 100% 0)"}, {clipPath:"inset(0 0 0% 0)"}],
-          {duration:950, easing:scanEase, fill:"forwards"}
-        );
-
-        const aGrid = scanGrid.animate(
-          [
-            {clipPath:"inset(0 0 100% 0)"},
-            {clipPath:"inset(0 0 0% 0)", offset:0.5},
-            {clipPath:"inset(100% 0 0 0)"}
-          ],
-          {duration:1092, easing:scanEase, fill:"forwards"}
-        );
-
-        const aLine = scanLine.animate(
-          [
-            {top:"0%", transform:"scaleX(.2)", opacity:0},
-            {top:"6%", transform:"scaleX(1)", opacity:1, offset:0.08},
-            {top:"94%", transform:"scaleX(1)", opacity:1, offset:0.92},
-            {top:"100%", transform:"scaleX(.2)", opacity:0}
-          ],
-          {duration:950, easing:scanEase, fill:"forwards"}
-        );
-
-        const aSettle = mNext.animate(
-          [{transform:"scale(1.012)"}, {transform:"scale(1)"}],
-          {duration:1250, easing:"ease-out", fill:"forwards"}
-        );
-
-        activeAnims = [aClip, aGrid, aLine, aSettle];
-
-        aClip.onfinish = () => {
-          mCur.style.backgroundPositionX = item.m + "%";
-          mCur.style.opacity = "1";
-          hasRevealedFirst = true;
-          cancelScan();
-          mNext.style.clipPath = "inset(0 0 100% 0)";
+        const rect = modelEl.getBoundingClientRect();
+        const cw = Math.max(220, Math.round(rect.width * 1.5));
+        const ch = Math.max(460, Math.round(rect.height * 1.5));
+        cv.width = cw;
+        cv.height = ch;
+        const cctx = cv.getContext("2d");
+        cctx.clearRect(0, 0, cw, ch);
+        const geom = {
+          isRealPerson: true,
+          rawLandmarks: false,
+          cx: cw * 0.50,
+          cy: ch * 0.345,
+          rawShW: cw * 0.54,
+          outerShW: cw * 0.72,
+          hipW: cw * 0.56,
+          torsoH: ch * 0.40,
+          neckRise: cw * 0.16,
+          tilt: 0,
+          shL: { x: cw * 0.23, y: ch * 0.35 },
+          shR: { x: cw * 0.77, y: ch * 0.35 },
         };
+        core.renderAnatomicalGarment(cctx, geom, item, colorTuple, {});
+      }
+    }
+
+    // Try-On Scan Animation
+    let activeAnims = [];
+    let shownItem = -1;
+    let shownShade = "";
+    let hasRevealedFirst = false;
+
+    function cancelScan() {
+      activeAnims.forEach((a) => a.cancel());
+      activeAnims = [];
+    }
+
+    async function runTryOn(itemIdx, forcedColor, isColorOnly = false) {
+      const item = filteredItems[itemIdx] || ALL_ITEMS[0];
+      const activeColor = forcedColor || item.colors[0];
+      shownItem = itemIdx;
+      shownShade = activeColor[0];
+      if (!isColorOnly) updateBuyCard(itemIdx, activeColor);
+
+      // Ensure sprite is ready before drawing
+      await core.loadGarmentImage(item.img);
+
+      const activeNext = hasUserPhoto ? uNext : mNext;
+      const activeCur = hasUserPhoto ? uCur : mCur;
+
+      drawModelFrame(uNext, mNext, item, activeColor);
+
+      if (reduceMotion) {
+        cancelScan();
+        if (hasUserPhoto) {
+          uCur.getContext("2d").clearRect(0, 0, uCur.width, uCur.height);
+          uCur.getContext("2d").drawImage(uNext, 0, 0);
+        } else {
+          drawModelFrame(uCur, mCur, item, activeColor);
+          mCur.style.opacity = "1";
+        }
+        hasRevealedFirst = true;
+        return;
       }
 
-      // Arc state & input
-      let pos = 0;
-      let target = 0;
-      let intro = reduceMotion ? 1 : 0;
+      cancelScan();
+      const scanEase = "cubic-bezier(.65,0,.35,1)";
 
-      let dragging = false;
-      let dragStartX = 0;
-      let dragStartY = 0;
-      let dragP0 = 0;
-      let dragMoved = 0;
-      let lastX = 0;
-      let lastT = 0;
-      let flickVel = 0;
-      let dragCardEl = null;
+      const aClip = activeNext.animate(
+        [{ clipPath: "inset(0 0 100% 0)" }, { clipPath: "inset(0 0 0% 0)" }],
+        { duration: 920, easing: scanEase, fill: "forwards" }
+      );
+      const aGrid = scanGrid.animate(
+        [
+          { clipPath: "inset(0 0 100% 0)" },
+          { clipPath: "inset(0 0 0% 0)", offset: 0.5 },
+          { clipPath: "inset(100% 0 0 0)" },
+        ],
+        { duration: 1050, easing: scanEase, fill: "forwards" }
+      );
+      const aLine = scanLine.animate(
+        [
+          { top: "0%", transform: "scaleX(.2)", opacity: 0 },
+          { top: "6%", transform: "scaleX(1)", opacity: 1, offset: 0.08 },
+          { top: "94%", transform: "scaleX(1)", opacity: 1, offset: 0.92 },
+          { top: "100%", transform: "scaleX(.2)", opacity: 0 },
+        ],
+        { duration: 920, easing: scanEase, fill: "forwards" }
+      );
+      const aSettle = activeNext.animate(
+        [{ transform: "scale(1.012)" }, { transform: "scale(1)" }],
+        { duration: 1180, easing: "ease-out", fill: "forwards" }
+      );
 
-      let px = 0, py = 0;
-      let sx = 0, sy = 0;
-
-      // Cursor tracking
-      let curTarget = {x: W / 2, y: H / 2};
-      let curPos = {x: W / 2, y: H / 2};
-      let pointerActive = false;
-
-      function updateCursorMode(clientX, clientY){
-        const el = document.elementFromPoint(clientX, clientY);
-        if(dragging){
-          curEl.dataset.mode = "drag";
-        } else if(el && el.closest("button")){
-          curEl.dataset.mode = "btn";
-        } else if(el && el.closest(".card")){
-          curEl.dataset.mode = "try";
+      activeAnims = [aClip, aGrid, aLine, aSettle];
+      aClip.onfinish = () => {
+        if (hasUserPhoto) {
+          const cctx = uCur.getContext("2d");
+          cctx.clearRect(0, 0, uCur.width, uCur.height);
+          cctx.drawImage(uNext, 0, 0);
+          uCur.style.opacity = "1";
         } else {
-          curEl.dataset.mode = "drag";
+          drawModelFrame(uCur, mCur, item, activeColor);
+          mCur.style.opacity = "1";
         }
+        hasRevealedFirst = true;
+        cancelScan();
+        activeNext.style.clipPath = "inset(0 0 100% 0)";
+      };
+    }
+
+    // Download Snapshot Action
+    document.getElementById("railSaveBtn").addEventListener("click", () => {
+      if (!hasUserPhoto) {
+        showToast("Upload your portrait photo first to save a custom look!", 2600);
+        photoInput.click();
+        return;
       }
+      const item = filteredItems[currentActiveIdx()] || ALL_ITEMS[0];
+      const out = document.createElement("canvas");
+      out.width = uCur.width || 600;
+      out.height = uCur.height || 800;
+      const ctx = out.getContext("2d");
+      const bg = ctx.createLinearGradient(0, 0, 0, out.height);
+      bg.addColorStop(0, "#F3F0EA");
+      bg.addColorStop(1, "#DED6C8");
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, out.width, out.height);
+      ctx.drawImage(uCur, 0, 0);
+      const a = document.createElement("a");
+      a.download = `VirtualFit_${item.slug}_MyLook.png`;
+      a.href = out.toDataURL("image/png");
+      a.click();
+    });
 
-      window.addEventListener("pointermove", (e) => {
-        pointerActive = true;
-        px = (e.clientX / W) - 0.5;
-        py = (e.clientY / H) - 0.5;
-        curTarget.x = e.clientX;
-        curTarget.y = e.clientY;
-        if(dragging){
-          const dx = e.clientX - dragStartX;
-          const dy = e.clientY - dragStartY;
-          dragMoved = Math.max(dragMoved, Math.hypot(dx, dy));
-          pos = dragP0 - dx / XS[1];
-          const now = performance.now();
-          const dt = Math.max(1, now - lastT);
-          flickVel = 0.7 * flickVel + 0.3 * ((e.clientX - lastX) / dt);
-          lastX = e.clientX;
-          lastT = now;
-        }
-        updateCursorMode(e.clientX, e.clientY);
-      });
+    // Stitch This Look Action (connects with TailorConnect checkout!)
+    function sendOrderToParent() {
+      const item = filteredItems[currentActiveIdx()] || ALL_ITEMS[0];
+      const activeSize = sizeChips.querySelector("button.on")?.textContent || "M";
+      let snapshot = null;
+      if (hasUserPhoto && uCur.width) {
+        try { snapshot = uCur.toDataURL("image/png"); } catch {}
+      }
+      const payload = {
+        type: "tc-virtualfit-order",
+        look: {
+          garment: item,
+          fabric: { name: currentSelectedColor?.[0] || "Original", tag: currentSelectedColor?.[0] || "Original", hex: currentSelectedColor?.[1] || "#1B2D4F" },
+          lapel: `${item.defaultLapel} (Size ${activeSize})`,
+          pocketSquare: true,
+          totalEstimate: Math.round(item.baseStitch + item.meters * 950),
+          snapshot,
+        },
+      };
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage(payload, "*");
+      } else {
+        sessionStorage.setItem("tc_customizer_config", JSON.stringify({
+          garmentSilhouette: item.name,
+          fabricName: payload.look.fabric.name,
+          fabricColor: payload.look.fabric.hex,
+          fabricHexName: payload.look.fabric.tag,
+          collarStyle: item.defaultLapel,
+          lapelStyle: item.defaultLapel,
+          estimatedTotal: payload.look.totalEstimate,
+          snapshot,
+        }));
+        window.location.href = "/tailors";
+      }
+    }
+    document.getElementById("stitchCtaBtn").addEventListener("click", sendOrderToParent);
+    document.getElementById("railOrderBtn").addEventListener("click", sendOrderToParent);
 
-      window.addEventListener("pointerdown", (e) => {
-        curEl.dataset.down = "1";
-        curTarget.x = e.clientX;
-        curTarget.y = e.clientY;
-      });
+    // Arc state & input
+    let pos = 0;
+    let target = 0;
+    let intro = reduceMotion ? 1 : 0;
+    let dragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragP0 = 0;
+    let dragMoved = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let flickVel = 0;
+    let dragCardEl = null;
 
-      window.addEventListener("pointerup", () => {
-        curEl.dataset.down = "0";
-      });
+    let px = 0, py = 0;
+    let sx = 0, sy = 0;
 
-      stageEl.addEventListener("pointerdown", (e) => {
-        if(e.button !== 0 && e.pointerType === "mouse") return;
-        dragging = true;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        dragP0 = pos;
-        dragMoved = 0;
-        lastX = e.clientX;
-        lastT = performance.now();
-        flickVel = 0;
-        dragCardEl = e.target.closest(".card");
-        stageEl.setPointerCapture(e.pointerId);
-        updateCursorMode(e.clientX, e.clientY);
-      });
+    let curTarget = { x: W / 2, y: H / 2 };
+    let curPos = { x: W / 2, y: H / 2 };
+    let pointerActive = false;
 
-      stageEl.addEventListener("pointerup", (e) => {
-        if(!dragging) return;
-        dragging = false;
-        try { stageEl.releasePointerCapture(e.pointerId); } catch(_){}
-        if(dragMoved < 6 && dragCardEl){
-          const ci = Number(dragCardEl.dataset.idx);
-          const u = mod(ci - pos + 5, 10) - 5;
-          target = Math.round(pos + u);
-        } else {
-          target = Math.round(pos - flickVel * 3.2);
-        }
-        if(reduceMotion) pos = target;
-        updateCursorMode(e.clientX, e.clientY);
-      });
+    function updateCursorMode(clientX, clientY) {
+      const el = document.elementFromPoint(clientX, clientY);
+      if (dragging) curEl.dataset.mode = "drag";
+      else if (el && (el.closest("button") || el.closest("label"))) curEl.dataset.mode = "btn";
+      else if (el && el.closest(".card")) curEl.dataset.mode = "try";
+      else curEl.dataset.mode = "drag";
+    }
 
-      stageEl.addEventListener("pointercancel", () => {
-        dragging = false;
-        target = Math.round(pos);
-      });
-
-      // Wheel with accumulation > 60 and 260ms debounce
-      let wheelAcc = 0;
-      let lastWheelStep = 0;
-      window.addEventListener("wheel", (e) => {
-        e.preventDefault();
-        const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
-        wheelAcc += d;
+    window.addEventListener("pointermove", (e) => {
+      pointerActive = true;
+      px = (e.clientX / W) - 0.5;
+      py = (e.clientY / H) - 0.5;
+      curTarget.x = e.clientX;
+      curTarget.y = e.clientY;
+      if (dragging) {
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        dragMoved = Math.max(dragMoved, Math.hypot(dx, dy));
+        pos = dragP0 - dx / XS[1];
         const now = performance.now();
-        if(Math.abs(wheelAcc) > 60 && now - lastWheelStep >= 260){
-          target += wheelAcc > 0 ? 1 : -1;
-          wheelAcc = 0;
-          lastWheelStep = now;
-          if(reduceMotion) pos = target;
-        }
-      }, {passive:false});
+        const dt = Math.max(1, now - lastT);
+        flickVel = 0.7 * flickVel + 0.3 * ((e.clientX - lastX) / dt);
+        lastX = e.clientX;
+        lastT = now;
+      }
+      updateCursorMode(e.clientX, e.clientY);
+    });
 
-      // Keys and Arrow buttons
-      window.addEventListener("keydown", (e) => {
-        if(e.key === "ArrowRight"){
-          target += 1;
-          if(reduceMotion) pos = target;
-        } else if(e.key === "ArrowLeft"){
-          target -= 1;
-          if(reduceMotion) pos = target;
-        }
+    window.addEventListener("pointerdown", (e) => {
+      curEl.dataset.down = "1";
+      curTarget.x = e.clientX;
+      curTarget.y = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { curEl.dataset.down = "0"; });
+
+    stageEl.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      dragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      dragP0 = pos;
+      dragMoved = 0;
+      lastX = e.clientX;
+      lastT = performance.now();
+      flickVel = 0;
+      dragCardEl = e.target.closest(".card");
+      stageEl.setPointerCapture(e.pointerId);
+      updateCursorMode(e.clientX, e.clientY);
+    });
+
+    stageEl.addEventListener("pointerup", (e) => {
+      if (!dragging) return;
+      dragging = false;
+      try { stageEl.releasePointerCapture(e.pointerId); } catch (_) {}
+      const N = cards.length || 1;
+      const halfN = N / 2;
+      if (dragMoved < 6 && dragCardEl) {
+        const ci = Number(dragCardEl.dataset.idx);
+        const u = mod(ci - pos + halfN, N) - halfN;
+        target = Math.round(pos + u);
+      } else {
+        target = Math.round(pos - flickVel * 3.2);
+      }
+      if (reduceMotion) pos = target;
+      updateCursorMode(e.clientX, e.clientY);
+    });
+
+    stageEl.addEventListener("pointercancel", () => {
+      dragging = false;
+      target = Math.round(pos);
+    });
+
+    let wheelAcc = 0;
+    let lastWheelStep = 0;
+    window.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+      wheelAcc += d;
+      const now = performance.now();
+      if (Math.abs(wheelAcc) > 60 && now - lastWheelStep >= 240) {
+        target += wheelAcc > 0 ? 1 : -1;
+        wheelAcc = 0;
+        lastWheelStep = now;
+        if (reduceMotion) pos = target;
+      }
+    }, { passive: false });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { target += 1; if (reduceMotion) pos = target; }
+      else if (e.key === "ArrowLeft") { target -= 1; if (reduceMotion) pos = target; }
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => { target -= 1; if (reduceMotion) pos = target; });
+    document.getElementById("nextBtn").addEventListener("click", () => { target += 1; if (reduceMotion) pos = target; });
+
+    updateLayout();
+    window.addEventListener("resize", updateLayout);
+    buildCardsForCategory("All");
+
+    function frame(now) {
+      const t = now * 0.001;
+      if (!dragging) {
+        if (reduceMotion) pos = target;
+        else pos += (target - pos) * 0.11;
+      }
+      if (intro < 1) intro = Math.min(1, intro + 0.014);
+      const ie = reduceMotion ? 1 : 1 - Math.pow(1 - intro, 3);
+
+      sx += (px - sx) * 0.06;
+      sy += (py - sy) * 0.06;
+
+      if (pointerActive) {
+        curPos.x += (curTarget.x - curPos.x) * 0.22;
+        curPos.y += (curTarget.y - curPos.y) * 0.22;
+        curEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0)`;
+      }
+
+      roomEl.style.transform = `translate3d(${-sx * 22}px, ${-sy * 14}px, 0) scale(${1.08 - 0.03 * ie})`;
+      ghostEl.style.transform = `translate(calc(-50% - ${sx * 40}px), ${-sy * 16}px)`;
+      ghostSpans.forEach((sp, idx) => {
+        sp.style.transform = `translateY(${(1 - ie) * (60 + 30 * idx)}px)`;
       });
 
-      document.getElementById("prevBtn").addEventListener("click", () => {
-        target -= 1;
-        if(reduceMotion) pos = target;
-      });
-      document.getElementById("nextBtn").addEventListener("click", () => {
-        target += 1;
-        if(reduceMotion) pos = target;
-      });
+      const N = cards.length || 1;
+      const halfN = N / 2;
+      for (let i = 0; i < N; i++) {
+        const c = cards[i];
+        const u = mod(i - pos + halfN, N) - halfN;
+        const a = Math.abs(u);
+        const sg = Math.sign(u);
 
-      // Initialize buy card & layout
-      updateLayout();
-      window.addEventListener("resize", updateLayout);
-      updateBuyCard(0);
+        const x = sg * xAt(a) * ie;
+        let s, z, ry, op, blur = 0;
 
-      // Frame loop
-      function frame(now){
-        const t = now * 0.001;
-
-        if(!dragging){
-          if(reduceMotion){
-            pos = target;
-          } else {
-            pos += (target - pos) * 0.11;
-          }
+        if (a < 1) {
+          s = 0.55 + 0.45 * a;
+          z = -260 * (1 - a);
+          op = a;
+          ry = -sg * 16 * a;
+        } else {
+          s = 1 / (1 + 0.3 * Math.pow(a - 1, 1.15));
+          z = -110 * (a - 1);
+          ry = -sg * (16 + 9 * Math.min(2, a - 1));
+          blur = Math.max(0, a - 1.6) * 2.4;
+          op = 1;
         }
 
-        if(intro < 1){
-          intro = Math.min(1, intro + 0.012);
+        if (a > 3.4) op *= Math.max(0, 1 - (a - 3.4) / 0.8);
+        op *= ie;
+
+        if (op < 0.01) {
+          c.el.style.visibility = "hidden";
+          continue;
         }
-        const ie = reduceMotion ? 1 : 1 - Math.pow(1 - intro, 3);
+        c.el.style.visibility = "visible";
 
-        sx += (px - sx) * 0.06;
-        sy += (py - sy) * 0.06;
+        const bob = reduceMotion ? 0 : Math.sin(t * 1.1 + c.seed) * H * 0.006 * Math.min(1, a);
+        const y = bob - (1 - s) * H * 0.04;
+        const ryFinal = ry + sx * 10;
 
-        // Cursor smoothing
-        if(pointerActive){
-          curPos.x += (curTarget.x - curPos.x) * 0.22;
-          curPos.y += (curTarget.y - curPos.y) * 0.22;
-          curEl.style.transform = `translate3d(${curPos.x}px, ${curPos.y}px, 0)`;
+        c.el.style.opacity = op.toFixed(3);
+        c.el.style.zIndex = a < 1 ? "1" : String(Math.round(100 - 10 * a));
+        c.el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
+        c.el.style.transform =
+          `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(1300px) translateZ(${z.toFixed(1)}px) rotateY(${ryFinal.toFixed(2)}deg) rotateX(${(-sy * 6).toFixed(2)}deg) scale(${(s * (0.6 + 0.4 * ie)).toFixed(4)})`;
+      }
+
+      if (!dragging && Math.abs(target - pos) < 0.02) {
+        const idx = currentActiveIdx();
+        const item = filteredItems[idx];
+        const shadeName = item?.colors?.[0]?.[0] || "";
+        if (idx !== shownItem || !hasRevealedFirst) {
+          runTryOn(idx, item?.colors?.[0] || null);
         }
-
-        // Parallax
-        roomEl.style.transform = `translate3d(${-sx * 22}px, ${-sy * 14}px, 0) scale(${1.08 - 0.03 * ie})`;
-        ghostEl.style.transform = `translate(calc(-50% - ${sx * 40}px), ${-sy * 16}px)`;
-        ghostSpans.forEach((sp, idx) => {
-          sp.style.transform = `translateY(${(1 - ie) * (60 + 30 * idx)}px)`;
-        });
-
-        // Arc cards
-        for(let i = 0; i < cards.length; i++){
-          const c = cards[i];
-          const u = mod(i - pos + 5, 10) - 5;
-          const a = Math.abs(u);
-          const sg = Math.sign(u);
-
-          const x = sg * xAt(a) * ie;
-          let s, z, ry, op, blur = 0;
-
-          if(a < 1){
-            s = 0.55 + 0.45 * a;
-            z = -260 * (1 - a);
-            op = a;
-            ry = -sg * 16 * a;
-          } else {
-            s = 1 / (1 + 0.3 * Math.pow(a - 1, 1.15));
-            z = -110 * (a - 1);
-            ry = -sg * (16 + 9 * Math.min(2, a - 1));
-            blur = Math.max(0, a - 1.6) * 2.4;
-            op = 1;
-          }
-
-          if(a > 3.4){
-            op *= Math.max(0, 1 - (a - 3.4) / 0.8);
-          }
-
-          op *= ie;
-
-          if(op < 0.01){
-            c.el.style.visibility = "hidden";
-            continue;
-          }
-          c.el.style.visibility = "visible";
-
-          const bob = reduceMotion ? 0 : Math.sin(t * 1.1 + c.seed) * H * 0.006 * Math.min(1, a);
-          const y = bob - (1 - s) * H * 0.04;
-          const ryFinal = ry + sx * 10;
-
-          c.el.style.opacity = op.toFixed(3);
-          c.el.style.zIndex = a < 1 ? "1" : String(Math.round(100 - 10 * a));
-          c.el.style.filter = blur > 0.05 ? `blur(${blur.toFixed(2)}px)` : "none";
-          c.el.style.transform =
-            `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) perspective(1300px) translateZ(${z.toFixed(1)}px) rotateY(${ryFinal.toFixed(2)}deg) rotateX(${(-sy * 6).toFixed(2)}deg) scale(${(s * (0.6 + 0.4 * ie)).toFixed(4)})`;
-        }
-
-        // Settle check
-        if(!dragging && Math.abs(target - pos) < 0.02){
-          const itemIdx = mod(Math.round(target), 5);
-          if(itemIdx !== shownItem || !hasRevealedFirst){
-            runTryOn(itemIdx);
-          }
-        }
-
-        requestAnimationFrame(frame);
       }
 
       requestAnimationFrame(frame);
-    })();
+    }
+    requestAnimationFrame(frame);
   </script>
 </body>
 </html>
-
