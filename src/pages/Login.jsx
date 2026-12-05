@@ -16,7 +16,13 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(email, password);
-      navigate(user.role === 'tailor' ? '/tailor-dashboard' : '/dashboard');
+      const dest =
+        user.role === 'admin'
+          ? '/admin-dashboard'
+          : user.role === 'tailor'
+          ? '/tailor-dashboard'
+          : '/dashboard';
+      navigate(dest);
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -74,7 +80,7 @@ export default function Login() {
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10, textAlign: 'center' }}>
               Instant Demo Accounts
             </div>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
               <button
                 type="button"
                 onClick={() => handleQuickLogin('customer@demo.com')}
@@ -88,6 +94,13 @@ export default function Login() {
                 className="btn btn-secondary btn-sm btn-pill"
               >
                 Master Tailor
+              </button>
+              <button
+                type="button"
+                onClick={() => handleQuickLogin('admin@demo.com')}
+                className="btn btn-primary btn-sm btn-pill"
+              >
+                Admin Console
               </button>
             </div>
           </div>

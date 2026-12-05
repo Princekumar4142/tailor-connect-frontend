@@ -24,6 +24,7 @@ export const calculateFabric = (data) => api.post('/fabrics/calculate', data);
 // Appointments (At-home measurements)
 export const bookAppointment = (data) => api.post('/appointments', data);
 export const getMyAppointments = () => api.get('/appointments/my');
+export const updateAppointmentStatus = (id, status) => api.put(`/appointments/${id}/status`, { status });
 export const cancelAppointment = (id) => api.put(`/appointments/${id}/cancel`);
 
 // Corporate
@@ -35,3 +36,17 @@ export const getMeasurementProfiles = () => api.get('/measurements');
 export const saveMeasurementProfile = (data) => api.post('/measurements', data);
 export const updateMeasurementProfile = (id, data) => api.put(`/measurements/${id}`, data);
 export const deleteMeasurementProfile = (id) => api.delete(`/measurements/${id}`);
+
+// Admin Phase APIs
+export const getAdminOverview = () => api.get('/admin/overview');
+export const getAdminUsers = () => api.get('/admin/users');
+export const toggleAdminUser = (id) => api.put(`/admin/users/${id}/toggle`);
+export const getAdminTailors = () => api.get('/admin/tailors');
+export const verifyAdminTailor = (id, payload) => api.put(`/admin/tailors/${id}/verify`, payload);
+export const getAdminOrders = (status) => api.get('/admin/orders', { params: { status } });
+export const getAdminFabrics = () => api.get('/admin/fabrics');
+export const createAdminFabric = (data) => api.post('/admin/fabrics', data);
+export const deleteAdminFabric = (id) => api.delete(`/admin/fabrics/${id}`);
+export const getAdminCorporate = () => api.get('/admin/corporate');
+export const updateAdminCorporate = (id, status) => api.put(`/admin/corporate/${id}`, { status });
+export const getAdminAppointments = () => api.get('/admin/appointments');

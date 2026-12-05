@@ -1,11 +1,19 @@
 import { useState, useEffect } from 'react';
-import { getMyOrders, updateOrderStatus, getMyTailorProfile, updateMyTailorProfile } from '../api/endpoints';
+import {
+  getMyOrders,
+  updateOrderStatus,
+  getMyTailorProfile,
+  updateMyTailorProfile,
+  getMyAppointments,
+  updateAppointmentStatus,
+} from '../api/endpoints';
 
 const ORDER_STATUS_FLOW = ['Pending', 'Accepted', 'In Progress', 'Ready', 'Delivered'];
 
 export default function TailorDashboard() {
-  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'profile' | 'earnings'
+  const [activeTab, setActiveTab] = useState('orders'); // 'orders' | 'appointments' | 'profile' | 'earnings'
   const [orders, setOrders] = useState([]);
+  const [appointments, setAppointments] = useState([]);
   const [tailor, setTailor] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -24,9 +32,10 @@ export default function TailorDashboard() {
 
   const loadDashboard = () => {
     setLoading(true);
-    Promise.all([getMyOrders(), getMyTailorProfile()])
-      .then(([ordRes, tailRes]) => {
+    Promise.all([getMyOrders(), getMyTailorProfile(), getMyAppointments()])
+      .then(([ordRes, tailRes, appRes]) => {
         setOrders(ordRes.data.orders || []);
+        setAppointments(appRes.data.appointments || []);
         const t = tailRes.data.tailor;
         setTailor(t);
         if (t) {
@@ -61,6 +70,15 @@ export default function TailorDashboard() {
       loadDashboard();
     } catch (err) {
       alert(err.response?.data?.message || 'Failed to update order status');
+    }
+  };
+
+  const handleAppointmentUpdate = async (appId, newStatus) => {
+    try {
+      await updateAppointmentStatus(appId, newStatus);
+      loadDashboard();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Failed to update appointment');
     }
   };
 
@@ -117,24 +135,30 @@ export default function TailorDashboard() {
         </div>
 
         {/* Dashboard Tabs */}
-        <div style={{ display: 'flex', gap: 12, borderBottom: '1px solid var(--border)', paddingBottom: 12, marginBottom: 28 }}>
+        <div className="dash-tabs">
           <button
             onClick={() => setActiveTab('orders')}
-            className={`btn btn-sm ${activeTab === 'orders' ? 'btn-primary' : 'btn-outline'}`}
+            className={`btn btn-sm btn-pill ${activeTab === 'orders' ? 'btn-primary' : 'btn-outline'}`}
           >
-            📋 Production Queue ({orders.length})
+            Production Queue ({orders.length})
+          </button>
+          <button
+            onClick={() => setActiveTab('appointments')}
+            className={`btn btn-sm btn-pill ${activeTab === 'appointments' ? 'btn-primary' : 'btn-outline'}`}
+          >
+            Doorstep Visits ({appointments.length})
           </button>
           <button
             onClick={() => setActiveTab('profile')}
-            className={`btn btn-sm ${activeTab === 'profile' ? 'btn-primary' : 'btn-outline'}`}
+            className={`btn btn-sm btn-pill ${activeTab === 'profile' ? 'btn-primary' : 'btn-outline'}`}
           >
-            ✏️ Profile &amp; Storefront Editor
+            Workshop Profile Editor
           </button>
           <button
             onClick={() => setActiveTab('earnings')}
-            className={`btn btn-sm ${activeTab === 'earnings' ? 'btn-primary' : 'btn-outline'}`}
+            className={`btn btn-sm btn-pill ${activeTab === 'earnings' ? 'btn-primary' : 'btn-outline'}`}
           >
-            💰 Earnings &amp; 15% Fee Ledger
+            Earnings &amp; 15% Ledger
           </button>
         </div>
 
@@ -253,7 +277,45 @@ export default function TailorDashboard() {
           </div>
         )}
 
-        {/* TAB 2: PROFILE EDITOR */}
+        {/* TAB 2: DOORSTEP MEASUREMENT VISITS */}
+        {activeTab === 'appointments' && (
+          <div>
+            {appointments.length === 0 ? (
+              <div className="card" style={{ padding: 48, textAlign: 'center' }}>
+                <h3 style={{ fontSize: 18 }}>No doorstep measurement visits booked</h3>
+                <p style={{ color: 'var(--ink-muted)', margin: 0 }}>
+                  When customers request an at-home measurement visit, their address and time slot will appear here.
+                </p>
+              </div>
+            ) : (
+              <div className="grid-2">
+                {appointments.map((app) => (
+                  <div key={app._id} className="card" style={{ padding: 20 }}>
+                    <div className="flex-between" style={{ marginBottom: 10 }}>
+                      <div>
+                        <strong style={{ fontSize: 16 }}>{app.customer?.name || 'Customer'}</strong>
+                        <div style={{ fontSize: 12.5, color: 'var(--ink-muted)' }}>{app.customer?.phone}</div>
+                      </div>
+                      <span className="badge badge--status-Accepted">{app.status}</span>
+                    </div>
+                    <div style={{ fontSize: 13.5, color: 'var(--ink-secondary)', marginBottom: 14 }}>
+                      <div><strong>Date:</strong> {app.date} ({app.timeSlot})</div>
+                      <div><strong>Address:</strong> {app.address?.street}, {app.address?.city}</div>
+                      {app.notes && <div><strong>Notes:</strong> {app.notes}</div>}
+                    </div>
+                    {app.status !== 'Completed' && app.status !== 'Cancelled' && (
+                      <button onClick={() => handleAppointmentUpdate(app._id, 'Completed')} className="btn btn-primary btn-sm">
+                        Mark Visit Completed
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* TAB 3: PROFILE EDITOR */}
         {activeTab === 'profile' && (
           <div className="card" style={{ padding: 32, maxWidth: 840, border: '1px solid var(--border)' }}>
             <div className="eyebrow">Workshop Storefront</div>

@@ -179,9 +179,21 @@ export default function Navbar() {
               <span>3D Try-On</span>
             </Link>
 
-            <Link to={user ? (user.role === 'tailor' ? '/tailor-dashboard' : '/dashboard') : '/dashboard'} className="olx-icon-action">
+            <Link
+              to={
+                user
+                  ? user.role === 'admin'
+                    ? '/admin-dashboard'
+                    : user.role === 'tailor'
+                    ? '/tailor-dashboard'
+                    : '/dashboard'
+                  : '/dashboard'
+              }
+              className="olx-icon-action"
+              title="Orders & Saved"
+            >
               <HeartIcon size={19} />
-              <span>Saved</span>
+              <span>{user?.role === 'admin' ? 'Admin' : user?.role === 'tailor' ? 'Studio' : 'Orders'}</span>
             </Link>
 
             {!user ? (
@@ -190,10 +202,31 @@ export default function Navbar() {
                 <span>Login</span>
               </Link>
             ) : (
-              <button type="button" onClick={handleLogout} className="olx-icon-action" title="Logout">
-                <UserIcon size={19} />
-                <span>{user.name?.split(' ')[0] || 'Account'}</span>
-              </button>
+              <>
+                <Link
+                  to={
+                    user.role === 'admin'
+                      ? '/admin-dashboard'
+                      : user.role === 'tailor'
+                      ? '/tailor-dashboard'
+                      : '/dashboard'
+                  }
+                  className="olx-icon-action"
+                  title="Open Dashboard"
+                >
+                  <UserIcon size={19} />
+                  <span>{user.name?.split(' ')[0] || 'Account'}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="olx-chip"
+                  style={{ padding: '4px 10px', fontSize: 11.5, cursor: 'pointer' }}
+                  title="Sign Out"
+                >
+                  Logout
+                </button>
+              </>
             )}
 
             <Link to="/tailors" className="olx-post-btn">
@@ -280,8 +313,22 @@ export default function Navbar() {
           <Link to="/alterations" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
             Alterations &amp; Fitting
           </Link>
-          <Link to={user ? (user.role === 'tailor' ? '/tailor-dashboard' : '/dashboard') : '/login'} onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            {user ? `Account (${user.name?.split(' ')[0]})` : 'Login / Register'}
+          <Link
+            to={
+              user
+                ? user.role === 'admin'
+                  ? '/admin-dashboard'
+                  : user.role === 'tailor'
+                  ? '/tailor-dashboard'
+                  : '/dashboard'
+                : '/login'
+            }
+            onClick={() => setMobileMenuOpen(false)}
+            style={{ fontWeight: 600, fontSize: 14 }}
+          >
+            {user
+              ? `${user.role === 'admin' ? 'Admin Console' : user.role === 'tailor' ? 'Tailor Dashboard' : 'My Dashboard'} (${user.name?.split(' ')[0]})`
+              : 'Login / Register'}
           </Link>
           {user && (
             <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="btn btn-outline btn-sm">

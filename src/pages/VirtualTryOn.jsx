@@ -8,6 +8,7 @@ export default function VirtualTryOn() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') || 'camera';
+  const initialGarment = searchParams.get('garment') || 'suit';
 
   const [studioMode, setStudioMode] = useState(
     ['camera', 'arc', 'turntable'].includes(initialMode) ? initialMode : 'camera'
@@ -155,7 +156,7 @@ export default function VirtualTryOn() {
         {/* ACTIVE VIEWPORT */}
         <div style={{ marginBottom: 44 }}>
           {studioMode === 'camera' && (
-            <ARCameraTryOn onSelectLook={handleSelectLookFromAR} />
+            <ARCameraTryOn onSelectLook={handleSelectLookFromAR} initialGarmentId={initialGarment} />
           )}
 
           {studioMode === 'arc' && (

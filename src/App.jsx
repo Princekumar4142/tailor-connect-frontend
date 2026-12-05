@@ -18,6 +18,8 @@ import Connect from './pages/Connect';
 import CreateOrder from './pages/CreateOrder';
 import CustomerDashboard from './pages/CustomerDashboard';
 import TailorDashboard from './pages/TailorDashboard';
+import GarmentDetail from './pages/GarmentDetail';
+import AdminDashboard from './pages/AdminDashboard';
 import NotFound from './pages/NotFound';
 
 export default function App() {
@@ -31,6 +33,7 @@ export default function App() {
           <Route path="/register" element={<Register />} />
           <Route path="/tailors" element={<TailorList />} />
           <Route path="/tailors/:id" element={<TailorProfile />} />
+          <Route path="/item/:slug" element={<GarmentDetail />} />
           <Route path="/virtual-try-on" element={<VirtualTryOn />} />
           <Route path="/smart-suggestions" element={<SmartSuggestions />} />
           <Route path="/fabrics" element={<FabricStore />} />
@@ -60,6 +63,14 @@ export default function App() {
             element={
               <ProtectedRoute role="tailor">
                 <TailorDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin-dashboard"
+            element={
+              <ProtectedRoute role="admin">
+                <AdminDashboard />
               </ProtectedRoute>
             }
           />

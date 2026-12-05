@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { getTailorById, createOrder, getMeasurementProfiles, getFabrics } from '../api/endpoints';
+import { TAILOR_ITEMS, getTailorItemBySlug } from '../data/tailorItems';
 import { useAuth } from '../context/AuthContext';
 
 export default function CreateOrder() {
@@ -44,11 +45,35 @@ export default function CreateOrder() {
 
   // Virtual Try-on attachment
   const [attachedConfig, setAttachedConfig] = useState(null);
+  const [selectedGarmentSpec, setSelectedGarmentSpec] = useState(null);
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
+    // Check if coming from Garment Detail (/item/:slug)
+    const storedGarmentItem = sessionStorage.getItem('tc_selected_garment_item');
+    if (storedGarmentItem) {
+      try {
+        const parsed = JSON.parse(storedGarmentItem);
+        const itemObj = getTailorItemBySlug(parsed.slug);
+        setSelectedGarmentSpec(itemObj || parsed);
+        if (parsed.title) setGarmentType(parsed.title);
+        if (parsed.selectedOption) {
+          setDescription((prev) => prev || `Requested style: ${parsed.selectedOption}`);
+        }
+        if (parsed.includeFabric) {
+          setFabricSourcingRequested(true);
+          setFabricProvidedByCustomer(false);
+          setFabricDetails(
+            `${parsed.recommendedFabric || 'Partner Mill Fabric'} — ${parsed.fabricMetersRequired || '2.0'}m`
+          );
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
     // Check if coming from Virtual Try-On
     const storedConfig = sessionStorage.getItem('tc_customizer_config');
     if (storedConfig) {
@@ -122,8 +147,15 @@ export default function CreateOrder() {
   };
 
   // Pricing calculations
-  const baseStitchingRate = tailor?.pricing?.customStitchingStartsAt || 750;
-  const fabricCharge = fabricSourcingRequested ? 1200 : 0;
+  const baseStitchingRate =
+    selectedGarmentSpec?.startingStitchingPrice ||
+    tailor?.pricing?.customStitchingStartsAt ||
+    750;
+  const fabricCharge = fabricSourcingRequested
+    ? selectedGarmentSpec?.startingWithFabricPrice && selectedGarmentSpec?.startingStitchingPrice
+      ? Math.max(400, selectedGarmentSpec.startingWithFabricPrice - selectedGarmentSpec.startingStitchingPrice)
+      : 1200
+    : 0;
   const homeVisitFee = requestHomeMeasurement ? 199 : 0;
   const subtotal = baseStitchingRate + fabricCharge + homeVisitFee;
   const platformFee15 = Math.round(subtotal * 0.15);
@@ -174,6 +206,7 @@ export default function CreateOrder() {
       // Clean up session storage
       sessionStorage.removeItem('tc_customizer_config');
       sessionStorage.removeItem('tc_selected_fabric');
+      sessionStorage.removeItem('tc_selected_garment_item');
 
       alert('Order placed successfully! Tailor has been notified and will review your specifications.');
       navigate('/dashboard');
@@ -261,6 +294,9 @@ export default function CreateOrder() {
                     value={garmentType}
                     onChange={(e) => setGarmentType(e.target.value)}
                   >
+                    {TAILOR_ITEMS.map((ti) => (
+                      <option key={ti.slug} value={ti.title}>{ti.title}</option>
+                    ))}
                     <option value="Two-Piece Formal Suit">Two-Piece Formal Suit</option>
                     <option value="Bespoke Blazer / Sports Jacket">Bespoke Blazer / Sports Jacket</option>
                     <option value="Royal Bandhgala / Jodhpuri Suit">Royal Bandhgala / Jodhpuri Suit</option>
