@@ -25,9 +25,8 @@ export default function TailorCard({ tailor, featured = false }) {
   const targetLink = tailor.link || `/tailors/${tailor._id}`;
 
   return (
-    <div className="olx-card">
-      {/* Media Box */}
-      <div className="olx-card-media">
+    <div className="tc-look-card">
+      <div className="tc-look-media">
         <Link to={targetLink} style={{ display: 'block', width: '100%', height: '100%' }}>
           <img src={imageUrl} alt={name} loading="lazy" />
         </Link>
@@ -50,37 +49,37 @@ export default function TailorCard({ tailor, featured = false }) {
         )}
       </div>
 
-      {/* Body */}
-      <Link to={targetLink} className="olx-card-body">
+      <Link to={targetLink} className="tc-look-body">
         <div
           style={{
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 8,
-            fontSize: 11.5,
-            marginBottom: 5,
+            fontSize: 12,
+            marginBottom: 4,
           }}
         >
-          <span style={{ fontWeight: 600, color: '#2563EB', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span style={{ color: '#6B7280', fontWeight: 500, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {city}, {state}
           </span>
-          <span className="num" style={{ fontWeight: 700, color: '#0F172A', flexShrink: 0 }}>
-            <span style={{ color: '#F59E0B' }}>★</span>{' '}
+          <span className="num" style={{ fontWeight: 700, color: '#0B0F19', flexShrink: 0 }}>
+            <span style={{ color: '#D97706' }}>★</span>{' '}
             {tailor.ratingAverage ? tailor.ratingAverage.toFixed(1) : '4.8'}{' '}
-            <span style={{ color: '#64748B', fontWeight: 500 }}>({tailor.ratingCount || 12})</span>
+            <span style={{ color: '#6B7280', fontWeight: 500 }}>({tailor.ratingCount || 12})</span>
           </span>
         </div>
 
         <div
           style={{
-            fontSize: 15,
+            fontFamily: 'var(--font-display)',
+            fontSize: 15.5,
             fontWeight: 700,
-            color: '#0F172A',
+            color: '#0B0F19',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            marginBottom: 4,
+            marginBottom: 3,
           }}
         >
           {name}
@@ -89,11 +88,11 @@ export default function TailorCard({ tailor, featured = false }) {
         <div
           style={{
             fontSize: 12.5,
-            color: '#64748B',
+            color: '#6B7280',
             whiteSpace: 'nowrap',
             overflow: 'hidden',
             textOverflow: 'ellipsis',
-            marginBottom: 12,
+            marginBottom: 8,
           }}
         >
           {specialties} &middot; {tailor.experienceYears || 6} yrs exp
@@ -101,20 +100,18 @@ export default function TailorCard({ tailor, featured = false }) {
 
         <div
           style={{
-            marginTop: 'auto',
-            paddingTop: 10,
-            borderTop: '1px solid #F1F5F9',
             display: 'flex',
             justifyContent: 'space-between',
             alignItems: 'center',
             gap: 8,
+            marginTop: 'auto',
           }}
         >
-          <div className="num" style={{ fontSize: 14, fontWeight: 700, color: '#0F172A' }}>
+          <span className="num" style={{ fontSize: 14, fontWeight: 700, color: '#0B0F19' }}>
             From ₹{Number(price).toLocaleString('en-IN')}
-          </div>
-          <span style={{ fontSize: 12.5, fontWeight: 600, color: '#2563EB' }}>
-            Book &rarr;
+          </span>
+          <span style={{ fontSize: 12.5, fontWeight: 600, color: '#1D4ED8' }}>
+            Book Visit &rarr;
           </span>
         </div>
       </Link>

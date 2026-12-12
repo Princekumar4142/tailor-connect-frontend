@@ -4,94 +4,70 @@ import { getTailors } from '../api/endpoints';
 import { TAILOR_ITEMS } from '../data/tailorItems';
 import { getSavedSlugs, toggleSavedSlug } from '../utils/savedItems';
 import TailorCard from '../components/TailorCard';
-import {
-  CameraIcon,
-  ScissorsIcon,
-  RulerIcon,
-  MapPinIcon,
-  Cube3DIcon,
-  HeartIcon,
-  CheckIcon,
-  UserIcon,
-} from '../components/Icons';
+import { CameraIcon, HeartIcon } from '../components/Icons';
 
-const HERO_PREVIEWS = [
+const HERO_OUTFITS = [
   {
     id: 'suit',
-    tabLabel: 'Bespoke Suit',
-    title: 'Two & Three-Piece Bespoke Suit',
+    shortLabel: 'Suit',
+    title: '3-Piece Bespoke Suit',
     slug: 'two-three-piece-bespoke-suit',
     garmentId: 'suit',
     price: 2450,
-    withFabric: 6850,
     days: 5,
-    cloth: '3.5m fabric',
     cutout: '/garments/navy-suit.png',
-    photo: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=900&auto=format&fit=crop&q=85',
-    highlights: ['Canvas shoulder structure', 'Complimentary basted trial', 'Italian wool & linen options'],
   },
   {
     id: 'blouse',
-    tabLabel: 'Bridal Blouse',
-    title: 'Bridal Zardozi & Princess-Cut Blouse',
+    shortLabel: 'Blouse',
+    title: 'Bridal Zardozi Blouse',
     slug: 'bridal-zardozi-saree-blouse',
     garmentId: 'blouse',
     price: 750,
-    withFabric: 1650,
     days: 3,
-    cloth: '1.0m fabric',
     cutout: '/garments/bridal-blouse.png',
-    photo: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&auto=format&fit=crop&q=85',
-    highlights: ['Zero-gap contoured bust fit', 'Breathable pure cotton lining', 'Custom back neck & latkans'],
   },
   {
     id: 'sherwani',
-    tabLabel: 'Sherwani',
-    title: 'Royal Wedding Sherwani & Churidar',
+    shortLabel: 'Sherwani',
+    title: 'Royal Wedding Sherwani',
     slug: 'royal-wedding-sherwani',
     garmentId: 'bandhgala',
     price: 3200,
-    withFabric: 8200,
     days: 7,
-    cloth: '3.8m fabric',
     cutout: '/garments/sherwani.png',
-    photo: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=900&auto=format&fit=crop&q=85',
-    highlights: ['Crisp structured mandarin collar', 'Brass crest buttons & stole hem', 'Includes matching churidar'],
   },
   {
     id: 'shirt',
-    tabLabel: 'Dress Shirt',
-    title: 'Formal Tailored Executive Shirt',
+    shortLabel: 'Shirt',
+    title: 'Executive Cotton Shirt',
     slug: 'formal-tailored-dress-shirt',
     garmentId: 'shirt',
     price: 480,
-    withFabric: 1340,
     days: 3,
-    cloth: '1.8m fabric',
     cutout: '/garments/oxford-shirt.png',
-    photo: 'https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=900&auto=format&fit=crop&q=85',
-    highlights: ['Single-needle 20 SPI seams', 'French or watch-calibrated cuffs', 'Egyptian Giza cotton options'],
   },
 ];
 
-const QUICK_SERVICES = [
-  { id: 'suits', title: 'Suits & Blazers', sub: 'From ₹1,650', filter: "Men's Tailoring", Icon: ScissorsIcon },
-  { id: 'bridal', title: 'Bridal & Blouses', sub: 'From ₹650', filter: "Women's Couture", Icon: HeartIcon },
-  { id: 'ethnic', title: 'Ethnic & Sherwani', sub: 'From ₹750', filter: 'Ethnic & Wedding', Icon: RulerIcon },
-  { id: 'alter', title: 'Express Alterations', sub: '24h Fit Fix', to: '/alterations', Icon: CheckIcon },
-  { id: 'fabrics', title: 'Mill Fabric Store', sub: 'Raymond · Silk', to: '/fabrics', Icon: Cube3DIcon },
+const STUDIO_TRAY_ITEMS = [
+  { id: 'suit', name: 'Bespoke Navy Suit', price: '₹2,450', img: '/garments/navy-suit.png' },
+  { id: 'blouse', name: 'Bridal Silk Blouse', price: '₹750', img: '/garments/bridal-blouse.png' },
+  { id: 'sherwani', name: 'Wedding Sherwani', price: '₹3,200', img: '/garments/sherwani.png' },
+  { id: 'bandhgala', name: 'Jodhpuri Bandhgala', price: '₹1,950', img: '/garments/bandhgala.png' },
+  { id: 'kurta', name: 'Handloom Silk Kurta', price: '₹750', img: '/garments/silk-kurta.png' },
+  { id: 'blazer', name: 'Linen Ivory Blazer', price: '₹1,650', img: '/garments/ivory-blazer.png' },
 ];
 
-const ITEM_FILTERS = ['All Items', "Men's Tailoring", "Women's Couture", 'Ethnic & Wedding', 'Alterations & Uniforms'];
+const ITEM_FILTERS = ['All', "Men's Tailoring", "Women's Couture", 'Ethnic & Wedding', 'Alterations & Uniforms'];
 
 export default function Home() {
-  const [activePreviewId, setActivePreviewId] = useState('suit');
+  const [activeOutfitId, setActiveOutfitId] = useState('suit');
   const [tailors, setTailors] = useState([]);
-  const [selectedFilter, setSelectedFilter] = useState('All Items');
+  const [selectedFilter, setSelectedFilter] = useState('All');
   const [savedList, setSavedList] = useState(getSavedSlugs);
   const [showAll, setShowAll] = useState(false);
 
-  const activePreview = HERO_PREVIEWS.find((p) => p.id === activePreviewId) || HERO_PREVIEWS[0];
+  const activeOutfit = HERO_OUTFITS.find((o) => o.id === activeOutfitId) || HERO_OUTFITS[0];
 
   useEffect(() => {
     const syncSaved = () => setSavedList(getSavedSlugs());
@@ -105,9 +81,7 @@ export default function Home() {
 
   useEffect(() => {
     getTailors()
-      .then((res) => {
-        setTailors(res.data.tailors || []);
-      })
+      .then((res) => setTailors(res.data.tailors || []))
       .catch((err) => console.error(err));
   }, []);
 
@@ -118,7 +92,7 @@ export default function Home() {
   };
 
   const filteredItems =
-    selectedFilter === 'All Items'
+    selectedFilter === 'All'
       ? TAILOR_ITEMS
       : TAILOR_ITEMS.filter((item) => item.category === selectedFilter);
 
@@ -126,23 +100,25 @@ export default function Home() {
 
   return (
     <div style={{ background: '#FFFFFF' }}>
-      {/* BAND 1: CLEAR PROBLEM-FIRST HERO */}
+      {/* SECTION 1: ARCHITECTURAL EDITORIAL HERO */}
       <section className="tc-hero">
         <div className="container">
           <div className="tc-hero-grid">
-            {/* LEFT: Instant Clarity Pitch */}
+            {/* Left Copy */}
             <div>
-              <div className="tc-hero-eyebrow">
-                <CameraIcon size={13} />
-                <span>3D Photo Try-On &bull; Doorstep Master Tailors</span>
+              <div className="tc-hero-kicker">
+                <span className="tc-live-dot" />
+                <span>Custom Tailoring &middot; Live 3D Photo Try-On</span>
               </div>
 
               <h1 className="tc-hero-title">
-                Don&rsquo;t guess the fit. Try custom outfits on your photo before stitching.
+                Stop guessing the fit.
+                <br />
+                Try it on before it&rsquo;s stitched.
               </h1>
 
               <p className="tc-hero-sub">
-                Skip repeated tailor shop trips and tight or boxy mistakes. Upload your photo to preview 16+ bespoke suits, kurtas &amp; bridal blouses in 3D, get measured at home, and receive your tailored outfit in 3&ndash;5 days.
+                Upload a photo to preview 16+ tailored suits, sherwanis &amp; bridal blouses on yourself live. When you love the look, a verified master tailor measures you at home and delivers in 3&ndash;5 days.
               </p>
 
               <div className="tc-hero-ctas">
@@ -151,234 +127,181 @@ export default function Home() {
                   <span>Try 16 Outfits on Your Photo</span>
                 </Link>
                 <Link to="/tailors" className="btn btn-outline btn-lg btn-pill">
-                  <span>Book Doorstep Tailor</span>
+                  <span>Find a Master Tailor</span>
                 </Link>
               </div>
 
-              <div className="tc-hero-trust num">
+              <div className="tc-hero-metrics num">
                 <div>
-                  <div className="tc-hero-trust-val">16+ Styles Live</div>
-                  <div className="tc-hero-trust-lbl">Photo &amp; Camera 3D Fit</div>
+                  <div className="tc-hero-metric-val">16+ Styles</div>
+                  <div className="tc-hero-metric-lbl">Live Photo &amp; Camera 3D</div>
                 </div>
                 <div>
-                  <div className="tc-hero-trust-val">Home Visit</div>
-                  <div className="tc-hero-trust-lbl">Tape + Fabric Swatches</div>
+                  <div className="tc-hero-metric-val">Doorstep Fit</div>
+                  <div className="tc-hero-metric-lbl">Swatches &amp; Measurements</div>
                 </div>
                 <div>
-                  <div className="tc-hero-trust-val" style={{ color: '#059669' }}>7-Day Guarantee</div>
-                  <div className="tc-hero-trust-lbl">Free Fit Alterations</div>
+                  <div className="tc-hero-metric-val">7-Day Fix</div>
+                  <div className="tc-hero-metric-lbl">Free Alteration Guarantee</div>
                 </div>
               </div>
             </div>
 
-            {/* RIGHT: Interactive Outfit + Stitching Preview Card */}
-            <div className="tc-preview-shell">
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  alignItems: 'center',
-                  gap: 8,
-                  marginBottom: 10,
-                }}
-              >
-                <span style={{ fontSize: 12, fontWeight: 700, color: '#0F172A' }}>
-                  Interactive Stitching &amp; 3D Preview
-                </span>
-                <span className="num" style={{ fontSize: 11.5, fontWeight: 600, color: '#2563EB' }}>
-                  Transparent Pricing
-                </span>
-              </div>
+            {/* Right Clean Atelier Stage + Single Sleek Floating Quick Bar */}
+            <div className="tc-hero-stage">
+              <img
+                src="/images/atelier_hero.jpg"
+                alt="Sunlit custom tailoring workshop with linen blazer on form and measuring tools"
+                className="tc-hero-photo"
+              />
 
-              {/* Garment Switcher Tabs */}
-              <div className="tc-preview-tabs" role="tablist" aria-label="Select outfit type">
-                {HERO_PREVIEWS.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={activePreviewId === item.id}
-                    onClick={() => setActivePreviewId(item.id)}
-                    className={`tc-preview-tab ${activePreviewId === item.id ? 'is-active' : ''}`}
-                  >
-                    {item.tabLabel}
-                  </button>
-                ))}
-              </div>
-
-              {/* Preview Visual + Live Garment Specs */}
-              <div className="tc-preview-stage">
-                <Link to={`/item/${activePreview.slug}`} className="tc-preview-photo" title={`Inspect ${activePreview.title}`}>
-                  <img src={activePreview.photo} alt={activePreview.title} />
-                </Link>
-
-                <div className="tc-preview-info">
-                  <div>
-                    <div className="tc-preview-cutout-box">
-                      <img src={activePreview.cutout} alt={activePreview.tabLabel} />
-                    </div>
-
-                    <div style={{ fontSize: 14, fontWeight: 700, color: '#0F172A', lineHeight: 1.3, marginBottom: 4 }}>
-                      {activePreview.title}
-                    </div>
-
-                    <div className="num" style={{ display: 'flex', alignItems: 'baseline', gap: 8, marginBottom: 10 }}>
-                      <strong style={{ fontSize: 18, color: '#0F172A' }}>
-                        ₹{activePreview.price.toLocaleString('en-IN')}
-                      </strong>
-                      <span style={{ fontSize: 11.5, color: '#64748B' }}>
-                        stitching &middot; {activePreview.days} days
-                      </span>
-                    </div>
-
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginBottom: 12 }}>
-                      {activePreview.highlights.slice(0, 2).map((h) => (
-                        <div key={h} style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11.5, color: '#475569' }}>
-                          <span style={{ color: '#059669', display: 'inline-flex', flexShrink: 0 }}>
-                            <CheckIcon size={12} />
-                          </span>
-                          <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{h}</span>
-                        </div>
-                      ))}
-                    </div>
+              <div className="tc-hero-float-bar">
+                <Link to={`/item/${activeOutfit.slug}`} className="tc-hero-float-garment">
+                  <div className="tc-hero-float-thumb">
+                    <img src={activeOutfit.cutout} alt={activeOutfit.title} />
                   </div>
-
-                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6 }}>
-                    <Link
-                      to={`/virtual-try-on?mode=camera&garment=${activePreview.garmentId}`}
-                      className="btn btn-primary btn-sm"
-                      style={{ fontSize: 11.5, padding: '8px 6px' }}
-                    >
-                      Try 3D
-                    </Link>
-                    <Link
-                      to={`/item/${activePreview.slug}`}
-                      className="btn btn-outline btn-sm"
-                      style={{ fontSize: 11.5, padding: '8px 6px' }}
-                    >
-                      Book Fit
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BAND 2: WHY TAILORCONNECT? (CLEAR PROBLEM -> SOLUTION) */}
-      <section style={{ padding: '44px 0', background: '#FFFFFF' }}>
-        <div className="container">
-          <div style={{ maxWidth: 680, marginBottom: 26 }}>
-            <div className="eyebrow">How It Works</div>
-            <h2 style={{ fontSize: 'clamp(22px, 2.5vw, 30px)', fontWeight: 800, color: '#0F172A', marginBottom: 6 }}>
-              Why customers switch from local tailor shops to TailorConnect
-            </h2>
-            <p style={{ margin: 0, fontSize: 14.5, color: '#475569' }}>
-              Traditional tailoring leaves you guessing the silhouette, visiting shops 4 times, and paying hidden rates. Here is the simpler 3-step way:
-            </p>
-          </div>
-
-          <div className="grid-3">
-            <div style={{ padding: 22, borderRadius: 14, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: '#2563EB', background: '#EFF6FF', padding: '4px 10px', borderRadius: 999 }}>
-                  STEP 01 · TRY IN 3D
-                </span>
-                <CameraIcon size={18} />
-              </div>
-              <h3 style={{ fontSize: 16.5, fontWeight: 700, marginBottom: 6 }}>Preview on your own photo first</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
-                No more imagining how fabric will fall. Upload a portrait photo or use live camera to swap suits, kurtas &amp; bridal blouses on your frame.
-              </p>
-            </div>
-
-            <div style={{ padding: 22, borderRadius: 14, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: '#2563EB', background: '#EFF6FF', padding: '4px 10px', borderRadius: 999 }}>
-                  STEP 02 · DOORSTEP MEASURE
-                </span>
-                <MapPinIcon size={18} />
-              </div>
-              <h3 style={{ fontSize: 16.5, fontWeight: 700, marginBottom: 6 }}>Tailor visits with swatches &amp; tape</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
-                Pick upfront stitching rates, compare verified tailors near you, and schedule a master cutter visit to your home or office.
-              </p>
-            </div>
-
-            <div style={{ padding: 22, borderRadius: 14, background: '#F8FAFC', border: '1px solid #E2E8F0' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
-                <span style={{ fontSize: 12, fontWeight: 800, color: '#059669', background: '#ECFDF5', padding: '4px 10px', borderRadius: 999 }}>
-                  STEP 03 · FREE FIT FIX
-                </span>
-                <RulerIcon size={18} />
-              </div>
-              <h3 style={{ fontSize: 16.5, fontWeight: 700, marginBottom: 6 }}>Live tracking &amp; 7-day fit warranty</h3>
-              <p style={{ margin: 0, fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
-                Track cutting, stitching, and quality check in real time. Delivered to your door with free 7-day alteration support if needed.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* BAND 3: QUICK SERVICE STRIP */}
-      <section style={{ padding: '8px 0 28px', background: '#FFFFFF' }}>
-        <div className="container">
-          <div className="tc-service-strip">
-            {QUICK_SERVICES.map(({ id, title, sub, filter, to, Icon }) => {
-              if (to) {
-                return (
-                  <Link key={id} to={to} className="tc-service-pill">
-                    <span style={{ width: 34, height: 34, borderRadius: 9, background: '#F1F5F9', color: '#0F172A', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                      <Icon size={16} />
-                    </span>
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {title}
-                      </div>
-                      <div style={{ fontSize: 11.5, color: '#64748B' }}>{sub}</div>
-                    </div>
-                  </Link>
-                );
-              }
-
-              const active = selectedFilter === filter;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => {
-                    setSelectedFilter(filter);
-                    setShowAll(true);
-                    document.getElementById('tailor-items-grid')?.scrollIntoView({ behavior: 'smooth' });
-                  }}
-                  className={`tc-service-pill ${active ? 'is-active' : ''}`}
-                >
-                  <span style={{ width: 34, height: 34, borderRadius: 9, background: active ? '#2563EB' : '#F1F5F9', color: active ? '#FFFFFF' : '#0F172A', display: 'grid', placeItems: 'center', flexShrink: 0 }}>
-                    <Icon size={16} />
-                  </span>
                   <div style={{ minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 700, color: '#0F172A', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {title}
+                    <div style={{ fontFamily: 'var(--font-display)', fontSize: 13.5, fontWeight: 700, color: '#0B0F19', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      {activeOutfit.title}
                     </div>
-                    <div style={{ fontSize: 11.5, color: '#64748B' }}>{sub}</div>
+                    <div className="num" style={{ fontSize: 12, color: '#6B7280' }}>
+                      From ₹{activeOutfit.price.toLocaleString('en-IN')} &middot; {activeOutfit.days} days
+                    </div>
                   </div>
-                </button>
-              );
-            })}
+                </Link>
+
+                <div className="tc-hero-swatch-dots">
+                  <div style={{ display: 'flex', gap: 4 }}>
+                    {HERO_OUTFITS.map((o) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => setActiveOutfitId(o.id)}
+                        className={`tc-swatch-pill ${activeOutfitId === o.id ? 'is-active' : ''}`}
+                      >
+                        {o.shortLabel}
+                      </button>
+                    ))}
+                  </div>
+                  <Link
+                    to={`/virtual-try-on?mode=camera&garment=${activeOutfit.garmentId}`}
+                    className="btn btn-brass btn-sm btn-pill"
+                    style={{ padding: '7px 12px', fontSize: 11.5 }}
+                  >
+                    Try 3D &rarr;
+                  </Link>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* BAND 4: CUSTOM GARMENT STITCHING CATALOG */}
-      <section id="tailor-items-grid" style={{ padding: '20px 0 52px', background: '#FFFFFF', borderTop: '1px solid #F1F5F9' }}>
+      {/* SECTION 2: PROBLEM -> SOLUTION EDITORIAL COLUMNS */}
+      <section className="tc-steps-band">
         <div className="container">
-          <div className="flex-between" style={{ marginBottom: 18, alignItems: 'flex-end' }}>
+          <div style={{ maxWidth: 660, marginBottom: 34 }}>
+            <div className="eyebrow">The Problem We Solve</div>
+            <h2 style={{ fontSize: 'clamp(24px, 2.7vw, 34px)', fontWeight: 800, color: '#0B0F19' }}>
+              Why people are replacing local tailor trips with TailorConnect
+            </h2>
+          </div>
+
+          <div className="tc-steps-grid">
+            <div className="tc-step-col">
+              <div className="tc-step-num">01 · NO MORE GUESSWORK</div>
+              <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
+                See the outfit on your body before cloth is cut
+              </h3>
+              <p style={{ margin: 0, fontSize: 14, color: '#4B5563', lineHeight: 1.6 }}>
+                Local shops make you imagine the final cut from flat fabric rolls. Upload one photo here to test suits, kurtas, sherwanis &amp; blouses live first.
+              </p>
+            </div>
+
+            <div className="tc-step-col">
+              <div className="tc-step-num">02 · ZERO SHOP VISITS</div>
+              <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
+                Transparent rates &amp; doorstep measurement
+              </h3>
+              <p style={{ margin: 0, fontSize: 14, color: '#4B5563', lineHeight: 1.6 }}>
+                Compare fixed stitching prices upfront and book a verified master tailor to visit your home with Raymond, Silk &amp; Linen swatch books.
+              </p>
+            </div>
+
+            <div className="tc-step-col">
+              <div className="tc-step-num" style={{ color: '#059669' }}>03 · FIT GUARANTEE</div>
+              <h3 style={{ fontSize: 18, fontWeight: 700, marginBottom: 8 }}>
+                Live stitch tracking &amp; free 7-day alteration
+              </h3>
+              <p style={{ margin: 0, fontSize: 14, color: '#4B5563', lineHeight: 1.6 }}>
+                Track cutting, stitching &amp; pressing online. Every finished outfit comes with doorstep delivery and complimentary 7-day fit adjustments.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: INTERACTIVE 3D STUDIO SPOTLIGHT (OBSIDIAN CONTRAST) */}
+      <section className="tc-dark-band">
+        <div className="container">
+          <div className="tc-dark-grid">
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.12em', textTransform: 'uppercase', color: '#93C5FD', marginBottom: 12 }}>
+                AI Pose-Tracked Try-On Lab
+              </div>
+              <h2 style={{ fontSize: 'clamp(26px, 3vw, 38px)', fontWeight: 800, color: '#FFFFFF', lineHeight: 1.12, marginBottom: 14 }}>
+                Upload one portrait photo. Swap 16 custom silhouettes live.
+              </h2>
+              <p style={{ margin: '0 0 24px', fontSize: 15, color: '#9CA3AF', lineHeight: 1.65 }}>
+                Select any outfit on the right to launch the live 3D fitting room. Works directly in Photo Upload, Live Webcam, or our Spatial 3D Garment Arc.
+              </p>
+
+              <div style={{ display: 'flex', gap: 12, flexWrap: 'wrap' }}>
+                <Link
+                  to="/virtual-try-on?mode=camera"
+                  className="btn btn-lg btn-pill"
+                  style={{ background: '#FFFFFF', color: '#0B0F19' }}
+                >
+                  <CameraIcon size={17} />
+                  <span>Open Photo &amp; Camera Fit</span>
+                </Link>
+                <Link
+                  to="/virtual-try-on?mode=arc"
+                  className="btn btn-lg btn-pill"
+                  style={{ background: 'transparent', color: '#FFFFFF', border: '1px solid rgba(255,255,255,0.28)' }}
+                >
+                  <span>Spatial 3D Closet</span>
+                </Link>
+              </div>
+            </div>
+
+            <div className="tc-garment-tray">
+              {STUDIO_TRAY_ITEMS.map((g) => (
+                <Link
+                  key={g.id}
+                  to={`/virtual-try-on?mode=camera&garment=${g.id}`}
+                  className="tc-tray-tile"
+                >
+                  <img src={g.img} alt={g.name} loading="lazy" />
+                  <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 2 }}>{g.name}</div>
+                  <div className="num" style={{ fontSize: 11.5, color: '#93C5FD' }}>
+                    {g.price} &middot; Try 3D &rarr;
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 4: LOOKBOOK TAILORING MENU */}
+      <section id="tailor-items-grid" style={{ padding: '68px 0', background: '#FFFFFF' }}>
+        <div className="container">
+          <div className="flex-between" style={{ marginBottom: 26, alignItems: 'flex-end' }}>
             <div>
               <div className="eyebrow">Transparent Stitching Menu</div>
-              <h2 style={{ fontSize: 'clamp(21px, 2.3vw, 28px)', fontWeight: 800, color: '#0F172A' }}>
-                Custom outfits you can stitch &amp; try on
+              <h2 style={{ fontSize: 'clamp(24px, 2.7vw, 34px)', fontWeight: 800, color: '#0B0F19' }}>
+                Custom outfits you can stitch &amp; inspect
               </h2>
             </div>
 
@@ -392,9 +315,9 @@ export default function Home() {
                     onClick={() => setSelectedFilter(cat)}
                     className="olx-chip"
                     style={{
-                      background: active ? '#0F172A' : '#FFFFFF',
-                      color: active ? '#FFFFFF' : '#334155',
-                      borderColor: active ? '#0F172A' : '#E2E8F0',
+                      background: active ? '#0B0F19' : '#FFFFFF',
+                      color: active ? '#FFFFFF' : '#374151',
+                      borderColor: active ? '#0B0F19' : '#E5E7EB',
                       fontWeight: active ? 600 : 500,
                     }}
                   >
@@ -409,8 +332,8 @@ export default function Home() {
             {visibleItems.map((item) => {
               const isSaved = savedList.includes(item.slug);
               return (
-                <div key={item.slug} className="olx-card">
-                  <div className="olx-card-media">
+                <div key={item.slug} className="tc-look-card">
+                  <div className="tc-look-media">
                     <Link to={`/item/${item.slug}`} style={{ display: 'block', width: '100%', height: '100%' }}>
                       <img src={item.images[0]} alt={item.title} loading="lazy" />
                     </Link>
@@ -419,27 +342,29 @@ export default function Home() {
                       type="button"
                       className={`olx-heart-btn ${isSaved ? 'saved' : ''}`}
                       onClick={(e) => toggleSave(e, item.slug)}
-                      aria-label="Save design"
+                      aria-label="Save garment"
                     >
                       <HeartIcon size={17} filled={isSaved} />
                     </button>
 
-                    {item.featured && <span className="olx-featured-tag">Popular</span>}
+                    {item.featured && <span className="olx-featured-tag">Most Booked</span>}
                   </div>
 
-                  <div className="olx-card-body">
-                    <div style={{ fontSize: 11, fontWeight: 700, color: '#2563EB', marginBottom: 4 }}>
-                      {item.category}
+                  <div className="tc-look-body">
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#6B7280', marginBottom: 4 }}>
+                      <span>{item.category}</span>
+                      <span className="num">{item.turnaroundDays} Days</span>
                     </div>
 
                     <Link
                       to={`/item/${item.slug}`}
                       style={{
-                        fontSize: 14.5,
+                        fontFamily: 'var(--font-display)',
+                        fontSize: 15.5,
                         fontWeight: 700,
-                        color: '#0F172A',
+                        color: '#0B0F19',
                         lineHeight: 1.3,
-                        marginBottom: 5,
+                        marginBottom: 8,
                         display: '-webkit-box',
                         WebkitLineClamp: 2,
                         WebkitBoxOrient: 'vertical',
@@ -449,35 +374,28 @@ export default function Home() {
                       {item.title}
                     </Link>
 
-                    <div style={{ fontSize: 12, color: '#64748B', marginBottom: 12 }}>
-                      {item.turnaroundDays} Days &middot; {item.fabricMetersRequired > 0 ? `${item.fabricMetersRequired}m cloth needed` : 'Alteration fit'}
-                    </div>
-
                     <div
                       style={{
                         marginTop: 'auto',
-                        paddingTop: 10,
-                        borderTop: '1px solid #F1F5F9',
                         display: 'flex',
                         alignItems: 'center',
                         justifyContent: 'space-between',
                         gap: 8,
                       }}
                     >
-                      <div className="num" style={{ fontSize: 15, fontWeight: 800, color: '#0F172A' }}>
-                        ₹{item.startingPrice.toLocaleString('en-IN')}
-                      </div>
-
+                      <span className="num" style={{ fontSize: 14.5, fontWeight: 800, color: '#0B0F19' }}>
+                        From ₹{item.startingPrice.toLocaleString('en-IN')}
+                      </span>
                       <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                         <Link
                           to={`/virtual-try-on?mode=camera&garment=${item.tryOnGarmentId}`}
-                          style={{ fontSize: 12, fontWeight: 600, color: '#475569' }}
+                          style={{ fontSize: 12.5, fontWeight: 600, color: '#4B5563' }}
                         >
                           Try 3D
                         </Link>
                         <Link
                           to={`/item/${item.slug}`}
-                          style={{ fontSize: 12.5, fontWeight: 700, color: '#2563EB' }}
+                          style={{ fontSize: 12.5, fontWeight: 700, color: '#1D4ED8' }}
                         >
                           Stitch &rarr;
                         </Link>
@@ -490,32 +408,32 @@ export default function Home() {
           </div>
 
           {filteredItems.length > 8 && (
-            <div style={{ textAlign: 'center', marginTop: 28 }}>
+            <div style={{ textAlign: 'center', marginTop: 34 }}>
               <button
                 type="button"
                 onClick={() => setShowAll(!showAll)}
                 className="btn btn-outline btn-pill"
               >
-                {showAll ? 'Show Fewer Outfits' : `Show All ${filteredItems.length} Custom Outfits`}
+                {showAll ? 'Show Fewer Outfits' : `Browse All ${filteredItems.length} Custom Outfits`}
               </button>
             </div>
           )}
         </div>
       </section>
 
-      {/* BAND 5: VERIFIED MASTER TAILORS */}
+      {/* SECTION 5: VERIFIED MASTER TAILORS */}
       {tailors.length > 0 && (
-        <section style={{ padding: '44px 0', background: '#F8FAFC', borderTop: '1px solid #E2E8F0', borderBottom: '1px solid #E2E8F0' }}>
+        <section style={{ padding: '64px 0', background: '#F6F5F2' }}>
           <div className="container">
-            <div className="flex-between" style={{ marginBottom: 20 }}>
+            <div className="flex-between" style={{ marginBottom: 24 }}>
               <div>
-                <div className="eyebrow">Top Rated Artisans</div>
-                <h2 style={{ fontSize: 'clamp(21px, 2.3vw, 28px)', fontWeight: 800, color: '#0F172A' }}>
-                  Verified Master Tailors
+                <div className="eyebrow">Top Rated Ateliers</div>
+                <h2 style={{ fontSize: 'clamp(24px, 2.7vw, 34px)', fontWeight: 800, color: '#0B0F19' }}>
+                  Verified Master Tailors near you
                 </h2>
               </div>
-              <Link to="/tailors" style={{ fontSize: 13.5, fontWeight: 700, color: '#2563EB' }}>
-                View All Tailors &rarr;
+              <Link to="/tailors" style={{ fontSize: 14, fontWeight: 700, color: '#1D4ED8' }}>
+                Explore All Tailors &rarr;
               </Link>
             </div>
 
@@ -528,62 +446,47 @@ export default function Home() {
         </section>
       )}
 
-      {/* BAND 6: 3-ROLE ECOSYSTEM CLARITY (CUSTOMER · TAILOR · ADMIN) */}
-      <section style={{ padding: '48px 0', background: '#FFFFFF' }}>
+      {/* SECTION 6: CLEAN 3-PORTAL PLATFORM ROW (CUSTOMER · TAILOR · ADMIN) */}
+      <section style={{ padding: '60px 0 68px', background: '#FFFFFF' }}>
         <div className="container">
-          <div style={{ textAlign: 'center', maxWidth: 640, margin: '0 auto 28px' }}>
-            <div className="eyebrow">Complete Tailoring Platform</div>
-            <h2 style={{ fontSize: 'clamp(22px, 2.4vw, 30px)', fontWeight: 800, color: '#0F172A', marginBottom: 6 }}>
-              Built for Customers, Master Tailors &amp; Operations
+          <div style={{ maxWidth: 640, marginBottom: 30 }}>
+            <div className="eyebrow">Complete Ecosystem</div>
+            <h2 style={{ fontSize: 'clamp(22px, 2.4vw, 30px)', fontWeight: 800, color: '#0B0F19' }}>
+              Three dedicated portals — built for every side of tailoring
             </h2>
-            <p style={{ margin: 0, fontSize: 14, color: '#64748B' }}>
-              Dedicated tools for ordering custom outfits, managing workshop measurements, and verifying tailor quality.
-            </p>
           </div>
 
-          <div className="grid-3">
-            <div className="card" style={{ padding: 22 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <span style={{ width: 34, height: 34, borderRadius: 9, background: '#EFF6FF', color: '#2563EB', display: 'grid', placeItems: 'center' }}>
-                  <CameraIcon size={17} />
-                </span>
-                <h3 style={{ fontSize: 16, fontWeight: 700 }}>For Customers</h3>
-              </div>
-              <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
-                Preview 16+ garments on your photo in 3D, book doorstep measurement visits, track live stitch progress, and rate master tailors.
+          <div className="tc-role-grid">
+            <div className="tc-role-item">
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#1D4ED8', marginBottom: 6 }}>01 · FOR CUSTOMERS</div>
+              <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>Try 3D, Order &amp; Track Fit</h3>
+              <p style={{ margin: '0 0 12px', fontSize: 13.5, color: '#4B5563', lineHeight: 1.6 }}>
+                Try 16+ garments on your photo, book home measurement visits, track stitch status live, and review completed outfits.
               </p>
-              <Link to="/virtual-try-on?mode=camera" style={{ fontSize: 13, fontWeight: 700, color: '#2563EB' }}>
-                Launch 3D Try-On &rarr;
+              <Link to="/virtual-try-on?mode=camera" style={{ fontSize: 13.5, fontWeight: 700, color: '#0B0F19' }}>
+                Launch 3D Studio &rarr;
               </Link>
             </div>
 
-            <div className="card" style={{ padding: 22 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <span style={{ width: 34, height: 34, borderRadius: 9, background: '#ECFDF5', color: '#059669', display: 'grid', placeItems: 'center' }}>
-                  <ScissorsIcon size={17} />
-                </span>
-                <h3 style={{ fontSize: 16, fontWeight: 700 }}>For Master Tailors</h3>
-              </div>
-              <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
-                Accept digital stitching orders, update storefront pricing, schedule home measurement visits, and build verified customer reviews.
+            <div className="tc-role-item">
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#059669', marginBottom: 6 }}>02 · FOR MASTER TAILORS</div>
+              <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>Manage Orders &amp; Home Visits</h3>
+              <p style={{ margin: '0 0 12px', fontSize: 13.5, color: '#4B5563', lineHeight: 1.6 }}>
+                Accept digital stitching commissions, schedule doorstep measurements, update garment rates, and grow verified ratings.
               </p>
-              <Link to="/register" style={{ fontSize: 13, fontWeight: 700, color: '#059669' }}>
-                Register Your Atelier &rarr;
+              <Link to="/register" style={{ fontSize: 13.5, fontWeight: 700, color: '#0B0F19' }}>
+                Register Your Workshop &rarr;
               </Link>
             </div>
 
-            <div className="card" style={{ padding: 22 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <span style={{ width: 34, height: 34, borderRadius: 9, background: '#F1F5F9', color: '#0F172A', display: 'grid', placeItems: 'center' }}>
-                  <UserIcon size={17} />
-                </span>
-                <h3 style={{ fontSize: 16, fontWeight: 700 }}>Admin Quality Control</h3>
-              </div>
-              <p style={{ margin: '0 0 14px', fontSize: 13.5, color: '#475569', lineHeight: 1.55 }}>
-                Approve and verify tailors, oversee order turnaround SLAs, manage support tickets, and monitor marketplace revenue.
+            <div className="tc-role-item">
+              <div style={{ fontSize: 12, fontWeight: 700, color: '#6B7280', marginBottom: 6 }}>03 · PLATFORM ADMIN</div>
+              <h3 style={{ fontSize: 17, fontWeight: 700, marginBottom: 6 }}>Verify Artisans &amp; Quality SLA</h3>
+              <p style={{ margin: '0 0 12px', fontSize: 13.5, color: '#4B5563', lineHeight: 1.6 }}>
+                Audit master tailors, track turnaround SLAs across cities, resolve customer inquiries, and inspect platform analytics.
               </p>
-              <Link to="/login" style={{ fontSize: 13, fontWeight: 700, color: '#0F172A' }}>
-                Sign In to Portal &rarr;
+              <Link to="/login" style={{ fontSize: 13.5, fontWeight: 700, color: '#0B0F19' }}>
+                Sign In to Console &rarr;
               </Link>
             </div>
           </div>

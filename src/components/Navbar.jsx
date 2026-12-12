@@ -16,6 +16,38 @@ import {
 
 const CITIES = ['India', 'Patna', 'Bhagalpur', 'Ranchi', 'Kolkata', 'New Delhi', 'Mumbai'];
 
+function BrandMark({ dark = true }) {
+  return (
+    <svg
+      width="32"
+      height="32"
+      viewBox="0 0 32 32"
+      fill="none"
+      aria-hidden="true"
+      style={{ flexShrink: 0 }}
+    >
+      <rect
+        width="32"
+        height="32"
+        rx="9"
+        fill={dark ? '#0B0F19' : '#FFFFFF'}
+      />
+      <path
+        d="M9.5 11.5h13M16 11.5v11"
+        stroke={dark ? '#FFFFFF' : '#0B0F19'}
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M11 20.5c1.4 1.6 3.1 2.2 5 2.2 3.2 0 5.5-2.1 5.5-4.9"
+        stroke="#2563EB"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -77,11 +109,9 @@ export default function Navbar() {
     <header className="tc-nav">
       <div className="container">
         <div className="tc-nav-inner">
-          {/* Brand Logo */}
+          {/* Clean Brand Mark */}
           <Link to="/" className="tc-brand" aria-label="TailorConnect Home">
-            <span className="tc-brand-mark">
-              <img src="/images/logo.png" alt="TailorConnect" />
-            </span>
+            <BrandMark />
             <span className="tc-brand-name">TailorConnect</span>
           </Link>
 
@@ -91,8 +121,8 @@ export default function Navbar() {
               to="/virtual-try-on?mode=camera"
               className={`tc-nav-link ${pathname === '/virtual-try-on' ? 'is-active' : ''}`}
             >
+              <span className="tc-live-dot" />
               <span>3D Try-On</span>
-              <span className="tc-nav-pill-tag">LIVE</span>
             </Link>
             <Link
               to="/tailors"
@@ -116,13 +146,12 @@ export default function Navbar() {
 
           {/* Desktop Right Cluster */}
           <div className="tc-nav-right">
-            {/* Compact City Selector */}
             <div style={{ position: 'relative' }}>
               <button
                 type="button"
                 onClick={() => setShowLocationDropdown((prev) => !prev)}
                 className="tc-loc-btn"
-                title="Change Service City"
+                title="Change City"
               >
                 <MapPinIcon size={14} />
                 <span>{selectedCity}</span>
@@ -136,16 +165,16 @@ export default function Navbar() {
                     top: '115%',
                     right: 0,
                     background: '#FFFFFF',
-                    border: '1px solid #E2E8F0',
-                    borderRadius: 12,
-                    boxShadow: '0 16px 32px -12px rgba(15, 23, 42, 0.18)',
+                    border: '1px solid #E5E7EB',
+                    borderRadius: 14,
+                    boxShadow: '0 18px 36px -12px rgba(11, 15, 25, 0.18)',
                     padding: '6px 0',
                     minWidth: 180,
                     zIndex: 1200,
                   }}
                 >
-                  <div style={{ padding: '6px 14px', fontSize: 10.5, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
-                    Select City
+                  <div style={{ padding: '6px 14px', fontSize: 10.5, fontWeight: 700, color: '#6B7280', textTransform: 'uppercase' }}>
+                    Service City
                   </div>
                   {CITIES.map((city) => (
                     <button
@@ -160,8 +189,8 @@ export default function Navbar() {
                         textAlign: 'left',
                         padding: '8px 14px',
                         fontSize: 13,
-                        background: city === selectedCity ? '#EFF6FF' : 'transparent',
-                        color: city === selectedCity ? '#1D4ED8' : '#0F172A',
+                        background: city === selectedCity ? '#F6F5F2' : 'transparent',
+                        color: '#0B0F19',
                         fontWeight: city === selectedCity ? 700 : 500,
                       }}
                     >
@@ -177,7 +206,6 @@ export default function Navbar() {
               onClick={() => setShowSearchBar((prev) => !prev)}
               className="tc-icon-btn"
               aria-label="Search garments and tailors"
-              title="Search garments & tailors"
             >
               <SearchIcon size={15} />
               <span>Search</span>
@@ -191,27 +219,27 @@ export default function Navbar() {
             {!user ? (
               <Link to="/login" className="tc-icon-btn">
                 <UserIcon size={15} />
-                <span>Login</span>
+                <span>Sign In</span>
               </Link>
             ) : (
               <>
-                <Link to={dashboardPath} className="tc-icon-btn" title="Open Dashboard">
+                <Link to={dashboardPath} className="tc-icon-btn" title="Dashboard">
                   <UserIcon size={15} />
-                  <span>{user.name?.split(' ')[0] || 'Dashboard'}</span>
+                  <span>{user.name?.split(' ')[0] || 'Account'}</span>
                 </Link>
                 <button
                   type="button"
                   onClick={handleLogout}
                   className="tc-icon-btn"
-                  style={{ color: '#64748B' }}
+                  style={{ color: '#6B7280' }}
                 >
                   Logout
                 </button>
               </>
             )}
 
-            <Link to="/tailors" className="btn btn-secondary btn-sm btn-pill" style={{ padding: '9px 16px' }}>
-              Book Home Fit
+            <Link to="/tailors" className="btn btn-primary btn-sm btn-pill" style={{ padding: '9px 17px' }}>
+              Book Tailor
             </Link>
           </div>
 
@@ -228,7 +256,7 @@ export default function Navbar() {
             <Link
               to="/saved"
               className="tc-icon-btn"
-              style={{ width: 38, padding: 0, justifyContent: 'center' }}
+              style={{ width: 38, padding: 0, justifyContent: 'center', border: '1px solid #E5E7EB' }}
               aria-label="Saved designs"
             >
               <HeartIcon size={16} filled={savedCount > 0} />
@@ -237,15 +265,15 @@ export default function Navbar() {
               type="button"
               onClick={() => setMobileMenuOpen((prev) => !prev)}
               className="mobile-menu-btn"
-              aria-label="Toggle navigation menu"
+              aria-label="Toggle menu"
             >
-              {mobileMenuOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
+              {mobileMenuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
             </button>
           </div>
         </div>
       </div>
 
-      {/* Desktop Expandable Quick Search Bar */}
+      {/* Desktop Expandable Quick Search */}
       {showSearchBar && (
         <div className="tc-search-popover">
           <div className="container">
@@ -262,12 +290,12 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  style={{ background: 'none', color: '#64748B', fontSize: 12, padding: '4px 8px' }}
+                  style={{ background: 'none', color: '#6B7280', fontSize: 12, padding: '4px 10px' }}
                 >
                   Clear
                 </button>
               )}
-              <button type="submit" className="btn btn-primary btn-sm">
+              <button type="submit" className="btn btn-primary btn-sm btn-pill">
                 Search
               </button>
             </form>
@@ -277,9 +305,9 @@ export default function Navbar() {
                 style={{
                   marginTop: 8,
                   background: '#FFFFFF',
-                  border: '1px solid #E2E8F0',
-                  borderRadius: 12,
-                  boxShadow: '0 12px 24px -8px rgba(15, 23, 42, 0.14)',
+                  border: '1px solid #E5E7EB',
+                  borderRadius: 14,
+                  boxShadow: '0 14px 30px -10px rgba(11, 15, 25, 0.14)',
                   overflow: 'hidden',
                 }}
               >
@@ -296,15 +324,15 @@ export default function Navbar() {
                       alignItems: 'center',
                       gap: 12,
                       padding: '10px 14px',
-                      borderBottom: '1px solid #F1F5F9',
+                      borderBottom: '1px solid #F3F4F6',
                     }}
                   >
-                    <img src={item.images[0]} alt="" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6 }} />
+                    <img src={item.images[0]} alt="" style={{ width: 38, height: 38, objectFit: 'cover', borderRadius: 8 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0F172A' }}>{item.title}</div>
-                      <div style={{ fontSize: 11.5, color: '#64748B' }}>{item.category} &middot; {item.turnaroundDays} Days</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0B0F19' }}>{item.title}</div>
+                      <div style={{ fontSize: 11.5, color: '#6B7280' }}>{item.category} &middot; {item.turnaroundDays} Days</div>
                     </div>
-                    <strong className="num" style={{ fontSize: 13, color: '#2563EB' }}>
+                    <strong className="num" style={{ fontSize: 13, color: '#0B0F19' }}>
                       ₹{item.startingPrice.toLocaleString('en-IN')}
                     </strong>
                   </Link>
@@ -316,13 +344,13 @@ export default function Navbar() {
                     width: '100%',
                     textAlign: 'left',
                     padding: '10px 14px',
-                    background: '#F8FAFC',
-                    color: '#2563EB',
+                    background: '#F6F5F2',
+                    color: '#1D4ED8',
                     fontSize: 13,
                     fontWeight: 600,
                   }}
                 >
-                  Find verified tailors matching &ldquo;{searchQuery.trim()}&rdquo; &rarr;
+                  Find tailors for &ldquo;{searchQuery.trim()}&rdquo; &rarr;
                 </button>
               </div>
             )}
@@ -337,11 +365,11 @@ export default function Navbar() {
             <SearchIcon size={15} />
             <input
               type="text"
-              placeholder='Search "Suit, Blouse, Sherwani, Tailor..."'
+              placeholder='Search "Suit, Blouse, Sherwani..."'
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
-            <button type="submit" className="btn btn-primary btn-sm">
+            <button type="submit" className="btn btn-primary btn-sm btn-pill">
               Go
             </button>
           </form>
@@ -356,9 +384,9 @@ export default function Navbar() {
                 style={{
                   padding: '5px 11px',
                   fontSize: 12,
-                  background: c === selectedCity ? '#0F172A' : '#FFFFFF',
-                  color: c === selectedCity ? '#FFFFFF' : '#334155',
-                  borderColor: c === selectedCity ? '#0F172A' : '#E2E8F0',
+                  background: c === selectedCity ? '#0B0F19' : '#FFFFFF',
+                  color: c === selectedCity ? '#FFFFFF' : '#374151',
+                  borderColor: c === selectedCity ? '#0B0F19' : '#E5E7EB',
                 }}
               >
                 {c}
@@ -366,35 +394,35 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
-            <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#2563EB', fontSize: 14.5 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 11, paddingTop: 4 }}>
+            <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#1D4ED8', fontSize: 14.5 }}>
               Photo &amp; Camera 3D Try-On
             </Link>
-            <Link to="/tailors" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+            <Link to="/tailors" style={{ fontWeight: 600, fontSize: 14, color: '#0B0F19' }}>
               Master Tailors &amp; Doorstep Fit
             </Link>
-            <Link to="/fabrics" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+            <Link to="/fabrics" style={{ fontWeight: 600, fontSize: 14, color: '#0B0F19' }}>
               Mill Fabric Store
             </Link>
-            <Link to="/alterations" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+            <Link to="/alterations" style={{ fontWeight: 600, fontSize: 14, color: '#0B0F19' }}>
               Express Alterations (24h)
             </Link>
-            <Link to="/smart-suggestions" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
-              Smart Style Advisor
+            <Link to="/smart-suggestions" style={{ fontWeight: 600, fontSize: 14, color: '#0B0F19' }}>
+              Style Advisor
             </Link>
-            <Link to="/corporate" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
-              Corporate Uniforms
+            <Link to="/corporate" style={{ fontWeight: 600, fontSize: 14, color: '#0B0F19' }}>
+              Corporate Orders
             </Link>
-            <Link to={dashboardPath} style={{ fontWeight: 700, fontSize: 14, color: '#0F172A' }}>
+            <Link to={dashboardPath} style={{ fontWeight: 700, fontSize: 14, color: '#0B0F19' }}>
               {user
-                ? `${user.role === 'admin' ? 'Admin Console' : user.role === 'tailor' ? 'Tailor Dashboard' : 'My Orders'} (${user.name?.split(' ')[0]})`
-                : 'Login / Sign Up (Customer · Tailor · Admin)'}
+                ? `${user.role === 'admin' ? 'Admin Console' : user.role === 'tailor' ? 'Tailor Studio' : 'My Orders'} (${user.name?.split(' ')[0]})`
+                : 'Sign In (Customer · Tailor · Admin)'}
             </Link>
             {user && (
               <button
                 type="button"
                 onClick={handleLogout}
-                className="btn btn-outline btn-sm"
+                className="btn btn-outline btn-sm btn-pill"
                 style={{ alignSelf: 'flex-start' }}
               >
                 Sign Out
