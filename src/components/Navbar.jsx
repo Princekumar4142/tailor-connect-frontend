@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { TAILOR_ITEMS } from '../data/tailorItems';
 import { getSavedSlugs } from '../utils/savedItems';
@@ -16,24 +16,15 @@ import {
 
 const CITIES = ['India', 'Patna', 'Bhagalpur', 'Ranchi', 'Kolkata', 'New Delhi', 'Mumbai'];
 
-const SUBBAR_CHIPS = [
-  { label: 'Photo 3D Try-On', to: '/virtual-try-on?mode=camera' },
-  { label: 'Spatial Closet', to: '/virtual-try-on?mode=arc' },
-  { label: 'Custom Suits', to: '/tailors?service=Suits' },
-  { label: 'Ethnic & Sherwani', to: '/tailors?service=Wedding' },
-  { label: 'Bridal Blouses', to: '/tailors?service=Women' },
-  { label: 'Alterations', to: '/alterations' },
-  { label: 'Mill Fabrics', to: '/fabrics' },
-];
-
 export default function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [selectedCity, setSelectedCity] = useState('India');
   const [showLocationDropdown, setShowLocationDropdown] = useState(false);
+  const [showSearchBar, setShowSearchBar] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchFocused, setSearchFocused] = useState(false);
   const [savedCount, setSavedCount] = useState(() => getSavedSlugs().length);
 
   useEffect(() => {
@@ -45,6 +36,11 @@ export default function Navbar() {
       window.removeEventListener('storage', sync);
     };
   }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+    setShowLocationDropdown(false);
+  }, [pathname]);
 
   const searchMatches = searchQuery.trim()
     ? TAILOR_ITEMS.filter(
@@ -65,141 +61,225 @@ export default function Navbar() {
     if (searchQuery.trim()) params.set('search', searchQuery.trim());
     if (selectedCity && selectedCity !== 'India') params.set('city', selectedCity);
     navigate(`/tailors?${params.toString()}`);
+    setShowSearchBar(false);
     setMobileMenuOpen(false);
   };
 
-  const todayFormatted = new Date().toLocaleDateString('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  });
+  const dashboardPath = user
+    ? user.role === 'admin'
+      ? '/admin-dashboard'
+      : user.role === 'tailor'
+      ? '/tailor-dashboard'
+      : '/dashboard'
+    : '/login';
 
   return (
-    <header className="olx-header">
+    <header className="tc-nav">
       <div className="container">
-        <div className="olx-header-top">
-          {/* Mobile menu button */}
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="mobile-menu-btn"
-            aria-label="Toggle menu"
-          >
-            {mobileMenuOpen ? <CloseIcon size={22} /> : <MenuIcon size={22} />}
-          </button>
-
-          {/* OLX-style bold brand mark */}
-          <Link to="/" style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0 }}>
-            <span
-              style={{
-                fontWeight: 900,
-                fontSize: 24,
-                letterSpacing: '-0.06em',
-                color: '#002F34',
-                lineHeight: 1,
-              }}
-            >
-              t<span style={{ color: '#3A77FF' }}>c</span>x
+        <div className="tc-nav-inner">
+          {/* Brand Logo */}
+          <Link to="/" className="tc-brand" aria-label="TailorConnect Home">
+            <span className="tc-brand-mark">
+              <img src="/images/logo.png" alt="TailorConnect" />
             </span>
-            <span
-              className="hide-mobile"
-              style={{
-                fontSize: 13,
-                fontWeight: 700,
-                color: '#002F34',
-                letterSpacing: '-0.01em',
-                marginLeft: 2,
-              }}
-            >
-              TailorConnect
-            </span>
+            <span className="tc-brand-name">TailorConnect</span>
           </Link>
 
-          {/* Location Selector Pill */}
-          <div style={{ position: 'relative' }}>
+          {/* Desktop Center Navigation */}
+          <nav className="tc-nav-links" aria-label="Primary Navigation">
+            <Link
+              to="/virtual-try-on?mode=camera"
+              className={`tc-nav-link ${pathname === '/virtual-try-on' ? 'is-active' : ''}`}
+            >
+              <span>3D Try-On</span>
+              <span className="tc-nav-pill-tag">LIVE</span>
+            </Link>
+            <Link
+              to="/tailors"
+              className={`tc-nav-link ${pathname.startsWith('/tailors') ? 'is-active' : ''}`}
+            >
+              Master Tailors
+            </Link>
+            <Link
+              to="/fabrics"
+              className={`tc-nav-link ${pathname === '/fabrics' ? 'is-active' : ''}`}
+            >
+              Mill Fabrics
+            </Link>
+            <Link
+              to="/alterations"
+              className={`tc-nav-link ${pathname === '/alterations' ? 'is-active' : ''}`}
+            >
+              Alterations
+            </Link>
+          </nav>
+
+          {/* Desktop Right Cluster */}
+          <div className="tc-nav-right">
+            {/* Compact City Selector */}
+            <div style={{ position: 'relative' }}>
+              <button
+                type="button"
+                onClick={() => setShowLocationDropdown((prev) => !prev)}
+                className="tc-loc-btn"
+                title="Change Service City"
+              >
+                <MapPinIcon size={14} />
+                <span>{selectedCity}</span>
+                <ChevronRightIcon size={13} />
+              </button>
+
+              {showLocationDropdown && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    top: '115%',
+                    right: 0,
+                    background: '#FFFFFF',
+                    border: '1px solid #E2E8F0',
+                    borderRadius: 12,
+                    boxShadow: '0 16px 32px -12px rgba(15, 23, 42, 0.18)',
+                    padding: '6px 0',
+                    minWidth: 180,
+                    zIndex: 1200,
+                  }}
+                >
+                  <div style={{ padding: '6px 14px', fontSize: 10.5, fontWeight: 700, color: '#64748B', textTransform: 'uppercase' }}>
+                    Select City
+                  </div>
+                  {CITIES.map((city) => (
+                    <button
+                      key={city}
+                      type="button"
+                      onClick={() => {
+                        setSelectedCity(city);
+                        setShowLocationDropdown(false);
+                      }}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        padding: '8px 14px',
+                        fontSize: 13,
+                        background: city === selectedCity ? '#EFF6FF' : 'transparent',
+                        color: city === selectedCity ? '#1D4ED8' : '#0F172A',
+                        fontWeight: city === selectedCity ? 700 : 500,
+                      }}
+                    >
+                      {city}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
             <button
               type="button"
-              onClick={() => setShowLocationDropdown(!showLocationDropdown)}
-              className="olx-loc-btn"
+              onClick={() => setShowSearchBar((prev) => !prev)}
+              className="tc-icon-btn"
+              aria-label="Search garments and tailors"
+              title="Search garments & tailors"
             >
-              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <MapPinIcon size={16} />
-                <span>{selectedCity}</span>
-              </span>
-              <ChevronRightIcon size={15} />
+              <SearchIcon size={15} />
+              <span>Search</span>
             </button>
 
-            {showLocationDropdown && (
-              <div
-                style={{
-                  position: 'absolute',
-                  top: '108%',
-                  left: 0,
-                  background: '#FFFFFF',
-                  border: '1px solid #D8DFE6',
-                  borderRadius: 8,
-                  boxShadow: '0 8px 24px rgba(0, 47, 52, 0.14)',
-                  padding: '6px 0',
-                  minWidth: 210,
-                  zIndex: 1200,
-                }}
-              >
-                <div style={{ padding: '6px 14px', fontSize: 11, fontWeight: 700, color: '#5C7A7D', textTransform: 'uppercase' }}>
-                  Select Location
-                </div>
-                {CITIES.map((city) => (
-                  <button
-                    key={city}
-                    type="button"
-                    onClick={() => {
-                      setSelectedCity(city);
-                      setShowLocationDropdown(false);
-                    }}
-                    style={{
-                      width: '100%',
-                      textAlign: 'left',
-                      padding: '9px 14px',
-                      fontSize: 13.5,
-                      background: city === selectedCity ? '#EDF3FF' : 'transparent',
-                      color: city === selectedCity ? '#285CE0' : '#002F34',
-                      fontWeight: city === selectedCity ? 700 : 500,
-                    }}
-                  >
-                    {city}
-                  </button>
-                ))}
-              </div>
+            <Link to="/saved" className="tc-icon-btn" title="Saved Designs">
+              <HeartIcon size={15} filled={savedCount > 0} />
+              <span>{savedCount > 0 ? savedCount : 'Saved'}</span>
+            </Link>
+
+            {!user ? (
+              <Link to="/login" className="tc-icon-btn">
+                <UserIcon size={15} />
+                <span>Login</span>
+              </Link>
+            ) : (
+              <>
+                <Link to={dashboardPath} className="tc-icon-btn" title="Open Dashboard">
+                  <UserIcon size={15} />
+                  <span>{user.name?.split(' ')[0] || 'Dashboard'}</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="tc-icon-btn"
+                  style={{ color: '#64748B' }}
+                >
+                  Logout
+                </button>
+              </>
             )}
+
+            <Link to="/tailors" className="btn btn-secondary btn-sm btn-pill" style={{ padding: '9px 16px' }}>
+              Book Home Fit
+            </Link>
           </div>
 
-          {/* Main Search Pill with Instant Item + Tailor Autocomplete */}
-          <form onSubmit={handleSearchSubmit} className="olx-search-pill olx-search-desktop" style={{ position: 'relative' }}>
-            <input
-              type="text"
-              placeholder='Search "Custom Suits, Blouses, Sherwani, Alterations"'
-              value={searchQuery}
-              onFocus={() => setSearchFocused(true)}
-              onBlur={() => setTimeout(() => setSearchFocused(false), 180)}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                setSearchFocused(true);
-              }}
-            />
-            <button type="submit" className="olx-search-circle" aria-label="Search">
-              <SearchIcon size={17} />
+          {/* Mobile Compact Header Actions */}
+          <div className="tc-mobile-actions">
+            <Link
+              to="/virtual-try-on?mode=camera"
+              className="btn btn-primary btn-sm btn-pill"
+              style={{ padding: '7px 12px', fontSize: 12 }}
+            >
+              <CameraIcon size={14} />
+              <span>3D Try-On</span>
+            </Link>
+            <Link
+              to="/saved"
+              className="tc-icon-btn"
+              style={{ width: 38, padding: 0, justifyContent: 'center' }}
+              aria-label="Saved designs"
+            >
+              <HeartIcon size={16} filled={savedCount > 0} />
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              className="mobile-menu-btn"
+              aria-label="Toggle navigation menu"
+            >
+              {mobileMenuOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
             </button>
+          </div>
+        </div>
+      </div>
 
-            {searchFocused && searchQuery.trim().length > 0 && (
+      {/* Desktop Expandable Quick Search Bar */}
+      {showSearchBar && (
+        <div className="tc-search-popover">
+          <div className="container">
+            <form onSubmit={handleSearchSubmit} className="tc-search-bar">
+              <SearchIcon size={16} />
+              <input
+                type="text"
+                autoFocus
+                placeholder='Search "Bespoke Suit, Bridal Blouse, Sherwani, Patna Tailors..."'
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery('')}
+                  style={{ background: 'none', color: '#64748B', fontSize: 12, padding: '4px 8px' }}
+                >
+                  Clear
+                </button>
+              )}
+              <button type="submit" className="btn btn-primary btn-sm">
+                Search
+              </button>
+            </form>
+
+            {searchQuery.trim().length > 0 && (
               <div
                 style={{
-                  position: 'absolute',
-                  top: '108%',
-                  left: 0,
-                  right: 0,
+                  marginTop: 8,
                   background: '#FFFFFF',
-                  border: '1px solid #D8DFE6',
-                  borderRadius: 8,
-                  boxShadow: '0 12px 28px rgba(0, 47, 52, 0.16)',
-                  zIndex: 1200,
+                  border: '1px solid #E2E8F0',
+                  borderRadius: 12,
+                  boxShadow: '0 12px 24px -8px rgba(15, 23, 42, 0.14)',
                   overflow: 'hidden',
                 }}
               >
@@ -208,159 +288,65 @@ export default function Navbar() {
                     key={item.slug}
                     to={`/item/${item.slug}`}
                     onClick={() => {
-                      setSearchFocused(false);
+                      setShowSearchBar(false);
                       setSearchQuery('');
                     }}
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: 10,
-                      padding: '9px 14px',
+                      gap: 12,
+                      padding: '10px 14px',
                       borderBottom: '1px solid #F1F5F9',
-                      color: '#002F34',
-                      textDecoration: 'none',
                     }}
                   >
-                    <img src={item.images[0]} alt="" style={{ width: 34, height: 34, objectFit: 'cover', borderRadius: 4 }} />
+                    <img src={item.images[0]} alt="" style={{ width: 36, height: 36, objectFit: 'cover', borderRadius: 6 }} />
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 13, fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {item.title}
-                      </div>
-                      <div style={{ fontSize: 11, color: '#5C7A7D' }}>{item.category}</div>
+                      <div style={{ fontSize: 13.5, fontWeight: 600, color: '#0F172A' }}>{item.title}</div>
+                      <div style={{ fontSize: 11.5, color: '#64748B' }}>{item.category} &middot; {item.turnaroundDays} Days</div>
                     </div>
-                    <strong className="num" style={{ fontSize: 12.5, color: '#3A77FF' }}>
+                    <strong className="num" style={{ fontSize: 13, color: '#2563EB' }}>
                       ₹{item.startingPrice.toLocaleString('en-IN')}
                     </strong>
                   </Link>
                 ))}
                 <button
                   type="button"
-                  onMouseDown={handleSearchSubmit}
+                  onClick={handleSearchSubmit}
                   style={{
                     width: '100%',
                     textAlign: 'left',
                     padding: '10px 14px',
-                    background: '#F7F9FA',
-                    color: '#3A77FF',
-                    fontSize: 12.5,
-                    fontWeight: 700,
+                    background: '#F8FAFC',
+                    color: '#2563EB',
+                    fontSize: 13,
+                    fontWeight: 600,
                   }}
                 >
-                  Search all verified tailors for &ldquo;{searchQuery.trim()}&rdquo; &rarr;
+                  Find verified tailors matching &ldquo;{searchQuery.trim()}&rdquo; &rarr;
                 </button>
               </div>
             )}
-          </form>
-
-          {/* Mobile Right Quick CTA */}
-          <div style={{ marginLeft: 'auto', display: 'flex', alignItems: 'center', gap: 10 }} className="show-mobile">
-            <Link to="/virtual-try-on" style={{ fontSize: 12, fontWeight: 700, color: '#3A77FF' }}>
-              3D Try-On
-            </Link>
-            <Link to="/tailors" className="olx-post-btn" style={{ padding: '5px 12px', fontSize: 12 }}>
-              + Book Fit
-            </Link>
-          </div>
-
-          {/* Desktop Action Cluster */}
-          <div className="olx-nav-actions">
-            <Link to="/virtual-try-on" className="olx-icon-action" title="3D Virtual Try-On">
-              <CameraIcon size={19} />
-              <span>3D Try-On</span>
-            </Link>
-
-            <Link
-              to="/saved"
-              className="olx-icon-action"
-              title="Saved Tailoring Designs"
-            >
-              <HeartIcon size={19} filled={savedCount > 0} />
-              <span>{savedCount > 0 ? `Saved (${savedCount})` : 'Saved'}</span>
-            </Link>
-
-            {!user ? (
-              <Link to="/login" className="olx-icon-action">
-                <UserIcon size={19} />
-                <span>Login</span>
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to={
-                    user.role === 'admin'
-                      ? '/admin-dashboard'
-                      : user.role === 'tailor'
-                      ? '/tailor-dashboard'
-                      : '/dashboard'
-                  }
-                  className="olx-icon-action"
-                  title="Open Dashboard"
-                >
-                  <UserIcon size={19} />
-                  <span>{user.name?.split(' ')[0] || 'Account'}</span>
-                </Link>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  className="olx-chip"
-                  style={{ padding: '4px 10px', fontSize: 11.5, cursor: 'pointer' }}
-                  title="Sign Out"
-                >
-                  Logout
-                </button>
-              </>
-            )}
-
-            <Link to="/tailors" className="olx-post-btn">
-              <span>+</span>
-              <span>Book Fit</span>
-            </Link>
           </div>
         </div>
-      </div>
-
-      {/* Mobile Search Row */}
-      <form onSubmit={handleSearchSubmit} className="olx-mobile-search-row">
-        <div className="olx-search-pill" style={{ height: 40 }}>
-          <input
-            type="text"
-            placeholder='Search "Suits, Tailors, Fabrics"'
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{ fontSize: 13 }}
-          />
-          <button type="submit" className="olx-search-circle" style={{ width: 32, height: 32 }} aria-label="Search">
-            <SearchIcon size={15} />
-          </button>
-        </div>
-      </form>
-
-      {/* Row 2: ALL CATEGORIES blue pill + scrollable category chips + date */}
-      <div className="olx-subbar">
-        <div className="container olx-subbar-inner">
-          <Link to="/tailors" className="olx-all-cat-btn">
-            <MenuIcon size={15} />
-            <span>ALL CATEGORIES</span>
-          </Link>
-
-          <div className="olx-chips-scroll">
-            {SUBBAR_CHIPS.map((chip) => (
-              <Link key={chip.label} to={chip.to} className="olx-chip">
-                {chip.label}
-              </Link>
-            ))}
-          </div>
-
-          <span className="olx-date-tag num" style={{ fontSize: 12, color: '#5C7A7D', whiteSpace: 'nowrap', flexShrink: 0 }}>
-            {todayFormatted}
-          </span>
-        </div>
-      </div>
+      )}
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="mobile-drawer open">
-          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 4 }}>
+          <form onSubmit={handleSearchSubmit} className="tc-search-bar">
+            <SearchIcon size={15} />
+            <input
+              type="text"
+              placeholder='Search "Suit, Blouse, Sherwani, Tailor..."'
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+            <button type="submit" className="btn btn-primary btn-sm">
+              Go
+            </button>
+          </form>
+
+          <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
             {CITIES.map((c) => (
               <button
                 key={c}
@@ -368,55 +354,53 @@ export default function Navbar() {
                 onClick={() => setSelectedCity(c)}
                 className="olx-chip"
                 style={{
-                  background: c === selectedCity ? '#3A77FF' : '#FFFFFF',
-                  color: c === selectedCity ? '#FFFFFF' : '#002F34',
-                  borderColor: c === selectedCity ? '#3A77FF' : '#D8DFE6',
+                  padding: '5px 11px',
+                  fontSize: 12,
+                  background: c === selectedCity ? '#0F172A' : '#FFFFFF',
+                  color: c === selectedCity ? '#FFFFFF' : '#334155',
+                  borderColor: c === selectedCity ? '#0F172A' : '#E2E8F0',
                 }}
               >
                 {c}
               </button>
             ))}
           </div>
-          <Link to="/virtual-try-on?mode=camera" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 700, color: '#3A77FF', fontSize: 14.5 }}>
-            Photo &amp; Camera 3D Try-On
-          </Link>
-          <Link to="/virtual-try-on?mode=arc" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            Spatial Photo Closet
-          </Link>
-          <Link to="/saved" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            Saved Designs {savedCount > 0 ? `(${savedCount})` : ''}
-          </Link>
-          <Link to="/tailors" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            Browse All Tailors
-          </Link>
-          <Link to="/fabrics" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            Pure Fabric Store
-          </Link>
-          <Link to="/alterations" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, fontSize: 14 }}>
-            Alterations &amp; Fitting
-          </Link>
-          <Link
-            to={
-              user
-                ? user.role === 'admin'
-                  ? '/admin-dashboard'
-                  : user.role === 'tailor'
-                  ? '/tailor-dashboard'
-                  : '/dashboard'
-                : '/login'
-            }
-            onClick={() => setMobileMenuOpen(false)}
-            style={{ fontWeight: 600, fontSize: 14 }}
-          >
-            {user
-              ? `${user.role === 'admin' ? 'Admin Console' : user.role === 'tailor' ? 'Tailor Dashboard' : 'My Dashboard'} (${user.name?.split(' ')[0]})`
-              : 'Login / Register'}
-          </Link>
-          {user && (
-            <button onClick={() => { handleLogout(); setMobileMenuOpen(false); }} className="btn btn-outline btn-sm">
-              Sign Out
-            </button>
-          )}
+
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
+            <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#2563EB', fontSize: 14.5 }}>
+              Photo &amp; Camera 3D Try-On
+            </Link>
+            <Link to="/tailors" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+              Master Tailors &amp; Doorstep Fit
+            </Link>
+            <Link to="/fabrics" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+              Mill Fabric Store
+            </Link>
+            <Link to="/alterations" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+              Express Alterations (24h)
+            </Link>
+            <Link to="/smart-suggestions" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+              Smart Style Advisor
+            </Link>
+            <Link to="/corporate" style={{ fontWeight: 600, fontSize: 14, color: '#0F172A' }}>
+              Corporate Uniforms
+            </Link>
+            <Link to={dashboardPath} style={{ fontWeight: 700, fontSize: 14, color: '#0F172A' }}>
+              {user
+                ? `${user.role === 'admin' ? 'Admin Console' : user.role === 'tailor' ? 'Tailor Dashboard' : 'My Orders'} (${user.name?.split(' ')[0]})`
+                : 'Login / Sign Up (Customer · Tailor · Admin)'}
+            </Link>
+            {user && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="btn btn-outline btn-sm"
+                style={{ alignSelf: 'flex-start' }}
+              >
+                Sign Out
+              </button>
+            )}
+          </div>
         </div>
       )}
     </header>
