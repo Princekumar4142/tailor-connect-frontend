@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getSavedSlugs } from '../utils/savedItems';
-import { MenuIcon, CloseIcon, HeartIcon, CameraIcon, UserIcon } from './Icons';
+import { MenuIcon, CloseIcon, HeartIcon, CameraIcon, ScissorsIcon, UserIcon, LogoutIcon } from './Icons';
 
 export function PlumTailorLogo() {
   return (
@@ -64,116 +64,112 @@ export default function Navbar() {
     : '/login';
 
   return (
-    <>
-      {/* CloudTailor Top Announcement Strip */}
-      <div className="ct-topbar">
-        <div className="container-page ct-topbar-inner">
-          <p style={{ margin: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-            Free 3D photo outfit try-on &amp; designer consultation with every stitching order
-          </p>
-          <div className="hide-mobile" style={{ display: 'flex', alignItems: 'center', gap: 16, flexShrink: 0 }}>
-            <Link to="/saved" style={{ fontWeight: 600 }}>
-              Saved ({savedCount})
-            </Link>
-            <Link to={dashboardPath} style={{ fontWeight: 600, color: '#3A1E58' }}>
-              {user ? `${user.name?.split(' ')[0]} · Dashboard` : 'Customer · Tailor · Admin Login'}
-            </Link>
-            {user && (
-              <button type="button" onClick={logout} style={{ fontSize: 12, fontWeight: 600, color: '#5B2E8A' }}>
-                Logout
-              </button>
-            )}
-          </div>
+    <header className="ct-header">
+      <div className="container-page ct-header-inner">
+        <Link to="/" aria-label="TailorConnect home" style={{ flexShrink: 0 }}>
+          <PlumTailorLogo />
+        </Link>
+
+        {/* Clean Icon-Only Action Bar */}
+        <div className="ct-icon-actions">
+          <Link
+            to="/virtual-try-on?mode=camera"
+            className={`ct-icon-btn ${pathname === '/virtual-try-on' ? 'active' : ''}`}
+            aria-label="3D Photo & Camera Try-On"
+            title="3D Photo & Camera Try-On"
+          >
+            <CameraIcon size={18} />
+          </Link>
+
+          <Link
+            to="/tailors"
+            className={`ct-icon-btn hide-mobile ${pathname.startsWith('/tailors') ? 'active' : ''}`}
+            aria-label="Master Tailors"
+            title="Master Tailors"
+          >
+            <ScissorsIcon size={18} />
+          </Link>
+
+          <Link
+            to="/saved"
+            className={`ct-icon-btn ${pathname === '/saved' ? 'active' : ''}`}
+            aria-label="Saved Designs"
+            title="Saved Designs"
+          >
+            <HeartIcon size={18} filled={savedCount > 0} />
+            {savedCount > 0 && <span className="ct-icon-badge">{savedCount}</span>}
+          </Link>
+
+          <Link
+            to={dashboardPath}
+            className={`ct-icon-btn ${pathname.includes('dashboard') || pathname === '/login' ? 'active' : ''}`}
+            aria-label={user ? `${user.name} Dashboard` : 'Sign In (Customer, Tailor, Admin)'}
+            title={user ? `${user.name} · Dashboard` : 'Customer · Tailor · Admin Login'}
+          >
+            <UserIcon size={18} />
+            {user && <span className="ct-icon-dot" />}
+          </Link>
+
+          {user && (
+            <button
+              type="button"
+              onClick={logout}
+              className="ct-icon-btn"
+              aria-label="Logout"
+              title="Logout"
+            >
+              <LogoutIcon size={17} />
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((p) => !p)}
+            className="ct-icon-btn"
+            aria-label="Menu"
+            title="Menu"
+          >
+            {mobileMenuOpen ? <CloseIcon size={18} /> : <MenuIcon size={18} />}
+          </button>
         </div>
       </div>
 
-      {/* Main Sticky Header matching CloudTailor */}
-      <header className="ct-header">
-        <div className="container-page ct-header-inner">
-          <Link to="/" aria-label="TailorConnect home" style={{ flexShrink: 0 }}>
-            <PlumTailorLogo />
+      {/* Quick Navigation Drawer */}
+      {mobileMenuOpen && (
+        <div className="mobile-drawer open">
+          <a href="/#categories" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, color: '#141726' }}>
+            Garments We Stitch
+          </a>
+          <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#5B2E8A' }}>
+            3D Outfit Photo &amp; Camera Try-On
           </Link>
-
-          <nav className="ct-nav" aria-label="Primary">
-            <a href="/#categories">Garments</a>
-            <Link to="/virtual-try-on?mode=camera" style={{ color: pathname === '/virtual-try-on' ? '#5B2E8A' : undefined }}>
-              3D Try-On
-            </Link>
-            <a href="/#how">How it works</a>
-            <Link to="/tailors" style={{ color: pathname.startsWith('/tailors') ? '#5B2E8A' : undefined }}>
-              Tailors
-            </Link>
-            <Link to="/fabrics" style={{ color: pathname === '/fabrics' ? '#5B2E8A' : undefined }}>
-              Fabrics
-            </Link>
-            <a href="/#reviews">Reviews</a>
-            <a href="/#contact">Help</a>
-          </nav>
-
-          <Link to="/virtual-try-on?mode=camera" className="btn btn-text hide-mobile">
-            Try Outfits in 3D &rsaquo;
+          <Link to="/tailors" style={{ fontWeight: 600, color: '#141726' }}>
+            Master Tailors
           </Link>
-
-          {/* Mobile Actions */}
-          <div className="ct-mobile-actions">
-            <Link
-              to="/virtual-try-on?mode=camera"
-              className="btn btn-primary btn-sm"
-              style={{ height: 34, paddingInline: 12, fontSize: 12 }}
-            >
-              <CameraIcon size={14} />
-              <span>3D Fit</span>
-            </Link>
+          <Link to="/fabrics" style={{ fontWeight: 600, color: '#141726' }}>
+            Pure Mill Fabrics
+          </Link>
+          <Link to="/alterations" style={{ fontWeight: 600, color: '#141726' }}>
+            Express Alterations
+          </Link>
+          <Link to="/saved" style={{ fontWeight: 600, color: '#141726' }}>
+            Saved Designs
+          </Link>
+          <Link to={dashboardPath} style={{ fontWeight: 700, color: '#3A1E58' }}>
+            {user ? `${user.name?.split(' ')[0]} · Dashboard` : 'Account / Login'}
+          </Link>
+          {user && (
             <button
               type="button"
-              onClick={() => setMobileMenuOpen((p) => !p)}
-              className="mobile-menu-btn"
-              aria-label="Toggle Menu"
+              onClick={logout}
+              className="btn btn-secondary btn-sm"
+              style={{ alignSelf: 'flex-start' }}
             >
-              {mobileMenuOpen ? <CloseIcon size={19} /> : <MenuIcon size={19} />}
+              Logout
             </button>
-          </div>
+          )}
         </div>
-
-        {/* Mobile Drawer */}
-        {mobileMenuOpen && (
-          <div className="mobile-drawer open">
-            <a href="/#categories" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, color: '#141726' }}>
-              Garments We Stitch
-            </a>
-            <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#5B2E8A' }}>
-              Launch 3D Outfit Photo Try-On
-            </Link>
-            <Link to="/tailors" style={{ fontWeight: 600, color: '#141726' }}>
-              Find Master Tailors
-            </Link>
-            <Link to="/fabrics" style={{ fontWeight: 600, color: '#141726' }}>
-              Mill Fabric Store
-            </Link>
-            <Link to="/alterations" style={{ fontWeight: 600, color: '#141726' }}>
-              Express Alterations
-            </Link>
-            <Link to="/saved" style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 600, color: '#141726' }}>
-              <HeartIcon size={15} filled={savedCount > 0} />
-              <span>Saved Designs ({savedCount})</span>
-            </Link>
-            <Link to={dashboardPath} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, fontWeight: 700, color: '#3A1E58' }}>
-              <UserIcon size={15} />
-              <span>{user ? `${user.name?.split(' ')[0]} · Dashboard` : 'Sign In (Customer · Tailor · Admin)'}</span>
-            </Link>
-            {user && (
-              <button
-                type="button"
-                onClick={logout}
-                className="btn btn-secondary btn-sm"
-                style={{ alignSelf: 'flex-start' }}
-              >
-                Logout
-              </button>
-            )}
-          </div>
-        )}
-      </header>
-    </>
+      )}
+    </header>
   );
 }

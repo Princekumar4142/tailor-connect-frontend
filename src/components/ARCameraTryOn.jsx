@@ -31,8 +31,39 @@ const CATEGORIES = [
   'Women & Bridal',
 ];
 
+const SAMPLE_PORTRAITS = [
+  { label: 'Formal Suit Model', src: '/images/catalog/suit.jpg', defaultGarmentId: 'suit' },
+  { label: 'Bridal Blouse Model', src: '/images/catalog/blouse.jpg', defaultGarmentId: 'blouse' },
+  { label: 'Nehru Bandi Model', src: '/images/catalog/bandi.jpg', defaultGarmentId: 'waistcoat' },
+  { label: 'Casual Shirt Model', src: '/images/catalog/shirt.jpg', defaultGarmentId: 'shirt' },
+];
+
 function lerp(a, b, t) {
   return a + (b - a) * t;
+}
+
+/**
+ * Computes normalized lighting gain (0.85..1.05) from a source image/video so
+ * rendered garments blend into indoor or bright lighting naturally.
+ */
+function sampleLightingGain(sourceEl, scratchCanvas) {
+  try {
+    const c = scratchCanvas || document.createElement('canvas');
+    c.width = 16;
+    c.height = 16;
+    const sctx = c.getContext('2d', { willReadFrequently: true });
+    sctx.drawImage(sourceEl, 0, 0, 16, 16);
+    const data = sctx.getImageData(4, 5, 8, 8).data;
+    let sum = 0;
+    const count = data.length / 4;
+    for (let i = 0; i < data.length; i += 4) {
+      sum += 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+    }
+    const avgLuma = sum / Math.max(1, count); // 0..255
+    return Math.max(0.84, Math.min(1.04, 0.78 + (avgLuma / 255) * 0.28));
+  } catch {
+    return 1.0;
+  }
 }
 
 export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' }) {
@@ -61,8 +92,12 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
   const [uploadedImage, setUploadedImage] = useState(null);
   const [cutoutStudioBg, setCutoutStudioBg] = useState(true);
   const [poseModelReady, setPoseModelReady] = useState(false);
+  const [segmenterReady, setSegmenterReady] = useState(false);
   const [poseStatus, setPoseStatus] = useState('loading'); // 'loading' | 'searching' | 'locked' | 'error'
   const [estimatedSize, setEstimatedSize] = useState('M (40")');
+  const [photoTick, setPhotoTick] = useState(0);
+  const [analyzingPhoto, setAnalyzingPhoto] = useState(false);
+  const [showOriginalCompare, setShowOriginalCompare] = useState(false);
 
   // Fine-tune calibration sliders
   const [scale, setScale] = useState(1.0);
@@ -85,11 +120,12 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
   const landmarkerRef = useRef(null);
   const segmenterRef = useRef(null);
   const runningModeRef = useRef('VIDEO');
-  const segRunningModeRef = useRef('IMAGE');
   const smoothedPoseRef = useRef(null);
   const segMaskRef = useRef(null);
   const segBgBufferRef = useRef(null);
-  const segHashRef = useRef('');
+  const lightingGainRef = useRef(1.0);
+  const lightScratchRef = useRef(null);
+  const analysisCanvasRef = useRef(null);
   const tempGarmentCanvasRef = useRef(null);
   const latestGeomRef = useRef(null);
 
@@ -103,10 +139,18 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
     }
   }, [initialGarmentId]);
 
-  // Preload all 16 transparent studio PNGs cleanly
+  // Load selected garment FIRST (~25ms), then warm up the rest in background
   useEffect(() => {
     let active = true;
-    if (engine?.preloadAllGarments) {
+    if (engine?.preloadPriority) {
+      const { firstPromise, restPromise } = engine.preloadPriority(initialGarmentId);
+      firstPromise.then(() => {
+        if (active) setAssetsLoaded(true);
+      });
+      restPromise.then(() => {
+        if (active) setPhotoTick((t) => t + 1);
+      });
+    } else if (engine?.preloadAllGarments) {
       engine.preloadAllGarments().then(() => {
         if (active) setAssetsLoaded(true);
       });
@@ -114,69 +158,89 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
     return () => {
       active = false;
     };
-  }, [engine]);
+  }, [engine, initialGarmentId]);
 
-  // Initialize MediaPipe PoseLandmarker + ImageSegmenter (for portrait background cutout)
+  // Also ensure manually chosen garment is decoded immediately if still streaming
+  useEffect(() => {
+    if (!engine?.loadGarmentImage || !selectedGarment?.img) return;
+    engine.loadGarmentImage(selectedGarment.img).then(() => {
+      setPhotoTick((t) => t + 1);
+    });
+  }, [engine, selectedGarment]);
+
+  // Fast Parallel Initialization of Local MediaPipe PoseLandmarker + Selfie Segmenter
   useEffect(() => {
     let cancelled = false;
-    async function initModels() {
-      try {
-        const vision = await FilesetResolver.forVisionTasks('/mediapipe-wasm');
-        const poseUrl =
-          'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
-        const segUrl =
-          'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
 
-        let lm;
-        try {
-          lm = await PoseLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: poseUrl, delegate: 'GPU' },
-            runningMode: 'VIDEO',
-            numPoses: 1,
-          });
-        } catch {
-          lm = await PoseLandmarker.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: poseUrl, delegate: 'CPU' },
-            runningMode: 'VIDEO',
-            numPoses: 1,
-          });
-        }
-
-        let seg = null;
-        try {
-          seg = await ImageSegmenter.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: segUrl, delegate: 'GPU' },
-            runningMode: 'IMAGE',
-            outputConfidenceMasks: true,
-          });
-        } catch {
+    async function createPose(vision) {
+      const localPose = '/mediapipe-models/pose_landmarker_lite.task';
+      const fallbackPose =
+        'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+      for (const path of [localPose, fallbackPose]) {
+        for (const delegate of ['GPU', 'CPU']) {
           try {
-            seg = await ImageSegmenter.createFromOptions(vision, {
-              baseOptions: { modelAssetPath: segUrl, delegate: 'CPU' },
+            return await PoseLandmarker.createFromOptions(vision, {
+              baseOptions: { modelAssetPath: path, delegate },
+              runningMode: 'VIDEO',
+              numPoses: 1,
+            });
+          } catch {}
+        }
+      }
+      throw new Error('Pose model unavailable');
+    }
+
+    async function createSegmenter(vision) {
+      const localSeg = '/mediapipe-models/selfie_segmenter.tflite';
+      const fallbackSeg =
+        'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+      for (const path of [localSeg, fallbackSeg]) {
+        for (const delegate of ['GPU', 'CPU']) {
+          try {
+            return await ImageSegmenter.createFromOptions(vision, {
+              baseOptions: { modelAssetPath: path, delegate },
               runningMode: 'IMAGE',
               outputConfidenceMasks: true,
             });
-          } catch {
-            seg = null;
-          }
+          } catch {}
         }
+      }
+      return null;
+    }
 
-        if (cancelled) {
-          lm.close();
-          seg?.close();
-          return;
-        }
-        landmarkerRef.current = lm;
-        segmenterRef.current = seg;
-        runningModeRef.current = 'VIDEO';
-        segRunningModeRef.current = 'IMAGE';
-        setPoseModelReady(true);
-        setPoseStatus('searching');
+    async function initModels() {
+      try {
+        const vision = await FilesetResolver.forVisionTasks('/mediapipe-wasm');
+        if (cancelled) return;
+
+        // Launch both downloads in parallel; unlock Pose as soon as it resolves!
+        const posePromise = createPose(vision).then((lm) => {
+          if (cancelled) {
+            lm.close();
+            return;
+          }
+          landmarkerRef.current = lm;
+          runningModeRef.current = 'VIDEO';
+          setPoseModelReady(true);
+          setPoseStatus('searching');
+        });
+
+        const segPromise = createSegmenter(vision).then((seg) => {
+          if (cancelled) {
+            seg?.close();
+            return;
+          }
+          segmenterRef.current = seg;
+          setSegmenterReady(true);
+        });
+
+        await Promise.all([posePromise, segPromise]);
       } catch (err) {
         console.warn('MediaPipe init fallback:', err);
         if (!cancelled) setPoseStatus('error');
       }
     }
+
     initModels();
     return () => {
       cancelled = true;
@@ -227,13 +291,34 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
     return () => stopCamera();
   }, [mode, startCamera, stopCamera]);
 
-  // Run pose + segmentation on uploaded portrait photo
+  // Fast resized pose + segmentation + lighting match on uploaded/sample portrait photo
   useEffect(() => {
-    if (mode !== 'upload' || !uploadedImage || !uploadImgRef.current || !poseModelReady) return;
+    if (mode !== 'upload' || !uploadedImage || !uploadImgRef.current) return;
     const imgEl = uploadImgRef.current;
+    let cancelled = false;
 
     const analyzePhoto = async () => {
-      if (!imgEl.naturalWidth) return;
+      if (!imgEl.naturalWidth || cancelled) return;
+      setAnalyzingPhoto(true);
+      lightingGainRef.current = sampleLightingGain(imgEl, lightScratchRef.current);
+
+      // Downscale giant camera-roll images to max 720px so MediaPipe Pose + Cutout runs in ~50ms instead of seconds
+      const nw = imgEl.naturalWidth;
+      const nh = imgEl.naturalHeight;
+      const maxDim = Math.max(nw, nh);
+      let inferSource = imgEl;
+      if (maxDim > 720) {
+        const s = 720 / maxDim;
+        const cw = Math.max(1, Math.round(nw * s));
+        const ch = Math.max(1, Math.round(nh * s));
+        const ac = analysisCanvasRef.current || document.createElement('canvas');
+        ac.width = cw;
+        ac.height = ch;
+        ac.getContext('2d').drawImage(imgEl, 0, 0, cw, ch);
+        analysisCanvasRef.current = ac;
+        inferSource = ac;
+      }
+
       const lm = landmarkerRef.current;
       const seg = segmenterRef.current;
 
@@ -243,178 +328,151 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             await lm.setOptions({ runningMode: 'IMAGE' });
             runningModeRef.current = 'IMAGE';
           }
-          const res = lm.detect(imgEl);
-          if (res?.landmarks?.[0]?.length >= 25) {
-            smoothedPoseRef.current = res.landmarks[0];
-            setPoseStatus('locked');
-          } else {
-            smoothedPoseRef.current = null;
-            setPoseStatus('searching');
+          const res = lm.detect(inferSource);
+          if (!cancelled) {
+            if (res?.landmarks?.[0]?.length >= 25) {
+              smoothedPoseRef.current = res.landmarks[0];
+              setPoseStatus('locked');
+            } else {
+              smoothedPoseRef.current = null;
+              setPoseStatus('searching');
+            }
+            setPhotoTick((t) => t + 1);
           }
         } catch (e) {
           console.warn('Static pose detection error:', e);
         }
       }
 
-      if (seg) {
+      if (seg && !cancelled) {
         try {
-          const segRes = seg.segment(imgEl);
+          const segRes = seg.segment(inferSource);
           const conf = segRes?.confidenceMasks?.[0];
-          if (conf) {
+          if (conf && !cancelled) {
             const floatData = new Float32Array(conf.getAsFloat32Array());
             segMaskRef.current = { width: conf.width, height: conf.height, data: floatData };
-            segHashRef.current = `${uploadedImage.slice(0, 48)}_${conf.width}x${conf.height}`;
-            segBgBufferRef.current = null; // force fresh studio cutout buffer
+            segBgBufferRef.current = null;
             conf.close?.();
+            setPhotoTick((t) => t + 1);
           }
           segRes?.close?.();
         } catch (e) {
           console.warn('Image segmentation fallback:', e);
         }
       }
+
+      if (!cancelled) setAnalyzingPhoto(false);
     };
 
     if (imgEl.complete && imgEl.naturalWidth) analyzePhoto();
     else imgEl.onload = analyzePhoto;
-  }, [mode, uploadedImage, poseModelReady]);
 
-  // Render Loop: Background / Portrait + Anatomical Mesh Garment
-  useEffect(() => {
-    let rafId = 0;
-    let lastVideoTime = -1;
+    return () => {
+      cancelled = true;
+    };
+  }, [mode, uploadedImage, poseModelReady, segmenterReady]);
 
-    const renderFrame = async () => {
-      const container = containerRef.current;
-      const canvas = overlayCanvasRef.current;
-      if (!container || !canvas || !engine) {
-        rafId = requestAnimationFrame(renderFrame);
-        return;
-      }
+  // Shared canvas draw helper (runs continuously only in active Live Camera; on-demand in Photo/Studio modes!)
+  const drawViewportFrame = useCallback(() => {
+    const container = containerRef.current;
+    const canvas = overlayCanvasRef.current;
+    if (!container || !canvas || !engine) return;
 
-      const W = container.clientWidth;
-      const H = container.clientHeight;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
-        canvas.width = Math.round(W * dpr);
-        canvas.height = Math.round(H * dpr);
-      }
+    const W = container.clientWidth;
+    const H = container.clientHeight;
+    if (!W || !H) return;
 
-      const ctx = canvas.getContext('2d');
-      ctx.save();
-      ctx.scale(dpr, dpr);
-      ctx.clearRect(0, 0, W, H);
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (canvas.width !== Math.round(W * dpr) || canvas.height !== Math.round(H * dpr)) {
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+    }
 
-      let srcW = W;
-      let srcH = H;
-      const isCam = mode === 'camera' && cameraActive && videoRef.current?.readyState >= 2;
-      const isImg = mode === 'upload' && uploadedImage && uploadImgRef.current?.naturalWidth;
+    const ctx = canvas.getContext('2d');
+    ctx.save();
+    ctx.scale(dpr, dpr);
+    ctx.clearRect(0, 0, W, H);
 
-      if (isCam) {
-        srcW = videoRef.current.videoWidth;
-        srcH = videoRef.current.videoHeight;
-        const lm = landmarkerRef.current;
-        if (lm && videoRef.current.currentTime !== lastVideoTime) {
-          lastVideoTime = videoRef.current.currentTime;
-          try {
-            if (runningModeRef.current !== 'VIDEO') {
-              await lm.setOptions({ runningMode: 'VIDEO' });
-              runningModeRef.current = 'VIDEO';
-            }
-            const res = lm.detectForVideo(videoRef.current, performance.now());
-            if (res?.landmarks?.[0]?.length >= 25) {
-              const raw = res.landmarks[0];
-              if (!smoothedPoseRef.current) {
-                smoothedPoseRef.current = raw.map((p) => ({ ...p }));
-              } else {
-                for (let i = 0; i < raw.length; i++) {
-                  smoothedPoseRef.current[i] = {
-                    x: lerp(smoothedPoseRef.current[i].x, raw[i].x, 0.35),
-                    y: lerp(smoothedPoseRef.current[i].y, raw[i].y, 0.35),
-                    visibility: raw[i].visibility,
-                  };
-                }
-              }
-              setPoseStatus((prev) => (prev !== 'locked' ? 'locked' : prev));
-            } else {
-              smoothedPoseRef.current = null;
-              setPoseStatus((prev) => (prev === 'locked' ? 'searching' : prev));
-            }
-          } catch {}
-        }
-      } else if (isImg) {
-        srcW = uploadImgRef.current.naturalWidth;
-        srcH = uploadImgRef.current.naturalHeight;
+    let srcW = W;
+    let srcH = H;
+    const isCam = mode === 'camera' && cameraActive && videoRef.current?.readyState >= 2;
+    const isImg = mode === 'upload' && uploadedImage && uploadImgRef.current?.naturalWidth;
 
-        // If Studio Cutout BG is enabled for uploaded portrait, draw clean segmented person over soft boutique wall!
-        if (cutoutStudioBg && segMaskRef.current) {
-          if (!segBgBufferRef.current || segBgBufferRef.current.w !== W || segBgBufferRef.current.h !== H) {
-            const pCanvas = document.createElement('canvas');
-            pCanvas.width = W;
-            pCanvas.height = H;
-            const pctx = pCanvas.getContext('2d');
+    if (isCam) {
+      srcW = videoRef.current.videoWidth;
+      srcH = videoRef.current.videoHeight;
+    } else if (isImg) {
+      srcW = uploadImgRef.current.naturalWidth;
+      srcH = uploadImgRef.current.naturalHeight;
 
-            // Soft sunlit boutique fitting-room backdrop
-            const bgGrad = pctx.createLinearGradient(0, 0, 0, H);
-            bgGrad.addColorStop(0, '#F3F0EA');
-            bgGrad.addColorStop(0.65, '#E7E2D8');
-            bgGrad.addColorStop(1, '#DCD5C8');
-            pctx.fillStyle = bgGrad;
-            pctx.fillRect(0, 0, W, H);
+      // Studio Cutout Backdrop compositing (skipped during Before/After Compare original toggle)
+      if (!showOriginalCompare && cutoutStudioBg && segMaskRef.current) {
+        if (!segBgBufferRef.current || segBgBufferRef.current.w !== W || segBgBufferRef.current.h !== H) {
+          const pCanvas = document.createElement('canvas');
+          pCanvas.width = W;
+          pCanvas.height = H;
+          const pctx = pCanvas.getContext('2d');
 
-            // Subtle architectural vertical panels & warm key light
-            const glow = pctx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.35, W * 0.65);
-            glow.addColorStop(0, 'rgba(255,255,255,0.65)');
-            glow.addColorStop(1, 'rgba(255,255,255,0)');
-            pctx.fillStyle = glow;
-            pctx.fillRect(0, 0, W, H);
+          const bgGrad = pctx.createLinearGradient(0, 0, 0, H);
+          bgGrad.addColorStop(0, '#FBF9F5');
+          bgGrad.addColorStop(0.65, '#EFECE6');
+          bgGrad.addColorStop(1, '#E3DCEB');
+          pctx.fillStyle = bgGrad;
+          pctx.fillRect(0, 0, W, H);
 
-            // Draw user masked cleanly with soft alpha edges
-            const img = uploadImgRef.current;
-            const coverScale = Math.max(W / srcW, H / srcH);
-            const renW = srcW * coverScale;
-            const renH = srcH * coverScale;
-            const offX = (W - renW) * 0.5;
-            const offY = (H - renH) * 0.5;
+          const glow = pctx.createRadialGradient(W * 0.5, H * 0.35, 30, W * 0.5, H * 0.35, W * 0.65);
+          glow.addColorStop(0, 'rgba(255,255,255,0.75)');
+          glow.addColorStop(1, 'rgba(255,255,255,0)');
+          pctx.fillStyle = glow;
+          pctx.fillRect(0, 0, W, H);
 
-            const personBuf = document.createElement('canvas');
-            personBuf.width = W;
-            personBuf.height = H;
-            const pb = personBuf.getContext('2d');
-            pb.drawImage(img, offX, offY, renW, renH);
+          const img = uploadImgRef.current;
+          const coverScale = Math.max(W / srcW, H / srcH);
+          const renW = srcW * coverScale;
+          const renH = srcH * coverScale;
+          const offX = (W - renW) * 0.5;
+          const offY = (H - renH) * 0.35;
 
-            const mask = segMaskRef.current;
-            const mc = document.createElement('canvas');
-            mc.width = mask.width;
-            mc.height = mask.height;
-            const mctx = mc.getContext('2d');
-            const mData = mctx.createImageData(mask.width, mask.height);
-            const md = mData.data;
-            for (let i = 0; i < mask.data.length; i++) {
-              const a = Math.max(0, Math.min(1, (mask.data[i] - 0.32) / 0.38));
-              const k = i * 4;
-              md[k] = 255;
-              md[k + 1] = 255;
-              md[k + 2] = 255;
-              md[k + 3] = Math.round(a * 255);
-            }
-            mctx.putImageData(mData, 0, 0);
+          const personBuf = document.createElement('canvas');
+          personBuf.width = W;
+          personBuf.height = H;
+          const pb = personBuf.getContext('2d');
+          pb.drawImage(img, offX, offY, renW, renH);
 
-            pb.save();
-            pb.globalCompositeOperation = 'destination-in';
-            pb.filter = 'blur(1.4px)';
-            pb.drawImage(mc, offX, offY, renW, renH);
-            pb.restore();
-
-            pctx.shadowColor = 'rgba(0, 0, 0, 0.20)';
-            pctx.shadowBlur = 24;
-            pctx.drawImage(personBuf, 0, 0);
-            segBgBufferRef.current = { canvas: pCanvas, w: W, h: H };
+          const mask = segMaskRef.current;
+          const mc = document.createElement('canvas');
+          mc.width = mask.width;
+          mc.height = mask.height;
+          const mctx = mc.getContext('2d');
+          const mData = mctx.createImageData(mask.width, mask.height);
+          const md = mData.data;
+          for (let i = 0; i < mask.data.length; i++) {
+            const a = Math.max(0, Math.min(1, (mask.data[i] - 0.32) / 0.38));
+            const k = i * 4;
+            md[k] = 255;
+            md[k + 1] = 255;
+            md[k + 2] = 255;
+            md[k + 3] = Math.round(a * 255);
           }
-          ctx.drawImage(segBgBufferRef.current.canvas, 0, 0, W, H);
-        }
-      }
+          mctx.putImageData(mData, 0, 0);
 
-      const pose = (isCam || isImg) ? smoothedPoseRef.current : null;
+          pb.save();
+          pb.globalCompositeOperation = 'destination-in';
+          pb.filter = 'blur(1.4px)';
+          pb.drawImage(mc, offX, offY, renW, renH);
+          pb.restore();
+
+          pctx.shadowColor = 'rgba(20, 14, 34, 0.20)';
+          pctx.shadowBlur = 22;
+          pctx.drawImage(personBuf, 0, 0);
+          segBgBufferRef.current = { canvas: pCanvas, w: W, h: H };
+        }
+        ctx.drawImage(segBgBufferRef.current.canvas, 0, 0, W, H);
+      }
+    }
+
+    if (!showOriginalCompare) {
+      const pose = isCam || isImg ? smoothedPoseRef.current : null;
       const shouldMirror = isCam && mirrored && facingMode === 'user';
       const geom = engine.buildPoseGeometry(pose, srcW, srcH, W, H, shouldMirror, {
         scale,
@@ -422,9 +480,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
         shoulderFactor,
       });
 
-      if (!isCam && !isImg) geom.isRealPerson = false;
-      else geom.isRealPerson = true;
-
+      geom.isRealPerson = Boolean(isCam || isImg);
       if (geom.rawLandmarks) {
         setEstimatedSize((prev) => (prev !== geom.estimatedSize ? geom.estimatedSize : prev));
       }
@@ -438,15 +494,12 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
         engine.renderAnatomicalGarment(ctx, geom, selectedGarment, selectedColorTuple, {
           showSkeleton,
           tempCanvas: tempGarmentCanvasRef.current,
+          lightingGain: geom.isRealPerson ? lightingGainRef.current : 1.0,
         });
       }
+    }
 
-      ctx.restore();
-      rafId = requestAnimationFrame(renderFrame);
-    };
-
-    rafId = requestAnimationFrame(renderFrame);
-    return () => cancelAnimationFrame(rafId);
+    ctx.restore();
   }, [
     engine,
     mode,
@@ -455,19 +508,93 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
     cutoutStudioBg,
     selectedGarment,
     selectedColorTuple,
-    assetsLoaded,
     scale,
     offsetY,
     shoulderFactor,
     mirrored,
     facingMode,
     showSkeleton,
+    showOriginalCompare,
   ]);
+
+  // Continuous RAF ONLY when Live Camera is active; on-demand + ResizeObserver in Upload/Studio 3D modes
+  useEffect(() => {
+    if (mode !== 'camera' || !cameraActive) {
+      drawViewportFrame();
+      const el = containerRef.current;
+      if (!el || typeof ResizeObserver === 'undefined') return undefined;
+      const ro = new ResizeObserver(() => drawViewportFrame());
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+
+    let rafId = 0;
+    let lastVideoTime = -1;
+    let frameCounter = 0;
+    let cancelled = false;
+
+    const tickCamera = async () => {
+      if (cancelled) return;
+      const vid = videoRef.current;
+      const lm = landmarkerRef.current;
+      if (vid && vid.readyState >= 2 && lm && vid.currentTime !== lastVideoTime) {
+        lastVideoTime = vid.currentTime;
+        frameCounter += 1;
+        if (frameCounter % 24 === 1) {
+          lightingGainRef.current = sampleLightingGain(vid, lightScratchRef.current);
+        }
+        try {
+          if (runningModeRef.current !== 'VIDEO') {
+            await lm.setOptions({ runningMode: 'VIDEO' });
+            runningModeRef.current = 'VIDEO';
+          }
+          const res = lm.detectForVideo(vid, performance.now());
+          if (res?.landmarks?.[0]?.length >= 25) {
+            const raw = res.landmarks[0];
+            if (!smoothedPoseRef.current) {
+              smoothedPoseRef.current = raw.map((p) => ({ ...p }));
+            } else {
+              for (let i = 0; i < raw.length; i++) {
+                smoothedPoseRef.current[i] = {
+                  x: lerp(smoothedPoseRef.current[i].x, raw[i].x, 0.38),
+                  y: lerp(smoothedPoseRef.current[i].y, raw[i].y, 0.38),
+                  visibility: raw[i].visibility,
+                };
+              }
+            }
+            setPoseStatus((prev) => (prev !== 'locked' ? 'locked' : prev));
+          } else {
+            smoothedPoseRef.current = null;
+            setPoseStatus((prev) => (prev === 'locked' ? 'searching' : prev));
+          }
+        } catch {}
+      }
+      drawViewportFrame();
+      rafId = requestAnimationFrame(tickCamera);
+    };
+
+    rafId = requestAnimationFrame(tickCamera);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
+  }, [mode, cameraActive, drawViewportFrame, assetsLoaded, photoTick]);
 
   const handleGarmentChange = (g) => {
     setSelectedGarment(g);
     setSelectedColorTuple(g.colors?.[0]);
     setSelectedLapel(g.defaultLapel || g.lapels?.[0]);
+  };
+
+  const loadSamplePortrait = (sample) => {
+    smoothedPoseRef.current = null;
+    segMaskRef.current = null;
+    segBgBufferRef.current = null;
+    setShowOriginalCompare(false);
+    setUploadedImage(sample.src);
+    setMode('upload');
+    const target = findGarment(sample.defaultGarmentId);
+    if (target) handleGarmentChange(target);
   };
 
   const processPhotoFile = (file) => {
@@ -477,6 +604,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
       smoothedPoseRef.current = null;
       segMaskRef.current = null;
       segBgBufferRef.current = null;
+      setShowOriginalCompare(false);
       setUploadedImage(ev.target.result);
       setMode('upload');
     };
@@ -505,19 +633,22 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
     const ctx = outCanvas.getContext('2d');
 
     const finishCapture = () => {
-      if (latestGeomRef.current && selectedGarment) {
+      if (!showOriginalCompare && latestGeomRef.current && selectedGarment) {
         engine.renderAnatomicalGarment(
           ctx,
           latestGeomRef.current,
           selectedGarment,
           selectedColorTuple,
-          { showSkeleton: false }
+          {
+            showSkeleton: false,
+            lightingGain: latestGeomRef.current.isRealPerson ? lightingGainRef.current : 1.0,
+          }
         );
       }
-      ctx.fillStyle = 'rgba(0, 47, 52, 0.90)';
+      ctx.fillStyle = 'rgba(58, 30, 88, 0.92)';
       ctx.fillRect(14, H - 46, Math.min(340, W - 28), 32);
       ctx.fillStyle = '#FFFFFF';
-      ctx.font = '600 12px Inter, sans-serif';
+      ctx.font = '600 12px Poppins, system-ui, sans-serif';
       ctx.fillText(
         `TailorConnect · ${selectedGarment?.name} (${selectedColorTuple?.[0]})`,
         24,
@@ -613,7 +744,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
       {/* Header Bar */}
       <div
         style={{
-          background: '#002F34',
+          background: 'linear-gradient(135deg, #3A1E58 0%, #5B2E8A 100%)',
           color: '#FFFFFF',
           padding: '15px 22px',
           display: 'flex',
@@ -629,8 +760,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               width: 38,
               height: 38,
               borderRadius: '10px',
-              background: '#3A77FF',
-              color: '#FFFFFF',
+              background: 'rgba(203, 191, 129, 0.22)',
+              border: '1px solid rgba(203, 191, 129, 0.45)',
+              color: '#F5E7C3',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
@@ -654,15 +786,17 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   letterSpacing: '0.05em',
                 }}
               >
-                {poseStatus === 'locked'
+                {analyzingPhoto
+                  ? 'FITTING GARMENT...'
+                  : poseStatus === 'locked'
                   ? '33 LANDMARKS LOCKED'
                   : poseStatus === 'loading'
-                  ? 'LOADING AI MODEL...'
+                  ? 'WARMING AI ENGINE...'
                   : '16 PHOTOREALISTIC OUTFITS'}
               </span>
             </div>
-            <p style={{ margin: 0, fontSize: 12, color: '#CBD5E1' }}>
-              Upload your portrait photo or open live camera to switch across 16 real outfits &amp; shades instantly.
+            <p style={{ margin: 0, fontSize: 12, color: '#E8DFF2' }}>
+              Try instantly on sample models, upload your photo, or launch live camera.
             </p>
           </div>
         </div>
@@ -670,7 +804,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
         {/* Mode Switcher */}
         <div
           style={{
-            background: 'rgba(255, 255, 255, 0.12)',
+            background: 'rgba(255, 255, 255, 0.14)',
             padding: 4,
             borderRadius: 'var(--radius-pill)',
             display: 'flex',
@@ -680,8 +814,8 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
         >
           <label
             style={{
-              background: mode === 'upload' ? '#3A77FF' : 'transparent',
-              color: '#FFFFFF',
+              background: mode === 'upload' ? '#FFFFFF' : 'transparent',
+              color: mode === 'upload' ? '#3A1E58' : '#FFFFFF',
               padding: '7px 14px',
               borderRadius: 'var(--radius-pill)',
               fontSize: 12.5,
@@ -702,7 +836,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             onClick={() => setMode('camera')}
             style={{
               background: mode === 'camera' ? '#FFFFFF' : 'transparent',
-              color: mode === 'camera' ? '#002F34' : '#E2E8F0',
+              color: mode === 'camera' ? '#3A1E58' : '#F3EEF9',
               padding: '7px 14px',
               borderRadius: 'var(--radius-pill)',
               fontSize: 12.5,
@@ -721,7 +855,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             onClick={() => setMode('mannequin')}
             style={{
               background: mode === 'mannequin' ? '#FFFFFF' : 'transparent',
-              color: mode === 'mannequin' ? '#002F34' : '#E2E8F0',
+              color: mode === 'mannequin' ? '#3A1E58' : '#F3EEF9',
               padding: '7px 14px',
               borderRadius: 'var(--radius-pill)',
               fontSize: 12.5,
@@ -742,12 +876,12 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
         {/* Left Viewport */}
         <div
           ref={containerRef}
+          className="tryon-viewport"
           onDragOver={(e) => e.preventDefault()}
           onDrop={handleDrop}
           style={{
             position: 'relative',
-            background: '#111827',
-            minHeight: 560,
+            background: '#1E142D',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -783,7 +917,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 objectFit: 'cover',
                 position: 'absolute',
                 inset: 0,
-                opacity: cutoutStudioBg && segMaskRef.current ? 0 : 1,
+                opacity: !showOriginalCompare && cutoutStudioBg && segMaskRef.current ? 0 : 1,
               }}
             />
           )}
@@ -793,7 +927,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               style={{
                 position: 'absolute',
                 inset: 0,
-                background: 'radial-gradient(circle at 50% 34%, #FBF9F5 0%, #E7E2D8 100%)',
+                background: 'radial-gradient(circle at 50% 34%, #FBF9F5 0%, #EAE3F0 100%)',
               }}
             />
           )}
@@ -804,41 +938,41 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               style={{
                 position: 'relative',
                 zIndex: 25,
-                background: 'rgba(255, 255, 255, 0.96)',
-                color: '#002F34',
-                padding: '28px 26px',
+                background: 'rgba(255, 255, 255, 0.97)',
+                color: '#3A1E58',
+                padding: '24px 22px',
                 borderRadius: 'var(--radius-lg)',
-                maxWidth: 380,
+                maxWidth: 420,
                 textAlign: 'center',
-                margin: 24,
-                boxShadow: '0 24px 50px rgba(0,0,0,0.35)',
+                margin: 20,
+                boxShadow: '0 24px 50px rgba(26, 14, 42, 0.42)',
               }}
             >
               <div
                 style={{
-                  width: 52,
-                  height: 52,
+                  width: 48,
+                  height: 48,
                   borderRadius: '50%',
-                  background: '#EDF3FF',
-                  color: '#3A77FF',
+                  background: '#F5F2FB',
+                  color: '#5B2E8A',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  margin: '0 auto 14px',
+                  margin: '0 auto 12px',
                 }}
               >
-                <UploadIcon size={24} />
+                <UploadIcon size={22} />
               </div>
-              <h4 style={{ margin: '0 0 8px', fontSize: 18, fontWeight: 700 }}>
-                Upload Your Photo to Try 16+ Outfits
+              <h4 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: '#3A1E58' }}>
+                Upload Your Photo or Test a Sample Model
               </h4>
-              <p style={{ fontSize: 13, color: '#5C7A7D', lineHeight: 1.5, marginBottom: 18 }}>
-                Upload any straight front portrait or half/full body photo. AI automatically aligns neck, shoulders &amp; sleeves and cuts out the background cleanly.
+              <p style={{ fontSize: 12.5, color: '#61636D', lineHeight: 1.5, marginBottom: 14 }}>
+                Select a straight front portrait — AI detects 33 pose landmarks, blends ambient lighting, and maps 16 outfits onto your frame.
               </p>
-              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 10, justifyContent: 'center', flexWrap: 'wrap', marginBottom: 16 }}>
                 <label className="btn btn-primary btn-pill" style={{ cursor: 'pointer' }}>
                   <UploadIcon size={15} />
-                  <span>Select Photo</span>
+                  <span>Select Your Photo</span>
                   <input type="file" accept="image/*" onChange={handlePhotoUpload} style={{ display: 'none' }} />
                 </label>
                 <button
@@ -847,8 +981,40 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   className="btn btn-outline btn-pill"
                 >
                   <CameraIcon size={15} />
-                  <span>Use Camera</span>
+                  <span>Live Camera</span>
                 </button>
+              </div>
+
+              <div style={{ borderTop: '1px solid #EBE7F2', paddingTop: 12 }}>
+                <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#7D7563', marginBottom: 8 }}>
+                  Instant 1-Click Sample Models
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 8 }}>
+                  {SAMPLE_PORTRAITS.map((sp) => (
+                    <button
+                      key={sp.src}
+                      type="button"
+                      onClick={() => loadSamplePortrait(sp)}
+                      style={{
+                        border: '1px solid #DFD9EA',
+                        borderRadius: 10,
+                        padding: 4,
+                        background: '#FAF8F4',
+                        textAlign: 'center',
+                        transition: 'transform 0.15s ease, border-color 0.15s ease',
+                      }}
+                    >
+                      <img
+                        src={sp.src}
+                        alt={sp.label}
+                        style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover', objectPosition: 'top', borderRadius: 7, display: 'block' }}
+                      />
+                      <span style={{ display: 'block', fontSize: 10, fontWeight: 600, color: '#3A1E58', marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        {sp.label.split(' ')[0]}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
           )}
@@ -871,7 +1037,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               style={{
                 position: 'relative',
                 zIndex: 26,
-                background: 'rgba(0, 47, 52, 0.94)',
+                background: 'rgba(58, 30, 88, 0.94)',
                 color: '#FFFFFF',
                 padding: '24px',
                 borderRadius: 'var(--radius-md)',
@@ -881,7 +1047,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               }}
             >
               <h4 style={{ color: '#FFFFFF', margin: '0 0 8px', fontSize: 16 }}>Camera Permission Needed</h4>
-              <p style={{ fontSize: 13, color: '#CBD5E1', lineHeight: 1.5, marginBottom: 16 }}>
+              <p style={{ fontSize: 13, color: '#E8DFF2', lineHeight: 1.5, marginBottom: 16 }}>
                 {cameraError}
               </p>
               <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>
@@ -903,7 +1069,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               top: 14,
               left: 14,
               zIndex: 24,
-              background: 'rgba(0, 47, 52, 0.86)',
+              background: 'rgba(30, 20, 45, 0.84)',
               backdropFilter: 'blur(10px)',
               padding: '8px 14px',
               borderRadius: 'var(--radius-sm)',
@@ -911,35 +1077,52 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               color: '#FFFFFF',
             }}
           >
-            <div style={{ fontSize: 10, textTransform: 'uppercase', color: '#23E5DB', fontWeight: 700, letterSpacing: '0.06em' }}>
-              {poseStatus === 'locked' ? 'AI Pose + Mesh Fit Locked' : 'Photorealistic Wardrobe'}
+            <div style={{ fontSize: 10, textTransform: 'uppercase', color: '#CBBF81', fontWeight: 700, letterSpacing: '0.06em' }}>
+              {analyzingPhoto
+                ? 'Scanning 33 Landmarks...'
+                : poseStatus === 'locked'
+                ? 'AI Pose + Mesh Fit Locked'
+                : 'Photorealistic Wardrobe'}
             </div>
             <div className="num" style={{ fontSize: 13, fontWeight: 600 }}>
               {selectedGarment?.name} ({selectedColorTuple?.[0]}) &bull; {estimatedSize}
             </div>
           </div>
 
-          {/* Top Right Cutout Toggle on Uploaded Photo */}
+          {/* Top Right Cutout + Compare Toggles on Uploaded Photo */}
           {mode === 'upload' && uploadedImage && (
-            <button
-              type="button"
-              onClick={() => setCutoutStudioBg((v) => !v)}
-              style={{
-                position: 'absolute',
-                top: 14,
-                right: 14,
-                zIndex: 25,
-                background: cutoutStudioBg ? '#FFFFFF' : 'rgba(0,47,52,0.86)',
-                color: cutoutStudioBg ? '#002F34' : '#FFFFFF',
-                border: '1px solid rgba(255,255,255,0.3)',
-                borderRadius: 99,
-                padding: '6px 12px',
-                fontSize: 11.5,
-                fontWeight: 700,
-              }}
-            >
-              {cutoutStudioBg ? 'BG: Studio Cutout' : 'BG: Original Room'}
-            </button>
+            <div style={{ position: 'absolute', top: 14, right: 14, zIndex: 25, display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+              <button
+                type="button"
+                onClick={() => setShowOriginalCompare((v) => !v)}
+                style={{
+                  background: showOriginalCompare ? '#CBBF81' : 'rgba(30,20,45,0.84)',
+                  color: showOriginalCompare ? '#141726' : '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  borderRadius: 99,
+                  padding: '6px 12px',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                }}
+              >
+                {showOriginalCompare ? 'Viewing Original' : 'Compare Original'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setCutoutStudioBg((v) => !v)}
+                style={{
+                  background: cutoutStudioBg ? '#FFFFFF' : 'rgba(30,20,45,0.84)',
+                  color: cutoutStudioBg ? '#3A1E58' : '#FFFFFF',
+                  border: '1px solid rgba(255,255,255,0.28)',
+                  borderRadius: 99,
+                  padding: '6px 12px',
+                  fontSize: 11.5,
+                  fontWeight: 700,
+                }}
+              >
+                {cutoutStudioBg ? 'Studio BG' : 'Room BG'}
+              </button>
+            </div>
           )}
 
           {/* Bottom Action Dock */}
@@ -950,7 +1133,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               left: '50%',
               transform: 'translateX(-50%)',
               zIndex: 25,
-              background: 'rgba(0, 47, 52, 0.90)',
+              background: 'rgba(30, 20, 45, 0.88)',
               backdropFilter: 'blur(12px)',
               padding: '6px 12px',
               borderRadius: 'var(--radius-pill)',
@@ -966,7 +1149,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 <button
                   type="button"
                   onClick={() => setFacingMode((f) => (f === 'user' ? 'environment' : 'user'))}
-                  style={{ background: 'transparent', color: '#E2E8F0', fontSize: 11.5, fontWeight: 600, padding: '4px 6px' }}
+                  style={{ background: 'transparent', color: '#E8DFF2', fontSize: 11.5, fontWeight: 600, padding: '4px 6px' }}
                 >
                   Flip Cam
                 </button>
@@ -974,7 +1157,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   type="button"
                   onClick={() => setMirrored(!mirrored)}
                   title="Mirror Feed"
-                  style={{ background: 'transparent', color: mirrored ? '#23E5DB' : '#94A3B8', padding: '4px 6px', display: 'flex' }}
+                  style={{ background: 'transparent', color: mirrored ? '#CBBF81' : '#94A3B8', padding: '4px 6px', display: 'flex' }}
                 >
                   <Rotate360Icon size={15} />
                 </button>
@@ -984,7 +1167,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             <button
               type="button"
               onClick={() => setShowSkeleton(!showSkeleton)}
-              style={{ background: 'transparent', color: showSkeleton ? '#23E5DB' : '#94A3B8', padding: '4px 6px', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 600 }}
+              style={{ background: 'transparent', color: showSkeleton ? '#CBBF81' : '#CBD5E1', padding: '4px 6px', display: 'flex', alignItems: 'center', gap: 4, fontSize: 11.5, fontWeight: 600 }}
             >
               <RulerIcon size={14} />
               <span>Nodes</span>
@@ -994,7 +1177,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               type="button"
               onClick={handleCaptureSnapshot}
               style={{
-                background: '#3A77FF',
+                background: '#5B2E8A',
                 color: '#FFFFFF',
                 borderRadius: 'var(--radius-pill)',
                 padding: '7px 14px',
@@ -1003,6 +1186,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 display: 'flex',
                 alignItems: 'center',
                 gap: 6,
+                border: '1px solid rgba(255,255,255,0.2)',
               }}
             >
               <CameraIcon size={14} />
@@ -1016,7 +1200,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 setOffsetY(0);
                 setShoulderFactor(1.0);
               }}
-              style={{ background: 'transparent', color: '#E2E8F0', fontSize: 11.5, fontWeight: 600, padding: '4px 6px' }}
+              style={{ background: 'transparent', color: '#E8DFF2', fontSize: 11.5, fontWeight: 600, padding: '4px 6px' }}
             >
               Reset
             </button>
@@ -1028,10 +1212,10 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
           {/* 1. Category Filter Chips */}
           <div style={{ marginBottom: 14 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#5C7A7D', letterSpacing: '0.06em' }}>
+              <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#61636D', letterSpacing: '0.06em' }}>
                 1. Choose Outfit ({filteredWardrobe.length})
               </label>
-              <span style={{ fontSize: 11, color: '#3A77FF', fontWeight: 600 }}>Click to Change Live</span>
+              <span style={{ fontSize: 11, color: '#5B2E8A', fontWeight: 600 }}>Click to Swap Live</span>
             </div>
 
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -1044,9 +1228,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   style={{
                     padding: '4px 10px',
                     fontSize: 11.5,
-                    background: activeCategory === cat ? '#002F34' : '#F7F9FA',
-                    color: activeCategory === cat ? '#FFFFFF' : '#002F34',
-                    borderColor: activeCategory === cat ? '#002F34' : '#D8DFE6',
+                    background: activeCategory === cat ? '#3A1E58' : '#FAF8F4',
+                    color: activeCategory === cat ? '#FFFFFF' : '#3A1E58',
+                    borderColor: activeCategory === cat ? '#3A1E58' : '#DFD9EA',
                     fontWeight: activeCategory === cat ? 700 : 500,
                   }}
                 >
@@ -1076,9 +1260,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       padding: '8px 6px',
                       borderRadius: 'var(--radius-sm)',
-                      border: active ? '2px solid #3A77FF' : '1px solid #D8DFE6',
-                      background: active ? '#EDF3FF' : '#FAFBFD',
-                      color: '#002F34',
+                      border: active ? '2px solid #5B2E8A' : '1px solid #E5E0EC',
+                      background: active ? '#F5F2FB' : '#FAF8F4',
+                      color: '#3A1E58',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -1089,6 +1273,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     <img
                       src={g.img}
                       alt={g.name}
+                      loading="lazy"
                       style={{ width: 54, height: 54, objectFit: 'contain' }}
                     />
                     <span style={{ fontSize: 11, fontWeight: 700, lineHeight: 1.2 }}>
@@ -1103,10 +1288,10 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
           {/* 2. Fabric Dye Color Swatches */}
           <div style={{ marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#5C7A7D', letterSpacing: '0.06em' }}>
+              <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#61636D', letterSpacing: '0.06em' }}>
                 2. Fabric Shade
               </label>
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#002F34' }}>{selectedColorTuple?.[0]}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#3A1E58' }}>{selectedColorTuple?.[0]}</span>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {(selectedGarment?.colors || []).map((cTuple) => {
@@ -1120,8 +1305,8 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       padding: '6px 10px',
                       borderRadius: 8,
-                      border: active ? '2px solid #3A77FF' : '1px solid #D8DFE6',
-                      background: active ? '#EDF3FF' : '#FFFFFF',
+                      border: active ? '2px solid #5B2E8A' : '1px solid #DFD9EA',
+                      background: active ? '#F5F2FB' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 7,
@@ -1137,7 +1322,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                         flexShrink: 0,
                       }}
                     />
-                    <span style={{ fontSize: 11.5, fontWeight: active ? 700 : 500, color: '#002F34' }}>
+                    <span style={{ fontSize: 11.5, fontWeight: active ? 700 : 500, color: '#3A1E58' }}>
                       {cname}
                     </span>
                   </button>
@@ -1148,7 +1333,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
 
           {/* 3. Collar / Lapel Variant */}
           <div style={{ marginBottom: 16 }}>
-            <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#5C7A7D', letterSpacing: '0.06em', display: 'block', marginBottom: 6 }}>
+            <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#61636D', letterSpacing: '0.06em', display: 'block', marginBottom: 6 }}>
               3. Tailoring Style
             </label>
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
@@ -1163,9 +1348,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       fontSize: 11.5,
                       padding: '4px 10px',
-                      background: active ? '#002F34' : '#FFFFFF',
-                      color: active ? '#FFFFFF' : '#002F34',
-                      borderColor: active ? '#002F34' : '#D8DFE6',
+                      background: active ? '#3A1E58' : '#FFFFFF',
+                      color: active ? '#FFFFFF' : '#3A1E58',
+                      borderColor: active ? '#3A1E58' : '#DFD9EA',
                       fontWeight: 600,
                     }}
                   >
@@ -1177,12 +1362,12 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
           </div>
 
           {/* 4. Fit Calibration Sliders */}
-          <div style={{ background: '#F7F9FA', padding: 12, borderRadius: 8, border: '1px solid #E5EAEE', marginBottom: 16 }}>
+          <div style={{ background: '#FAF8F4', padding: 12, borderRadius: 10, border: '1px solid #EBE7F2', marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-              <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', color: '#5C7A7D' }}>
+              <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', color: '#61636D' }}>
                 Fine-Tune Fit Calibration
               </span>
-              <span style={{ fontSize: 11, color: '#3A77FF', fontWeight: 600 }}>Auto + Manual</span>
+              <span style={{ fontSize: 11, color: '#5B2E8A', fontWeight: 600 }}>Auto + Manual</span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
@@ -1191,33 +1376,33 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   <span>Scale</span>
                   <strong className="num">{Math.round(scale * 100)}%</strong>
                 </div>
-                <input type="range" min="0.7" max="1.4" step="0.02" value={scale} onChange={(e) => setScale(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#3A77FF' }} />
+                <input type="range" min="0.7" max="1.4" step="0.02" value={scale} onChange={(e) => setScale(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#5B2E8A' }} />
               </div>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 2 }}>
                   <span>Neck Y</span>
                   <strong className="num">{offsetY}px</strong>
                 </div>
-                <input type="range" min="-80" max="80" step="2" value={offsetY} onChange={(e) => setOffsetY(parseInt(e.target.value, 10))} style={{ width: '100%', accentColor: '#3A77FF' }} />
+                <input type="range" min="-80" max="80" step="2" value={offsetY} onChange={(e) => setOffsetY(parseInt(e.target.value, 10))} style={{ width: '100%', accentColor: '#5B2E8A' }} />
               </div>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 2 }}>
                   <span>Shoulders</span>
                   <strong className="num">{Math.round(shoulderFactor * 100)}%</strong>
                 </div>
-                <input type="range" min="0.82" max="1.28" step="0.02" value={shoulderFactor} onChange={(e) => setShoulderFactor(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#3A77FF' }} />
+                <input type="range" min="0.82" max="1.28" step="0.02" value={shoulderFactor} onChange={(e) => setShoulderFactor(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#5B2E8A' }} />
               </div>
             </div>
           </div>
 
           {/* Quote & Commission CTA */}
-          <div style={{ paddingTop: 12, borderTop: '1px solid #E5EAEE' }}>
+          <div style={{ paddingTop: 12, borderTop: '1px solid #EBE7F2' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
-                <span style={{ fontSize: 10.5, textTransform: 'uppercase', color: '#5C7A7D', fontWeight: 700 }}>
+                <span style={{ fontSize: 10.5, textTransform: 'uppercase', color: '#61636D', fontWeight: 700 }}>
                   Est. Bespoke Commission (Fabric + Stitch)
                 </span>
-                <div className="num" style={{ fontSize: 22, fontWeight: 800, color: '#002F34', lineHeight: 1.15 }}>
+                <div className="num" style={{ fontSize: 22, fontWeight: 800, color: '#3A1E58', lineHeight: 1.15 }}>
                   ₹ {totalEstimate.toLocaleString('en-IN')}
                 </div>
               </div>
@@ -1250,11 +1435,11 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
 
       {/* Saved Looks Side-by-Side Comparison Gallery */}
       {savedLooks.length > 0 && (
-        <div style={{ borderTop: '1px solid var(--border)', padding: '16px 22px', background: '#F7F9FA' }}>
+        <div style={{ borderTop: '1px solid var(--border)', padding: '16px 22px', background: '#FAF8F4' }}>
           <div className="flex-between" style={{ marginBottom: 10 }}>
             <div>
-              <strong style={{ fontSize: 14, color: '#002F34' }}>Your Tried Looks Comparison ({savedLooks.length})</strong>
-              <span style={{ fontSize: 12, color: '#5C7A7D', marginLeft: 10 }}>Click any saved look to inspect, download, or order</span>
+              <strong style={{ fontSize: 14, color: '#3A1E58' }}>Your Tried Looks Comparison ({savedLooks.length})</strong>
+              <span style={{ fontSize: 12, color: '#61636D', marginLeft: 10 }}>Click any saved look to inspect, download, or order</span>
             </div>
           </div>
           <div style={{ display: 'flex', gap: 12, overflowX: 'auto', paddingBottom: 4 }}>
@@ -1268,7 +1453,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 style={{
                   minWidth: 140,
                   background: '#FFFFFF',
-                  border: '1px solid #D8DFE6',
+                  border: '1px solid #DFD9EA',
                   borderRadius: 8,
                   padding: 6,
                   cursor: 'pointer',
@@ -1280,10 +1465,10 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   alt={look.garment?.name}
                   style={{ width: 128, height: 110, objectFit: 'cover', borderRadius: 6, display: 'block' }}
                 />
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#002F34', marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 128 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#3A1E58', marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 128 }}>
                   {look.garment?.name}
                 </div>
-                <div style={{ fontSize: 10.5, color: '#5C7A7D' }}>{look.colorTuple?.[0]}</div>
+                <div style={{ fontSize: 10.5, color: '#61636D' }}>{look.colorTuple?.[0]}</div>
               </div>
             ))}
           </div>

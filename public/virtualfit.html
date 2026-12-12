@@ -820,25 +820,45 @@
         const modVision = await import("/mediapipe-wasm/vision_bundle.mjs");
         const { FilesetResolver, PoseLandmarker, ImageSegmenter } = modVision;
         const vision = await FilesetResolver.forVisionTasks("/mediapipe-wasm");
-        const poseUrl = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
-        const segUrl = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
+        const localPose = "/mediapipe-models/pose_landmarker_lite.task";
+        const fallbackPose = "https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task";
+        const localSeg = "/mediapipe-models/selfie_segmenter.tflite";
+        const fallbackSeg = "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite";
 
-        poseLandmarker = await PoseLandmarker.createFromOptions(vision, {
-          baseOptions: { modelAssetPath: poseUrl, delegate: "CPU" },
-          runningMode: "IMAGE",
-          numPoses: 1,
-        });
+        const loadPose = async () => {
+          for (const url of [localPose, fallbackPose]) {
+            for (const delegate of ["GPU", "CPU"]) {
+              try {
+                return await PoseLandmarker.createFromOptions(vision, {
+                  baseOptions: { modelAssetPath: url, delegate },
+                  runningMode: "IMAGE",
+                  numPoses: 1,
+                });
+              } catch {}
+            }
+          }
+          return null;
+        };
 
-        try {
-          imageSegmenter = await ImageSegmenter.createFromOptions(vision, {
-            baseOptions: { modelAssetPath: segUrl, delegate: "CPU" },
-            runningMode: "IMAGE",
-            outputConfidenceMasks: true,
-          });
-        } catch {
-          imageSegmenter = null;
-        }
-        return true;
+        const loadSeg = async () => {
+          for (const url of [localSeg, fallbackSeg]) {
+            for (const delegate of ["GPU", "CPU"]) {
+              try {
+                return await ImageSegmenter.createFromOptions(vision, {
+                  baseOptions: { modelAssetPath: url, delegate },
+                  runningMode: "IMAGE",
+                  outputConfidenceMasks: true,
+                });
+              } catch {}
+            }
+          }
+          return null;
+        };
+
+        const [lm, seg] = await Promise.all([loadPose(), loadSeg()]);
+        poseLandmarker = lm;
+        imageSegmenter = seg;
+        return Boolean(lm);
       } catch (err) {
         console.warn("MediaPipe spatial model fallback:", err);
         return false;
@@ -869,9 +889,20 @@
           document.getElementById("toggleBgBtn").textContent = "BG: Cutout";
 
           await ensureVisionModels();
+          // Downscale large camera-roll portraits to max 720px for rapid inference
+          let inferSource = img;
+          const maxDim = Math.max(img.naturalWidth || 1, img.naturalHeight || 1);
+          if (maxDim > 720) {
+            const s = 720 / maxDim;
+            const c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.naturalWidth * s));
+            c.height = Math.max(1, Math.round(img.naturalHeight * s));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            inferSource = c;
+          }
           if (poseLandmarker) {
             try {
-              const pRes = poseLandmarker.detect(img);
+              const pRes = poseLandmarker.detect(inferSource);
               if (pRes?.landmarks?.[0]?.length >= 25) {
                 userPoseLandmarks = pRes.landmarks[0];
               }
@@ -879,7 +910,7 @@
           }
           if (imageSegmenter) {
             try {
-              const sRes = imageSegmenter.segment(img);
+              const sRes = imageSegmenter.segment(inferSource);
               const conf = sRes?.confidenceMasks?.[0];
               if (conf) {
                 userSegMask = { width: conf.width, height: conf.height, data: new Float32Array(conf.getAsFloat32Array()) };

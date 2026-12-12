@@ -375,6 +375,18 @@
     });
   }
 
+  function preloadPriority(priorityId) {
+    const first = GARMENT_WARDROBE.find((g) => g.id === priorityId || g.slug === priorityId) || GARMENT_WARDROBE[0];
+    const firstPromise = first ? loadGarmentImage(first.img) : Promise.resolve(null);
+    // Warm up remaining wardrobe asynchronously right after the active garment is ready
+    const restPromise = firstPromise.then(() =>
+      Promise.all(
+        GARMENT_WARDROBE.filter((g) => g.img !== first?.img).map((g) => loadGarmentImage(g.img))
+      )
+    );
+    return { firstPromise, restPromise };
+  }
+
   function preloadAllGarments() {
     return Promise.all(GARMENT_WARDROBE.map((g) => loadGarmentImage(g.img)));
   }
@@ -583,9 +595,10 @@
         ? Math.max(rawShW * 1.18, ((p23.y + p24.y) * 0.5 - (shL.y + shR.y) * 0.5) * scale)
         : rawShW * 1.46 * scale;
 
-      const outerShW = rawShW * 1.32 * shoulderFactor * scale;
+      // Calibrated deltoid width (1.26x anatomical shoulder joints) + natural trapezius drape
+      const outerShW = rawShW * 1.26 * shoulderFactor * scale;
       const ratio = outerShW / Math.max(1, viewW);
-      const estimatedSize = ratio < 0.26 ? 'S (38")' : ratio < 0.36 ? 'M (40")' : ratio < 0.46 ? 'L (42")' : 'XL (44")';
+      const estimatedSize = ratio < 0.25 ? 'S (38")' : ratio < 0.35 ? 'M (40")' : ratio < 0.45 ? 'L (42")' : 'XL (44")';
 
       return {
         isRealPerson: true,
@@ -618,7 +631,7 @@
       estimatedSize: 'M (40")',
       cx,
       cy,
-      rawShW: outerShW / 1.32,
+      rawShW: outerShW / 1.26,
       outerShW,
       hipW: outerShW * 0.78,
       torsoH: outerShW * 1.14,
@@ -659,8 +672,8 @@
     const downX = -sinT;
     const downY = cosT;
 
-    // Shoulder top in sprite space anchors slightly above #11-#12 midpoint so collar hugs throat
-    const collarDrop = garment.id === 'blouse' ? 0 : geom.neckRise * 0.25;
+    // Shoulder top anchors cleanly above #11-#12 along the trapezius line so real collars tuck inside
+    const collarDrop = garment.id === 'blouse' ? 0 : geom.neckRise * 0.34;
     const anchorScreenY = (uV) => (uV - a.shoulderV) * drawH - collarDrop;
 
     const toScreen = (u, v, dxExtra = 0, dyExtra = 0) => {
@@ -672,26 +685,35 @@
       };
     };
 
-    // Subtle taper/expansion for hip row + gentle elbow posture steering for lower sleeve columns
+    // Subtle taper/expansion for hip row + natural 2-joint arm tracking (upper arm + wrist cuff)
     const hipAdjustPx = ((geom.hipW - geom.outerShW * 0.76) * 0.45);
-    const steerCuff = (isLeft, defPt) => {
+    const shortSleeves = garment.id === 'blouse' || garment.id === 'tee' || garment.id === 'ringer' || garment.id === 'navytee';
+
+    const steerArm = (isLeft, rowIdx, defPt) => {
       const shPt = isLeft ? geom.shL : geom.shR;
       const elPt = isLeft ? geom.elL : geom.elR;
-      if (!shPt || !elPt) return defPt;
-      // Blend max 32% toward actual elbow vector to track natural arm posture without pinching creases
-      const elVecX = elPt.x - shPt.x;
-      const elVecY = elPt.y - shPt.y;
-      const elLen = Math.hypot(elVecX, elVecY) || 1;
+      const wrPt = isLeft ? geom.wrL : geom.wrR;
+      if (!shPt) return defPt;
+
+      // Upper arm (row 2 = armpit/bicep level) tracks toward elbow; cuff row (row 3) tracks toward wrist if visible
+      const jointPt = rowIdx === 3 && !shortSleeves && wrPt ? wrPt : elPt;
+      if (!jointPt) return defPt;
+
+      const jVecX = jointPt.x - shPt.x;
+      const jVecY = jointPt.y - shPt.y;
+      const jLen = Math.hypot(jVecX, jVecY) || 1;
       const defVecX = defPt.x - shPt.x;
       const defVecY = defPt.y - shPt.y;
       const defLen = Math.hypot(defVecX, defVecY) || 1;
-      const targetX = shPt.x + (elVecX / elLen) * defLen;
-      const targetY = shPt.y + (elVecY / elLen) * defLen;
-      // Only steer downward-facing arms cleanly (avoid crazy upside-down foldover)
-      if (targetY < shPt.y - 20) return defPt;
+      const targetX = shPt.x + (jVecX / jLen) * defLen;
+      const targetY = shPt.y + (jVecY / jLen) * defLen;
+
+      // Guard against inverted behind-head foldover on webcam flicker
+      if (targetY < shPt.y - 24) return defPt;
+      const blend = rowIdx === 3 && wrPt ? 0.50 : 0.44;
       return {
-        x: lerp(defPt.x, targetX, 0.32),
-        y: lerp(defPt.y, targetY, 0.28),
+        x: lerp(defPt.x, targetX, blend),
+        y: lerp(defPt.y, targetY, blend * 0.85),
       };
     };
 
@@ -712,16 +734,21 @@
 
         let dxExtra = 0;
         let dyExtra = 0;
-        if (r === 0 && c === 2) {
-          // Raise center collar cleanly up to anatomical neck base
-          dyExtra = -Math.max(0, geom.neckRise - (a.shoulderV - a.collarTopV) * drawH) * 0.72;
+        if (r === 0) {
+          if (c === 2) {
+            // Raise center collar apex smoothly up to neck base
+            dyExtra = -Math.max(0, geom.neckRise - (a.shoulderV - a.collarTopV) * drawH) * 0.78;
+          } else if (c === 1 || c === 3) {
+            // Raise trapezius slope slightly above inner shoulder joints
+            dyExtra = -geom.neckRise * 0.24;
+          }
         }
         if (r === 3 && (c === 1 || c === 3)) {
           dxExtra = c === 1 ? -hipAdjustPx : hipAdjustPx;
         }
         let pt = toScreen(u, v, dxExtra, dyExtra);
         if (r >= 2 && (c === 0 || c === 4)) {
-          pt = steerCuff(c === 0, pt);
+          pt = steerArm(c === 0, r, pt);
         }
         dRow.push(pt);
       }
@@ -729,11 +756,10 @@
       dstPts.push(dRow);
     }
 
-    // Draw into clean composite canvas if drop-shadow requested so seam shadows never appear inside mesh
     const renderW = ctx.canvas.width;
     const renderH = ctx.canvas.height;
     ctx.save();
-    // Draw warp mesh directly onto offscreen garment buffer for crisp silhouette shadow
+    // Draw warp mesh into offscreen garment buffer for crisp silhouette contact shadow + lighting match
     const meshCanvas = opts.tempCanvas || document.createElement('canvas');
     if (meshCanvas.width !== renderW || meshCanvas.height !== renderH) {
       meshCanvas.width = renderW;
@@ -760,20 +786,37 @@
       }
     }
 
-    // Composite complete garment over scene with realistic body contact shadow
+    // Subtle neck-to-collar contact shadow over worn person before garment composite
+    if (geom.isRealPerson && garment.throatErase && garment.throatErase.rx > 0) {
+      const nPt = dstPts[0][2];
+      const neckRx = geom.rawShW * 0.21;
+      const neckRy = geom.rawShW * 0.10;
+      const nGrad = ctx.createRadialGradient(nPt.x, nPt.y + neckRy * 0.45, neckRx * 0.15, nPt.x, nPt.y + neckRy * 0.45, neckRx);
+      nGrad.addColorStop(0, 'rgba(18, 12, 24, 0.28)');
+      nGrad.addColorStop(1, 'rgba(18, 12, 24, 0)');
+      ctx.fillStyle = nGrad;
+      ctx.beginPath();
+      ctx.ellipse(nPt.x, nPt.y + neckRy * 0.45, neckRx, neckRy, geom.tilt, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Composite complete garment over scene with realistic lighting blend + body contact shadow
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.shadowColor = 'rgba(10, 14, 24, 0.36)';
-    ctx.shadowBlur = 16 * dpr;
-    ctx.shadowOffsetY = 5 * dpr;
+    if (opts.lightingGain && Math.abs(opts.lightingGain - 1) > 0.02) {
+      ctx.filter = `brightness(${opts.lightingGain.toFixed(2)}) contrast(1.03)`;
+    }
+    ctx.shadowColor = 'rgba(18, 12, 28, 0.34)';
+    ctx.shadowBlur = 14 * dpr;
+    ctx.shadowOffsetY = 4 * dpr;
     ctx.drawImage(meshCanvas, 0, 0);
     ctx.restore();
     ctx.restore();
 
-    // Optional calibrated pose landmarks
+    // Optional calibrated pose landmarks (CloudTailor Gold & Plum accents)
     if (opts.showSkeleton && geom.rawLandmarks) {
       ctx.save();
-      ctx.strokeStyle = 'rgba(35, 229, 219, 0.78)';
+      ctx.strokeStyle = 'rgba(203, 191, 129, 0.85)';
       ctx.lineWidth = 2;
       const pts = [geom.shL, geom.shR, geom.elL, geom.elR, geom.wrL, geom.wrR].filter(Boolean);
       if (geom.shL && geom.shR) {
@@ -794,9 +837,9 @@
       pts.forEach((p) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#23E5DB';
+        ctx.fillStyle = '#CBBF81';
         ctx.fill();
-        ctx.strokeStyle = '#002F34';
+        ctx.strokeStyle = '#3A1E58';
         ctx.lineWidth = 1.5;
         ctx.stroke();
       });
@@ -959,6 +1002,7 @@
   global.TailorTryOnCore = {
     GARMENT_WARDROBE,
     loadGarmentImage,
+    preloadPriority,
     preloadAllGarments,
     getPreparedSprite,
     buildPoseGeometry,
