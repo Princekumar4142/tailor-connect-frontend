@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { getTailors } from '../api/endpoints';
+import { Link, useNavigate } from 'react-router-dom';
+import { getTailors, bookAppointment } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import TailorCard from '../components/TailorCard';
 import {
   CameraIcon,
@@ -9,174 +10,8 @@ import {
   UserIcon,
   MapPinIcon,
   CheckIcon,
+  CloseIcon,
 } from '../components/Icons';
-
-function GarmentVectorArt({ name }) {
-  const B = { fill: 'rgba(156, 129, 184, 0.28)', stroke: '#3A1E58', strokeWidth: 2 };
-  const L = { fill: 'none', stroke: 'rgba(58, 30, 88, 0.48)', strokeWidth: 1.3 };
-  const A = { fill: 'none', stroke: '#CBBF81', strokeWidth: 3 };
-  const AF = { fill: '#CBBF81', stroke: '#3A1E58', strokeWidth: 1.2 };
-
-  const renderShape = () => {
-    switch (name) {
-      case 'Blouse':
-        return (
-          <>
-            <path {...B} d="M38 50 L50 44 Q60 58 70 44 L82 50 L98 66 L90 76 L82 70 L82 104 Q60 110 38 104 L38 70 L30 76 L22 66 Z" />
-            <path {...A} d="M50 44 Q60 58 70 44" />
-            <path {...A} d="M39 99 Q60 105 81 99" />
-            <path {...L} d="M50 66 L52 92 M70 66 L68 92" />
-          </>
-        );
-      case 'Kurti':
-        return (
-          <>
-            <path {...B} d="M44 24 L54 20 Q60 30 66 20 L76 24 L94 64 L86 68 L78 48 L80 78 L86 140 L34 140 L40 78 L42 48 L34 68 L26 64 Z" />
-            <path {...A} d="M54 20 Q60 30 66 20" />
-            <path {...L} d="M60 28 L60 52" />
-            <path {...A} d="M36 133 L84 133" />
-          </>
-        );
-      case 'Salwar Kameez':
-        return (
-          <>
-            <path {...B} d="M44 102 L42 146 L56 146 L60 114 L64 146 L78 146 L76 102 Z" />
-            <path {...A} d="M43 141 L55.5 141 M64.5 141 L77 141" />
-            <path {...B} d="M46 18 L55 14 Q60 24 65 14 L74 18 L90 52 L83 56 L76 40 L78 64 L82 104 L38 104 L42 64 L44 40 L37 56 L30 52 Z" />
-            <path {...A} d="M55 14 Q60 24 65 14" />
-            <path stroke="#CBBF81" strokeWidth="4.5" fill="none" strokeLinecap="round" d="M48 18 Q28 62 40 100" />
-          </>
-        );
-      case 'Lehenga':
-        return (
-          <>
-            <path {...B} d="M48 60 L72 60 L100 144 Q60 154 20 144 Z" />
-            <path {...L} d="M60 62 L60 150 M54 62 L40 148 M66 62 L80 148 M50 62 L28 145 M70 62 L92 145" />
-            <path {...A} d="M22 138 Q60 147 98 138" />
-            <path {...AF} d="M47 56 L73 56 L73 62 L47 62 Z" />
-            <path {...B} d="M46 24 L54 20 Q60 30 66 20 L74 24 L86 36 L80 42 L74 38 L74 52 L46 52 L46 38 L40 42 L34 36 Z" />
-          </>
-        );
-      case 'Dress':
-        return (
-          <>
-            <path {...B} d="M48 22 L54 20 Q60 30 66 20 L72 22 L76 40 L72 64 L96 136 Q60 145 24 136 L48 64 L44 40 Z" />
-            <path {...A} d="M48 64 L72 64" />
-            <path {...L} d="M56 66 L46 138 M64 66 L74 138" />
-          </>
-        );
-      case 'Topwear':
-        return (
-          <>
-            <path {...B} d="M44 40 L54 36 Q60 46 66 36 L76 40 L92 54 L86 62 L78 56 L78 86 L90 108 Q60 114 30 108 L42 86 L42 56 L34 62 L28 54 Z" />
-            <path {...A} d="M42 86 L78 86 M54 36 Q60 46 66 36" />
-          </>
-        );
-      case 'Shirt':
-        return (
-          <>
-            <path {...B} d="M42 30 L52 26 L60 36 L68 26 L78 30 L96 90 L88 93 L78 56 L78 122 L42 122 L42 56 L32 93 L24 90 Z" />
-            <path {...B} d="M52 26 L56 42 L60 36 L64 42 L68 26" />
-            <path {...L} d="M60 38 L60 122" />
-            {[52, 68, 84, 100].map((y) => <circle key={y} cx="60" cy={y} r="2" {...AF} />)}
-          </>
-        );
-      case 'Jumpsuit':
-        return (
-          <>
-            <path {...B} d="M48 20 L54 18 Q60 30 66 18 L72 20 L76 40 L74 66 L82 144 L64 144 L60 94 L56 144 L38 144 L46 66 L44 40 Z" />
-            <path {...AF} d="M46 63 L74 63 L74 69 L46 69 Z" />
-            <path {...L} d="M60 30 L60 63" />
-          </>
-        );
-      case 'Jacket':
-        return (
-          <>
-            <path {...B} d="M40 28 L52 24 L60 54 L68 24 L80 28 L96 96 L88 99 L80 66 L82 124 L62 124 L60 62 L58 124 L38 124 L40 66 L32 99 L24 96 Z" />
-            <path {...A} d="M52 24 L49 42 L60 62 M68 24 L71 42 L60 62" />
-            {[80, 94].map((y) => <circle key={y} cx="62" cy={y} r="2" {...AF} />)}
-          </>
-        );
-      case 'Skirt':
-        return (
-          <>
-            <path {...AF} d="M44 30 L76 30 L76 39 L44 39 Z" />
-            <path {...B} d="M44 39 L76 39 L96 136 Q60 144 24 136 Z" />
-            <path {...L} d="M52 40 L40 138 M60 40 L60 141 M68 40 L80 138" />
-          </>
-        );
-      case 'Trouser':
-      case 'Pant':
-        return (
-          <>
-            <path {...B} d="M42 24 L78 24 L84 144 L64 144 L60 62 L56 144 L36 144 Z" />
-            <path {...AF} d="M42 24 L78 24 L78.5 32 L41.5 32 Z" />
-            <path {...L} d="M49 34 L46 142 M71 34 L74 142" />
-          </>
-        );
-      case 'Sherwani':
-        return (
-          <>
-            <path {...B} d="M44 24 L54 20 L66 20 L76 24 L94 78 L86 82 L78 58 L80 142 L40 142 L42 58 L34 82 L26 78 Z" />
-            <path {...AF} d="M53 14 L67 14 L67 21 L53 21 Z" />
-            <path {...L} d="M60 22 L60 142" />
-            {[32, 46, 60, 74, 88, 102, 116].map((y) => <circle key={y} cx="60" cy={y} r="2" {...AF} />)}
-            <path {...A} d="M42 136 L78 136" />
-          </>
-        );
-      case 'Suit / Blazer':
-        return (
-          <>
-            <path {...B} d="M40 28 L52 24 L60 54 L68 24 L80 28 L96 96 L88 99 L80 66 L82 124 L62 124 L60 62 L58 124 L38 124 L40 66 L32 99 L24 96 Z" />
-            <path {...L} d="M52 24 L49 42 L60 62 M68 24 L71 42 L60 62" />
-            <path {...AF} d="M58 32 L62 32 L63.5 56 L60 62 L56.5 56 Z" />
-          </>
-        );
-      case 'Bandi / Nehru Jacket':
-        return (
-          <>
-            <path {...L} d="M38 36 L24 92 L32 95 L40 64 M82 36 L96 92 L88 95 L80 64" />
-            <path {...B} d="M44 24 L54 20 L66 20 L76 24 L82 36 L80 116 Q60 122 40 116 L38 36 Z" />
-            <path {...AF} d="M53 14 L67 14 L67 21 L53 21 Z" />
-            {[36, 52, 68, 84, 100].map((y) => <circle key={y} cx="60" cy={y} r="2" {...AF} />)}
-            <path {...A} d="M44 60 L52 60" />
-          </>
-        );
-      case 'Designer Suit':
-        return (
-          <>
-            <path {...B} d="M40 28 L52 24 L60 54 L68 24 L80 28 L96 96 L88 99 L80 66 L82 124 L62 124 L60 62 L58 124 L38 124 L40 66 L32 99 L24 96 Z" />
-            <path {...A} d="M52 24 L49 42 L60 62 M68 24 L71 42 L60 62 M38 118 L82 118" />
-            <path {...AF} d="M70 74 L77 72 L78 78 L71 79 Z" />
-          </>
-        );
-      case 'Dhoti':
-        return (
-          <>
-            <path {...B} d="M40 30 L80 30 L82 60 Q92 120 80 146 L64 146 Q62 104 60 82 Q58 104 56 146 L40 146 Q28 120 38 60 Z" />
-            <path {...AF} d="M40 30 L80 30 L80.4 37 L39.6 37 Z" />
-            <path {...A} d="M62 38 Q70 90 72 144" />
-          </>
-        );
-      case 'Waist Coat':
-        return (
-          <>
-            <path {...B} d="M46 22 L54 20 L60 56 L66 20 L74 22 L80 34 L82 114 L66 122 L60 112 L54 122 L38 114 L40 34 Z" />
-            <path {...A} d="M54 20 L60 56 L66 20" />
-            {[66, 80, 94].map((y) => <circle key={y} cx="60" cy={y} r="2" {...AF} />)}
-          </>
-        );
-      default:
-        return null;
-    }
-  };
-
-  return (
-    <svg viewBox="0 0 120 160" style={{ height: '80%', width: 'auto', maxWidth: '100%' }} aria-hidden="true" strokeLinejoin="round" strokeLinecap="round">
-      {renderShape()}
-    </svg>
-  );
-}
 
 const GARMENTS = [
   {
@@ -185,17 +20,17 @@ const GARMENTS = [
     slug: 'bridal-zardozi-saree-blouse',
     tryOnId: 'blouse',
     price: 750,
-    cutout: '/garments/bridal-blouse.png',
-    desc: 'Discover timeless elegance in our custom blouse collection, offering classic, contemporary and statement pieces for every occasion.',
-    close: 'TailorConnect stitches the perfect zero-gap blouse for every saree, so you feel comfortable and confident.',
+    img: '/images/catalog/blouse.jpg',
+    desc: 'Discover timeless elegance in our custom blouse collection, offering classic, contemporary and statement pieces for every saree and lehenga.',
+    close: 'Zero-gap contoured bust fitting stitched accurately to your posture, lined with breathable pure cotton.',
     subs: [
-      ['Traditional Blouses', 'Adorned with embroidery and borders, ideal for weddings and festivals.'],
-      ['Contemporary Blouses', 'Sleek princess cuts and modern back styling for parties and evening receptions.'],
-      ['Statement Blouses', 'Cape sleeves, halter necks, and bespoke latkans tailored cleanly to your shoulders.'],
+      ['Traditional Blouses', 'Intricate zardozi borders and scalloped sleeves tailored for weddings and pujas.'],
+      ['Contemporary Blouses', 'Princess cuts, elbow sleeves, and modern clean necklines for evening receptions.'],
+      ['Statement Blouses', 'Backless tie-up dori, keyhole backs, and custom latkans tailored to fit smoothly.'],
     ],
-    styles: ['Princess Cut', 'Katori', 'Sleeveless', 'Embroidery', 'Designer', 'Boat Neck', 'High Neck', 'Keyhole Back', 'Cape Sleeve', 'Backless', 'Halter Neck'],
+    styles: ['Princess Cut', 'Katori', 'Sleeveless', 'Embroidery', 'Designer', 'Boat Neck', 'High Neck', 'Keyhole Back', 'Cape Sleeve', 'Backless'],
     top: 'Princess Cut with Designer Silhouette',
-    fabric: 'Silk, brocade, cotton, organza, chiffon',
+    fabric: 'Silk, brocade, cotton, organza, velvet',
   },
   {
     name: 'Kurti',
@@ -203,17 +38,17 @@ const GARMENTS = [
     slug: 'womens-salwar-kameez-set',
     tryOnId: 'kurta',
     price: 650,
-    cutout: '/garments/silk-kurta.png',
-    desc: 'Redefine your everyday and festive wardrobe with custom-cut kurtis tailored to your posture and sleeve preference.',
-    close: 'Comfortable everyday cotton kurtis and festive silk silhouettes cut specifically to your measurements.',
+    img: '/images/catalog/kurti.jpg',
+    desc: 'Redefine your daily and festive wardrobe with custom-cut cotton, linen, and silk kurtis matched to your sleeve & slit preferences.',
+    close: 'Comfortable everyday straight cuts and festive Anarkalis cut exclusively to your measurements.',
     subs: [
-      ['Everyday Casual Kurtis', 'Breathable cotton & linen cuts ideal for daily comfort.'],
-      ['Office Wear Kurtis', 'Clean mandarin or boat collars tailored for crisp all-day posture.'],
-      ['Festive Embroidered Kurtis', 'Paneled Anarkalis & long A-line kurtis finished with fine piping.'],
+      ['Everyday Casual Kurtis', 'Breathable cotton & chanderi cuts tailored with convenient hidden side pockets.'],
+      ['Office Wear Kurtis', 'Structured mandarin or boat necklines that keep a crisp shape all workday.'],
+      ['Festive Embroidered Kurtis', 'Flared festive A-line cuts finished neatly with fine piping and tassels.'],
     ],
-    styles: ['Straight', 'Front Opening Straight', 'Designer', 'Anarkali', 'A-line', 'Flared Hem', 'Straight-Cut Slit', 'Layered', 'Kaftan Style', 'Peplum Style'],
-    top: 'Straight Cut Kurti with Trouser',
-    fabric: 'Cotton, Bhagalpuri silk, chanderi, georgette',
+    styles: ['Straight', 'Front Opening', 'Designer', 'Anarkali', 'A-line', 'Flared Hem', 'Layered', 'Kaftan Style', 'Peplum Style'],
+    top: 'Straight Cut Kurti with Cigarette Trousers',
+    fabric: 'Egyptian cotton, Bhagalpuri silk, chanderi, georgette',
   },
   {
     name: 'Salwar Kameez',
@@ -221,12 +56,13 @@ const GARMENTS = [
     slug: 'womens-salwar-kameez-set',
     tryOnId: 'kurta',
     price: 850,
-    desc: 'Embrace timeless elegance with tailored salwar kameez, palazzo and cigarette-pant sets stitched for effortless movement.',
-    close: 'Designed to combine classic grace with modern tapering and breathable cotton lining.',
+    img: '/images/catalog/salwar.jpg',
+    desc: 'Timeless embroidered salwar suits, palazzos, and churidar sets tailored with balanced armhole comfort and dupatta finishing.',
+    close: 'Traditional grace combined with crisp tailoring across shoulders, waist, and bottom hem.',
     subs: [
-      ['Classic Salwar Suits', 'Traditional pleated salwars & churidars for ceremonies.'],
-      ['Indo-Western Sets', 'Matched cigarette pants and straight-cut kurtas.'],
-      ['Festive Gharara & Sharara', 'Wide flared sets tailored for sangeet and festive gatherings.'],
+      ['Classic Salwar Suits', 'Traditional pleated salwars & matched dupattas for celebrations.'],
+      ['Indo-Western Sets', 'Straight long kurtas paired with tailored cigarette pants.'],
+      ['Festive Sharara & Palazzo', 'Full flared festive bottoms stitched without waistband bulk.'],
     ],
     styles: ['Straight Cut', 'Anarkali', 'A-line', 'Palazzo Style', 'Cigarette Pant', 'Patiala', 'Sharara Style', 'Churidar'],
     top: 'Straight Cut Salwar Kameez with Palazzo',
@@ -238,12 +74,13 @@ const GARMENTS = [
     slug: 'bridal-flared-lehenga-choli',
     tryOnId: 'blouse',
     price: 2600,
-    desc: 'Experience grand flare and waist comfort with 16-to-24 kali panelled lehengas and contoured bridal cholis.',
-    close: 'Layered can-can calibration and concealed waistband finishes crafted to make celebrations effortless.',
+    img: '/images/catalog/lehenga.jpg',
+    desc: 'Experience grand flare and weightless waist comfort with 16-to-24 kali panelled lehengas and contoured bridal cholis.',
+    close: 'Built with calibrated double can-can stiffness, concealed side pockets, and structured waistbands.',
     subs: [
-      ['Bridal Embroidered Lehengas', 'Structured flare engineered without waist bulk.'],
-      ['Contemporary Fusion Sets', 'Lehenga skirts paired with cape or jacket cholis.'],
-      ['Festive Ready Lehengas', 'Lightweight silk & georgette panelled silhouettes.'],
+      ['Bridal Embroidered Lehengas', 'Expert kali grading for effortless swirl without extra waist bulk.'],
+      ['Contemporary Cape Lehengas', 'Lehenga skirts paired with belted jacket or cape cholis.'],
+      ['Sangeet & Haldi Sets', 'Light silk and georgette panelled silhouettes built for movement.'],
     ],
     styles: ['A-line', 'Mermaid Cut', 'Flared', 'Lehenga with Jacket', 'Panelled', 'Circular', 'Tiered', 'Velvet'],
     top: 'Panelled Bridal Lehenga with Contoured Choli',
@@ -255,16 +92,17 @@ const GARMENTS = [
     slug: 'layered-anarkali-suit-gown',
     tryOnId: 'blouse',
     price: 1450,
-    desc: 'Custom A-line day dresses, Indo-Western gowns and wrap silhouettes fitted cleanly at the shoulder and waist.',
-    close: 'Tailored length and sleeve proportion without altering ready-made racks.',
+    img: '/images/catalog/dress.jpg',
+    desc: 'Floor-length evening gowns, A-line cocktail dresses, and tailored linen day dresses fitted precisely at bust, waist, and hem.',
+    close: 'Hidden side zippers, breathable crepe linings, and exact posture balance without rack alterations.',
     subs: [
-      ['Chic Cocktail Dresses', 'Clean darts and structured waistlines for evening events.'],
-      ['Flowing Evening Gowns', 'Floor-length flared cuts with hidden side zips.'],
-      ['Casual Day Dresses', 'Linen & cotton shirtdresses with usable side pockets.'],
+      ['Chic Cocktail Dresses', 'Clean darts and contoured silhouettes for parties & dinners.'],
+      ['Evening Cape Gowns', 'Flowing panelled skirts calibrated to your exact heel height.'],
+      ['Day & Linen Dresses', 'Easy button-front and wrap dresses with practical deep pockets.'],
     ],
     styles: ['A-line', 'Wrap', 'Shift', 'Maxi', 'Fit and Flare', 'Shirtdress', 'Midi', 'Tiered', 'Sheath'],
-    top: 'A-line Tailored Dress',
-    fabric: 'Linen, silk blend, crepe, Egyptian cotton',
+    top: 'Flowing Cape-Sleeve Evening Gown',
+    fabric: 'Silk chiffon, linen, crepe, Egyptian cotton',
   },
   {
     name: 'Topwear',
@@ -272,9 +110,10 @@ const GARMENTS = [
     slug: 'womens-salwar-kameez-set',
     tryOnId: 'shirt',
     price: 550,
-    desc: 'Wrap tops, peplum cuts and crisp tunics crafted to match trousers, sarees, or high-waisted skirts.',
-    styles: ['Peplum Top', 'Wrap Blouse', 'Embroidered Tunic', 'Bell Sleeve', 'Button-Up Shirt', 'Cowl Neck'],
-    top: 'Peplum Tailored Top',
+    img: '/images/catalog/topwear.jpg',
+    desc: 'Tailored tunics, wrap tops, and belted peplum silhouettes crafted to pair cleanly with office trousers or sarees.',
+    styles: ['Peplum Top', 'Wrap Blouse', 'Belted Tunic', 'Bell Sleeve', 'Button-Up Shirt', 'Cowl Neck'],
+    top: 'Belted Embroidered Tunic & Trouser',
     fabric: 'Poplin cotton, silk satin, linen',
   },
   {
@@ -283,22 +122,11 @@ const GARMENTS = [
     slug: 'formal-tailored-dress-shirt',
     tryOnId: 'shirt',
     price: 480,
-    cutout: '/garments/oxford-shirt.png',
-    desc: 'Zero-gap button plackets and tailored dart placement for crisp office and everyday women’s shirts.',
+    img: '/images/tile-women.jpg',
+    desc: 'Zero-gap button plackets and tailored bust dart placement for crisp formal and weekend shirts.',
     styles: ['Oxford Button-Down', 'Crisp Poplin Office', 'Relaxed Linen', 'Mandarin Collar'],
     top: 'Tailored Spread-Collar Cotton Shirt',
     fabric: 'Giza cotton, Oxford weave, pure linen',
-  },
-  {
-    name: 'Jumpsuit',
-    group: 'women',
-    slug: 'layered-anarkali-suit-gown',
-    tryOnId: 'blouse',
-    price: 1350,
-    desc: 'Custom-proportioned jumpsuits calibrated cleanly to both torso height and trouser inseam.',
-    styles: ['Wide-Leg', 'Belted', 'Halter Neck', 'Culotte', 'V-Neck'],
-    top: 'Wide-Leg Belted Jumpsuit',
-    fabric: 'Tencel crepe, Irish linen, matte suiting',
   },
   {
     name: 'Jacket',
@@ -306,33 +134,11 @@ const GARMENTS = [
     slug: 'single-breasted-sports-blazer',
     tryOnId: 'suit',
     price: 1650,
-    cutout: '/garments/bomber-jacket.png',
-    desc: 'Structured blazers, cropped jackets and ethnic outer layers tailored for clean armhole movement.',
+    img: 'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=700&auto=format&fit=crop&q=80',
+    desc: 'Structured blazers, cropped festive jackets, and long silk overlays cut cleanly for shoulder mobility.',
     styles: ['Classic Blazer', 'Cropped Jacket', 'Ethnic Cape Jacket', 'Linen Overcoat'],
     top: 'Single-Breasted Structured Blazer',
     fabric: 'Merino wool blend, linen, velvet',
-  },
-  {
-    name: 'Skirt',
-    group: 'women',
-    slug: 'bridal-flared-lehenga-choli',
-    tryOnId: 'blouse',
-    price: 700,
-    desc: 'Pleated maxis, flared A-line skirts and structured pencil skirts cut cleanly to your waist and hip.',
-    styles: ['A-Line', 'Pleated', 'Midi', 'Maxi', 'Wrap', 'Pencil'],
-    top: 'Pleated High-Waist A-Line Skirt',
-    fabric: 'Raw silk, cotton twill, crepe',
-  },
-  {
-    name: 'Trouser',
-    group: 'women',
-    slug: 'tailored-formal-trousers',
-    tryOnId: 'suit',
-    price: 550,
-    desc: 'Wide-leg trousers, cigarette pants and relaxed palazzos engineered so waistbands stay flush without gaping.',
-    styles: ['Straight Leg', 'Wide-Leg', 'Cigarette', 'Palazzo', 'High-Waisted', 'Pleated'],
-    top: 'High-Waisted Straight Trouser',
-    fabric: 'Breathable stretch cotton, wool blend, linen',
   },
   // MEN'S GARMENTS
   {
@@ -341,12 +147,12 @@ const GARMENTS = [
     slug: 'royal-wedding-sherwani',
     tryOnId: 'bandhgala',
     price: 3200,
-    cutout: '/garments/sherwani.png',
-    desc: 'Regal wedding sherwanis & embroidered Indo-Western sets cut with structured high collar interlining and matching churidar.',
-    close: 'Includes complimentary trial session before final buttoning and hem closure.',
-    styles: ['Mandarin Collar', 'Jodhpuri Sherwani', 'Asymmetric Angrakha', 'Brocade Wedding', 'Velvet Reception'],
-    top: 'Royal Silk Wedding Sherwani & Churidar',
-    fabric: 'Raw Tussar silk, banarasi brocade, velvet blend',
+    img: '/images/catalog/sherwani.jpg',
+    desc: 'Regal groom wedding sherwanis & embroidered Indo-Western sets with structured mandarin collars and matched churidar.',
+    close: 'Includes complimentary basted trial fit before final hand-embroidery closure.',
+    styles: ['Velvet Zardozi', 'Jodhpuri Sherwani', 'Asymmetric Angrakha', 'Brocade Wedding', 'Indo-Western'],
+    top: 'Royal Maroon Embroidered Velvet Sherwani',
+    fabric: 'velvet, raw tussar silk, banarasi brocade',
   },
   {
     name: 'Suit / Blazer',
@@ -354,10 +160,10 @@ const GARMENTS = [
     slug: 'two-three-piece-bespoke-suit',
     tryOnId: 'suit',
     price: 2450,
-    cutout: '/garments/navy-suit.png',
-    desc: 'Half-canvas & full-canvas bespoke two-piece suits and structured blazers tailored with crisp lapel roll and functional sleeve cuffs.',
-    styles: ['2-Piece Formal', '3-Piece with Waistcoat', 'Double-Breasted', 'Unstructured Linen Blazer', 'Peak Lapel'],
-    top: 'Midnight Navy Two-Piece Worsted Suit',
+    img: '/images/catalog/suit.jpg',
+    desc: 'Half-canvas & full-canvas bespoke two-piece suits and blazers tailored with rolled lapels and surgeon cuffs.',
+    styles: ['2-Piece Formal', '3-Piece Waistcoat Suit', 'Double-Breasted', 'Notch Lapel', 'Peak Lapel'],
+    top: 'Bespoke Burgundy Two-Piece Worsted Suit',
     fabric: 'Italian 120s wool, Raymond suiting, Irish linen',
   },
   {
@@ -366,11 +172,11 @@ const GARMENTS = [
     slug: 'nehru-jacket-modi-waistcoat',
     tryOnId: 'bandhgala',
     price: 850,
-    cutout: '/garments/nehru-waistcoat.png',
-    desc: 'Crisp stand-collar sleeveless Bandi / Nehru jackets designed to layer seamlessly over silk kurtas or dress shirts.',
-    styles: ['Classic 5-Button', 'Textured Tussar Silk', 'Jacquard Festive', 'Linen Summer Bandi'],
-    top: 'Mandarin Collar Tussar Silk Bandi',
-    fabric: 'Bhagalpuri tussar silk, linen, textured jute silk',
+    img: '/images/catalog/bandi.jpg',
+    desc: 'Crisp stand-collar sleeveless Nehru jackets & Silk Bandis crafted to layer sharply over kurtas and formal shirts.',
+    styles: ['Classic 5-Button', 'Brocade Festive', 'Textured Tussar Silk', 'Linen Summer Bandi'],
+    top: 'Champagne Gold Brocade Bandi & Kurta',
+    fabric: 'Bhagalpuri tussar silk, jacquard, Irish linen',
   },
   {
     name: 'Designer Suit',
@@ -378,22 +184,23 @@ const GARMENTS = [
     slug: 'jodhpuri-bandhgala-suit',
     tryOnId: 'tuxedo',
     price: 1950,
-    cutout: '/garments/black-tuxedo.png',
-    desc: 'Jodhpuri bandhgalas, reception tuxedos and satin-lapel statement suits crafted for weddings and black-tie galas.',
+    img: '/images/tile-men.jpg',
+    desc: 'Jodhpuri Bandhgalas, black-tie dinner jackets, and embroidered reception suits tailored for evening statements.',
     styles: ['Jodhpuri Bandhgala', 'Satin Shawl Tuxedo', 'Velvet Dinner Jacket', 'Concealed Placket Suit'],
-    top: 'Jodhpuri Bandhgala Formal Suit',
-    fabric: 'Superfine worsted wool, silk blend, velvet',
+    top: 'Midnight Charcoal Bandhgala Suit',
+    fabric: 'Superfine worsted wool, velvet, raw silk',
   },
   {
-    name: 'Dhoti',
+    name: 'Kurta / Dhoti',
     group: 'men',
     slug: 'handloom-silk-kurta-pajama',
     tryOnId: 'kurta',
     price: 750,
-    desc: 'Pre-pleated and ready-to-wear silk dhoti sets & kurta combinations tailored comfortably for ceremonies and pujas.',
-    styles: ['Ready-Pleated Silk Dhoti', 'Bengali Contrast Border', 'South Silk Veshti Fit'],
-    top: 'Pre-Stitched Ceremonial Silk Dhoti',
-    fabric: 'Pure Mulberry silk, cotton-silk handloom',
+    img: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=700&auto=format&fit=crop&q=80',
+    desc: 'Handloom silk kurtas paired with comfortable tapered pyjamas, Aligarh bottoms, or ready-pleated ceremonial dhotis.',
+    styles: ['Classic Silk Kurta', 'Pre-Pleated Silk Dhoti', 'Pathani Pocket Style', 'Churidar Set'],
+    top: 'Handloom Bhagalpuri Silk Kurta Set',
+    fabric: 'Bhagalpuri silk, cotton-mulmul, pure linen',
   },
   {
     name: 'Shirt',
@@ -401,11 +208,11 @@ const GARMENTS = [
     slug: 'formal-tailored-dress-shirt',
     tryOnId: 'shirt',
     price: 480,
-    cutout: '/garments/oxford-shirt.png',
-    desc: 'Single-needle 20-SPI bespoke dress shirts with custom collar fusion, watch-calibrated cuffs, and darted slim or classic fit.',
-    styles: ['Spread Collar', 'Button-Down Oxford', 'French Cuff Tuxedo', 'Mandarin Collar Linen'],
-    top: 'Egyptian Giza Cotton Dress Shirt',
-    fabric: 'Giza 100s cotton, Oxford weave, crisp linen',
+    img: '/images/catalog/shirt.jpg',
+    desc: 'Single-needle 20-SPI tailored dress shirts with watch-calibrated cuffs, fused collars, and custom waist suppression.',
+    styles: ['Spread Collar', 'Oxford Button-Down', 'French Cuff Tuxedo', 'Breezy Roll-Sleeve Linen'],
+    top: 'Crisp Irish Linen & Giza Cotton Shirt',
+    fabric: 'Egyptian Giza cotton, Oxford weave, pure linen',
   },
   {
     name: 'Pant',
@@ -413,31 +220,20 @@ const GARMENTS = [
     slug: 'tailored-formal-trousers',
     tryOnId: 'suit',
     price: 550,
-    desc: 'Gurkhawaist, single-pleat, and clean flat-front formal trousers cut to prevent pocket flaring and match your exact break.',
+    img: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=700&auto=format&fit=crop&q=80',
+    desc: 'Gurkhawaist, single-pleat, and sharp flat-front formal trousers cut to sit comfortably without pocket flaring.',
     styles: ['Flat Front Slim', 'Single-Pleat Classic', 'Side-Tab Adjusters', 'Turn-Up Cuffs'],
-    top: 'Side-Adjuster Worsted Wool Trousers',
-    fabric: 'Merino worsted wool, cotton chino twill, linen',
-  },
-  {
-    name: 'Waist Coat',
-    group: 'men',
-    slug: 'nehru-jacket-modi-waistcoat',
-    tryOnId: 'waistcoat',
-    price: 780,
-    cutout: '/garments/nehru-waistcoat.png',
-    desc: 'Fitted V-neck 3-piece waistcoats & double-breasted vests cut to close cleanly at the waist under suits or shirts.',
-    styles: ['Single-Breasted 5-Button', 'Shawl Lapel Evening Vest', 'Back-Cinched Waistcoat'],
-    top: 'Tailored Silk-Back Suit Waistcoat',
-    fabric: 'Worsted wool suiting, raw silk, tweed',
+    top: 'Side-Adjuster Merino Formal Trousers',
+    fabric: 'Worsted wool, cotton twill chino, linen',
   },
 ];
 
 const OCCASION_MAP = {
-  Wedding: ['Lehenga', 'Blouse', 'Salwar Kameez', 'Sherwani', 'Bandi / Nehru Jacket', 'Designer Suit', 'Dhoti', 'Waist Coat'],
-  Festive: ['Lehenga', 'Salwar Kameez', 'Kurti', 'Blouse', 'Sherwani', 'Bandi / Nehru Jacket', 'Dhoti'],
-  Office: ['Kurti', 'Shirt', 'Trouser', 'Jacket', 'Skirt', 'Topwear', 'Suit / Blazer', 'Pant', 'Waist Coat'],
-  Party: ['Dress', 'Jumpsuit', 'Skirt', 'Topwear', 'Lehenga', 'Designer Suit', 'Suit / Blazer', 'Waist Coat'],
-  Everyday: ['Kurti', 'Topwear', 'Shirt', 'Trouser', 'Skirt', 'Dress', 'Pant'],
+  Wedding: ['Lehenga', 'Blouse', 'Salwar Kameez', 'Sherwani', 'Bandi / Nehru Jacket', 'Designer Suit', 'Kurta / Dhoti'],
+  Festive: ['Lehenga', 'Salwar Kameez', 'Kurti', 'Blouse', 'Sherwani', 'Bandi / Nehru Jacket', 'Kurta / Dhoti'],
+  Office: ['Kurti', 'Shirt', 'Jacket', 'Topwear', 'Suit / Blazer', 'Pant'],
+  Party: ['Dress', 'Topwear', 'Lehenga', 'Designer Suit', 'Suit / Blazer'],
+  Everyday: ['Kurti', 'Topwear', 'Shirt', 'Dress', 'Pant'],
 };
 
 const OCCASIONS = ['All', 'Wedding', 'Festive', 'Office', 'Party', 'Everyday'];
@@ -467,17 +263,46 @@ const TESTIMONIALS = [
 ];
 
 export default function Home() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+
   const [group, setGroup] = useState('women');
   const [occ, setOcc] = useState('All');
   const [activeGarmentName, setActiveGarmentName] = useState('Blouse');
   const [tailors, setTailors] = useState([]);
   const [copiedKey, setCopiedKey] = useState('');
 
+  // Full Working Guided Consultation & Booking Flow Modal
+  const [flowOpen, setFlowOpen] = useState(false);
+  const [flowGroup, setFlowGroup] = useState('women');
+  const [flowGarmentName, setFlowGarmentName] = useState('Blouse');
+  const [flowTailorId, setFlowTailorId] = useState('');
+  const [flowMode, setFlowMode] = useState('stitch'); // 'stitch' | 'visit'
+  const [visitDate, setVisitDate] = useState(() => {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+  });
+  const [visitSlot, setVisitSlot] = useState('11:00 AM - 1:00 PM');
+  const [visitCity, setVisitCity] = useState('Patna');
+  const [visitStreet, setVisitStreet] = useState('');
+  const [visitPhone, setVisitPhone] = useState('');
+  const [visitSubmitting, setVisitSubmitting] = useState(false);
+  const [visitStatusMsg, setVisitStatusMsg] = useState('');
+
   useEffect(() => {
     getTailors()
-      .then((res) => setTailors(res.data.tailors || []))
+      .then((res) => {
+        const list = res.data.tailors || [];
+        setTailors(list);
+        if (list.length > 0) setFlowTailorId(list[0]._id);
+      })
       .catch((err) => console.error(err));
   }, []);
+
+  useEffect(() => {
+    if (user?.phone && !visitPhone) setVisitPhone(user.phone);
+  }, [user]);
 
   const visibleGarments = GARMENTS.filter(
     (g) => g.group === group && (occ === 'All' || OCCASION_MAP[occ]?.includes(g.name))
@@ -503,9 +328,14 @@ export default function Home() {
     }
   };
 
-  const jumpToGroup = (targetGroup) => {
-    handleGroupChange(targetGroup);
-    document.getElementById('categories')?.scrollIntoView({ behavior: 'smooth' });
+  const openGuidedFlow = (targetGroup = 'women', defaultGarment = null, mode = 'stitch') => {
+    setFlowGroup(targetGroup);
+    const list = GARMENTS.filter((g) => g.group === targetGroup);
+    setFlowGarmentName(defaultGarment || list[0]?.name || 'Blouse');
+    setFlowMode(mode);
+    setVisitStatusMsg('');
+    if (!flowTailorId && tailors[0]?._id) setFlowTailorId(tailors[0]._id);
+    setFlowOpen(true);
   };
 
   const copyContact = (key, value) => {
@@ -513,6 +343,71 @@ export default function Home() {
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(''), 1600);
     });
+  };
+
+  const modalGarmentOptions = GARMENTS.filter((g) => g.group === flowGroup);
+  const chosenModalGarment =
+    modalGarmentOptions.find((g) => g.name === flowGarmentName) || modalGarmentOptions[0] || GARMENTS[0];
+
+  const handleProceedToOrderCheckout = () => {
+    sessionStorage.setItem(
+      'tc_selected_garment_item',
+      JSON.stringify({
+        slug: chosenModalGarment.slug,
+        title: `${chosenModalGarment.name} — Custom Tailored`,
+        includeFabric: false,
+        price: chosenModalGarment.price,
+        fabricMetersRequired: 2.0,
+        selectedOption: chosenModalGarment.top || chosenModalGarment.styles?.[0] || 'Standard Fit',
+        recommendedFabric: chosenModalGarment.fabric || 'Custom Mill Fabric',
+      })
+    );
+    const tid = flowTailorId || tailors[0]?._id;
+    setFlowOpen(false);
+    if (tid) {
+      navigate(`/order/new/${tid}?item=${chosenModalGarment.slug}`);
+    } else {
+      navigate(`/item/${chosenModalGarment.slug}`);
+    }
+  };
+
+  const handleConfirmHomeVisit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      setFlowOpen(false);
+      navigate(`/login?redirect=${encodeURIComponent('/tailors')}`);
+      return;
+    }
+    const tid = flowTailorId || tailors[0]?._id;
+    if (!tid) {
+      navigate('/tailors');
+      return;
+    }
+    setVisitSubmitting(true);
+    setVisitStatusMsg('');
+    try {
+      await bookAppointment({
+        tailor: tid,
+        date: visitDate,
+        timeSlot: visitSlot,
+        address: {
+          street: visitStreet.trim() || 'Home Address (Call on Arrival)',
+          city: visitCity,
+          pincode: '800001',
+          phone: visitPhone.trim() || user.phone || '9876543210',
+        },
+        notes: `Guided Booking for ${chosenModalGarment.name} (${flowGroup.toUpperCase()})`,
+      });
+      setVisitStatusMsg('Doorstep visit scheduled! Redirecting to your appointments dashboard...');
+      setTimeout(() => {
+        setFlowOpen(false);
+        navigate('/dashboard');
+      }, 1400);
+    } catch (err) {
+      setVisitStatusMsg(err.response?.data?.message || 'Sign in as a customer account to schedule a home visit.');
+    } finally {
+      setVisitSubmitting(false);
+    }
   };
 
   return (
@@ -528,7 +423,7 @@ export default function Home() {
               <h1 className="ct-hero-title">Custom tailoring, made easy</h1>
 
               <p style={{ marginTop: 16, maxWidth: '48ch', fontSize: 15.5, lineHeight: 1.65, color: '#4B566B' }}>
-                Blouses, lehengas, kurtis, dresses, sherwanis and suits — previewed on your photo in 3D before stitching, custom-cut by verified master tailors, and delivered to your door.
+                Blouses, lehengas, kurtis, dresses, sherwanis and suits — previewed on your own photo in 3D before stitching, custom-cut by verified master tailors, and delivered to your door.
               </p>
 
               <div className="ct-hero-actions" style={{ marginTop: 24, display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 18 }}>
@@ -536,9 +431,14 @@ export default function Home() {
                   <CameraIcon size={18} />
                   <span>Try Outfits in 3D</span>
                 </Link>
-                <a href="#categories" className="btn btn-text" style={{ fontSize: 14.5 }}>
-                  See what we stitch &rsaquo;
-                </a>
+                <button
+                  type="button"
+                  onClick={() => openGuidedFlow('women', 'Blouse', 'stitch')}
+                  className="btn btn-text"
+                  style={{ fontSize: 14.5 }}
+                >
+                  Book stitching order &rsaquo;
+                </button>
               </div>
 
               <dl className="ct-hero-stats num">
@@ -596,40 +496,116 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 2. ENTRY TILES ("How can we help you today?") */}
-      <section style={{ padding: '16px 0 48px' }}>
+      {/* 2. ENTRY PROMO BANNERS ("How can we help you today?") */}
+      <section style={{ padding: '16px 0 50px' }}>
         <div className="container-page">
-          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 16 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}>
             How can we help you today?
           </h2>
 
           <div className="ct-tiles-grid">
-            <button type="button" onClick={() => jumpToGroup('women')} className="ct-entry-tile">
-              <span className="ct-entry-img">
-                <img src="/images/tile-women.jpg" alt="Women's custom tailoring" />
-              </span>
-              <span style={{ display: 'block', marginTop: 8, textAlign: 'center', fontSize: 15, fontWeight: 600, color: '#141726' }}>
-                Women
-              </span>
+            {/* Banner 1: Women Tailoring (Mustard Gold) */}
+            <button
+              type="button"
+              onClick={() => openGuidedFlow('women', 'Blouse', 'stitch')}
+              className="ct-promo-card"
+              style={{ background: 'linear-gradient(135deg, #E2BE42 0%, #C79B24 100%)', color: '#141726' }}
+            >
+              <div className="ct-promo-top">
+                <div>
+                  <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.1 }}>Women</div>
+                  <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 10 }}>Tailoring</div>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.55, fontWeight: 500 }}>
+                    <li>&ndash; Blouse</li>
+                    <li>&ndash; Kurti</li>
+                    <li>&ndash; Dress</li>
+                    <li>&ndash; Lehenga</li>
+                  </ul>
+                  <span
+                    className="num"
+                    style={{
+                      display: 'inline-block',
+                      background: '#A1123F',
+                      color: '#FFFFFF',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                    }}
+                  >
+                    ₹ 650/- Onwards
+                  </span>
+                </div>
+                <div className="ct-promo-photo">
+                  <img src="/images/catalog/blouse.jpg" alt="Women Tailoring" />
+                </div>
+              </div>
+              <div className="ct-promo-bar">Book Consultation</div>
             </button>
 
-            <button type="button" onClick={() => jumpToGroup('men')} className="ct-entry-tile">
-              <span className="ct-entry-img">
-                <img src="/images/tile-men.jpg" alt="Men's bespoke tailoring" />
-              </span>
-              <span style={{ display: 'block', marginTop: 8, textAlign: 'center', fontSize: 15, fontWeight: 600, color: '#141726' }}>
-                Men
-              </span>
+            {/* Banner 2: Men Tailoring (Burgundy Maroon) */}
+            <button
+              type="button"
+              onClick={() => openGuidedFlow('men', 'Sherwani', 'stitch')}
+              className="ct-promo-card"
+              style={{ background: 'linear-gradient(135deg, #A32F3D 0%, #6D1724 100%)', color: '#FFFFFF' }}
+            >
+              <div className="ct-promo-top">
+                <div>
+                  <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.1 }}>Men</div>
+                  <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 10, opacity: 0.92 }}>Tailoring</div>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.55, fontWeight: 500, opacity: 0.95 }}>
+                    <li>&ndash; Sherwani</li>
+                    <li>&ndash; Blazer</li>
+                    <li>&ndash; Bandi Jacket</li>
+                    <li>&ndash; Shirt</li>
+                  </ul>
+                  <span
+                    className="num"
+                    style={{
+                      display: 'inline-block',
+                      background: '#E11D48',
+                      color: '#FFFFFF',
+                      fontSize: 11,
+                      fontWeight: 700,
+                      padding: '4px 10px',
+                      borderRadius: 6,
+                    }}
+                  >
+                    ₹ 480/- Onwards
+                  </span>
+                </div>
+                <div className="ct-promo-photo">
+                  <img src="/images/catalog/bandi.jpg" alt="Men Tailoring" />
+                </div>
+              </div>
+              <div className="ct-promo-bar">Book Consultation</div>
             </button>
 
-            <Link to="/virtual-try-on?mode=camera" className="ct-entry-tile">
-              <span className="ct-entry-img">
-                <img src="/images/atelier_hero.jpg" alt="Try outfits on photo or find master tailors" />
-              </span>
-              <span style={{ display: 'block', marginTop: 8, textAlign: 'center', fontSize: 15, fontWeight: 600, color: '#141726' }}>
-                3D Photo Try-On
-              </span>
-            </Link>
+            {/* Banner 3: Find Tailors & 3D Studio (Warm Cream) */}
+            <button
+              type="button"
+              onClick={() => openGuidedFlow('women', 'Blouse', 'visit')}
+              className="ct-promo-card"
+              style={{ background: 'linear-gradient(135deg, #FBF2D5 0%, #ECD89E 100%)', color: '#141726' }}
+            >
+              <div className="ct-promo-top">
+                <div>
+                  <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.1 }}>Doorstep</div>
+                  <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 10 }}>&amp; 3D Studio</div>
+                  <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.55, fontWeight: 500 }}>
+                    <li>&ndash; Patna &amp; Bhagalpur</li>
+                    <li>&ndash; Ranchi &amp; Delhi</li>
+                    <li>&ndash; Home Visit Fit</li>
+                    <li>&ndash; 3D Photo Mirror</li>
+                  </ul>
+                </div>
+                <div className="ct-promo-photo">
+                  <img src="/images/atelier_hero.jpg" alt="Doorstep Tailoring & 3D Studio" />
+                </div>
+              </div>
+              <div className="ct-promo-bar">Schedule Home Visit</div>
+            </button>
           </div>
         </div>
       </section>
@@ -641,7 +617,7 @@ export default function Home() {
             <div>
               <h2 style={{ fontSize: 24, fontWeight: 700 }}>What would you like stitched?</h2>
               <p style={{ margin: '4px 0 0', color: '#4B566B', fontSize: 14 }}>
-                Filter by occasion, then pick a garment to see the styles we make &amp; try it in 3D.
+                Filter by occasion, then pick a garment to see the styles, pricing &amp; 3D fit preview.
               </p>
             </div>
 
@@ -677,7 +653,7 @@ export default function Home() {
             ))}
           </div>
 
-          {/* Horizontal Garment Illustration Cards */}
+          {/* Horizontal Garment Fashion Model Cards */}
           <div className="ct-cat-row" role="tablist" aria-label="Garments">
             {visibleGarments.map((c) => {
               const isSelected = selectedGarment.name === c.name;
@@ -691,13 +667,7 @@ export default function Home() {
                   className="ct-cat-tab"
                 >
                   <span className="ct-cat-art-box">
-                    <span className="ct-cat-surface">
-                      {c.cutout ? (
-                        <img src={c.cutout} alt={c.name} loading="lazy" />
-                      ) : (
-                        <GarmentVectorArt name={c.name} />
-                      )}
-                    </span>
+                    <img src={c.img} alt={c.name} loading="lazy" />
                   </span>
                   <span className={`ct-cat-bar ${isSelected ? 'active' : ''}`} />
                   <span
@@ -716,7 +686,7 @@ export default function Home() {
                     {c.name}
                   </span>
                   <span style={{ display: 'block', textAlign: 'center', fontSize: 11.5, color: '#AEB4BE' }}>
-                    {c.styles?.length ? `${c.styles.length} styles · ₹${c.price}` : `Made to measure · ₹${c.price}`}
+                    {c.styles?.length ? `${c.styles.length} styles` : 'Made to measure'} &middot; ₹{c.price}
                   </span>
                 </button>
               );
@@ -810,15 +780,26 @@ export default function Home() {
                 </dl>
 
                 <div style={{ marginTop: 18, display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  <Link to={`/item/${selectedGarment.slug}`} className="btn btn-primary">
+                  <button
+                    type="button"
+                    onClick={() => openGuidedFlow(selectedGarment.group, selectedGarment.name, 'stitch')}
+                    className="btn btn-primary"
+                  >
                     Get My {selectedGarment.name} Stitched
-                  </Link>
+                  </button>
                   <Link
                     to={`/virtual-try-on?mode=camera&garment=${selectedGarment.tryOnId}`}
                     className="btn btn-secondary"
                   >
                     <CameraIcon size={15} />
-                    <span>Try on Photo (3D)</span>
+                    <span>Try in 3D</span>
+                  </Link>
+                  <Link
+                    to={`/item/${selectedGarment.slug}`}
+                    className="btn btn-text"
+                    style={{ fontSize: 13 }}
+                  >
+                    Full specs &rsaquo;
                   </Link>
                 </div>
               </div>
@@ -925,15 +906,19 @@ export default function Home() {
               <CameraIcon size={24} />
             </span>
             <div>
-              <h3 style={{ fontSize: 19, fontWeight: 600 }}>Not sure how an outfit looks? Try your photo in 3D.</h3>
+              <h3 style={{ fontSize: 19, fontWeight: 600 }}>Not sure how it&rsquo;ll fit? Try your photo or book a tailor.</h3>
               <p style={{ margin: '4px 0 0', color: '#4B566B', fontSize: 13.5, maxWidth: '60ch' }}>
-                Upload any portrait selfie or open your camera to check 16 bespoke silhouettes, or consult a master tailor before placing your stitching order.
+                Upload any portrait selfie to test 16 bespoke silhouettes live, or schedule a home measurement appointment with a verified master tailor.
               </p>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6, alignItems: 'flex-end' }}>
-              <Link to="/virtual-try-on?mode=camera" className="btn btn-secondary">
-                Open 3D Try-On
-              </Link>
+              <button
+                type="button"
+                onClick={() => openGuidedFlow('women', 'Blouse', 'visit')}
+                className="btn btn-secondary"
+              >
+                Schedule Home Visit
+              </button>
               <p className="num" style={{ margin: 0, fontSize: 12, fontWeight: 600, color: '#4B566B' }}>
                 +91 6201670460
               </p>
@@ -1086,7 +1071,6 @@ export default function Home() {
           </p>
 
           <div className="ct-dual-grid">
-            {/* Online 3D Card */}
             <article style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 10, border: '1px solid #DAE1E7', background: '#FFFFFF' }}>
               <div style={{ position: 'relative', aspectRatio: '16 / 9', background: '#F3F5F9', overflow: 'hidden' }}>
                 <img
@@ -1117,7 +1101,6 @@ export default function Home() {
               </div>
             </article>
 
-            {/* Doorstep Cities & Mill Fabrics Card */}
             <article style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 10, border: '1px solid #DAE1E7', background: '#FFFFFF' }}>
               <div style={{ position: 'relative', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 3, aspectRatio: '16 / 9', background: '#F3F5F9', overflow: 'hidden' }}>
                 <img
@@ -1136,7 +1119,7 @@ export default function Home() {
                   At your doorstep
                 </span>
               </div>
-              <div style={{ display: 'flex', flex: 1, flexDirection: 'column', padding: 24 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', flex: 1, padding: 24 }}>
                 <h3 style={{ fontSize: 20, fontWeight: 600 }}>Doorstep Tailors &amp; Mill Fabrics</h3>
                 <p style={{ marginTop: 4, color: '#4B566B' }}>
                   Best when you want a master tailor to bring physical cloth swatches &amp; tape.
@@ -1174,9 +1157,13 @@ export default function Home() {
                 </div>
 
                 <div style={{ marginTop: 'auto', paddingTop: 20, display: 'flex', flexWrap: 'wrap', gap: 14, alignItems: 'center' }}>
-                  <Link to="/tailors" className="btn btn-secondary">
+                  <button
+                    type="button"
+                    onClick={() => openGuidedFlow('women', 'Blouse', 'visit')}
+                    className="btn btn-secondary"
+                  >
                     Book a Master Tailor
-                  </Link>
+                  </button>
                   <Link to="/fabrics" className="btn btn-text">
                     Browse mill fabrics &rsaquo;
                   </Link>
@@ -1240,6 +1227,212 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      {/* GUIDED FULL WORKING BOOKING & HOME VISIT FLOW MODAL */}
+      {flowOpen && (
+        <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Book Custom Tailoring & Home Consultation">
+          <div className="modal-card" style={{ maxWidth: 540, padding: 24 }}>
+            <div className="flex-between" style={{ marginBottom: 16 }}>
+              <div>
+                <div className="eyebrow" style={{ marginBottom: 4 }}>Instant Bespoke Booking</div>
+                <h3 style={{ fontSize: 20, fontWeight: 700, color: '#3A1E58' }}>
+                  Configure &amp; Book Your Fit
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setFlowOpen(false)}
+                aria-label="Close modal"
+                style={{ width: 34, height: 34, borderRadius: '50%', background: '#F3F5F9', color: '#3A1E58', display: 'grid', placeItems: 'center' }}
+              >
+                <CloseIcon size={17} />
+              </button>
+            </div>
+
+            {/* Category + Flow Mode Switch */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 14 }}>
+              <button
+                type="button"
+                onClick={() => {
+                  setFlowGroup('women');
+                  setFlowGarmentName('Blouse');
+                }}
+                className={`btn btn-sm ${flowGroup === 'women' ? 'btn-primary' : 'btn-outline'}`}
+              >
+                Women&rsquo;s Tailoring
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setFlowGroup('men');
+                  setFlowGarmentName('Sherwani');
+                }}
+                className={`btn btn-sm ${flowGroup === 'men' ? 'btn-primary' : 'btn-outline'}`}
+              >
+                Men&rsquo;s Tailoring
+              </button>
+            </div>
+
+            <div className="form-grid-2" style={{ marginBottom: 10 }}>
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label>Select Garment</label>
+                <select value={flowGarmentName} onChange={(e) => setFlowGarmentName(e.target.value)}>
+                  {modalGarmentOptions.map((g) => (
+                    <option key={g.name} value={g.name}>
+                      {g.name} (From ₹{g.price})
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="field" style={{ marginBottom: 0 }}>
+                <label>Select Master Tailor</label>
+                <select value={flowTailorId} onChange={(e) => setFlowTailorId(e.target.value)}>
+                  {tailors.length > 0 ? (
+                    tailors.map((t) => (
+                      <option key={t._id} value={t._id}>
+                        {t.user?.name} ({t.location?.city || 'Patna'} · {t.ratingAverage?.toFixed(1) || '4.8'}★)
+                      </option>
+                    ))
+                  ) : (
+                    <option value="">Verified City Master Tailor</option>
+                  )}
+                </select>
+              </div>
+            </div>
+
+            {/* Flow Mode Selector */}
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8, marginTop: 14, marginBottom: 16 }}>
+              <button
+                type="button"
+                onClick={() => setFlowMode('stitch')}
+                style={{
+                  padding: 10,
+                  borderRadius: 8,
+                  border: flowMode === 'stitch' ? '2px solid #5B2E8A' : '1px solid #DAE1E7',
+                  background: flowMode === 'stitch' ? '#F3F5F9' : '#FFFFFF',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#3A1E58' }}>Place Stitching Order</div>
+                <div style={{ fontSize: 11, color: '#4B566B' }}>Attach 3D look, measurements &amp; pay/checkout</div>
+              </button>
+              <button
+                type="button"
+                onClick={() => setFlowMode('visit')}
+                style={{
+                  padding: 10,
+                  borderRadius: 8,
+                  border: flowMode === 'visit' ? '2px solid #5B2E8A' : '1px solid #DAE1E7',
+                  background: flowMode === 'visit' ? '#F3F5F9' : '#FFFFFF',
+                  textAlign: 'left',
+                }}
+              >
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#3A1E58' }}>Home Measurement Visit</div>
+                <div style={{ fontSize: 11, color: '#4B566B' }}>Tailor visits with swatches &amp; tape</div>
+              </button>
+            </div>
+
+            {flowMode === 'stitch' ? (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 12, borderRadius: 10, background: '#F3F5F9' }}>
+                  <img
+                    src={chosenModalGarment.img}
+                    alt={chosenModalGarment.name}
+                    style={{ width: 54, height: 68, borderRadius: 8, objectFit: 'cover', objectPosition: 'top' }}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 700, color: '#141726' }}>{chosenModalGarment.name}</div>
+                    <div className="num" style={{ fontSize: 13, fontWeight: 700, color: '#5B2E8A' }}>
+                      From ₹{chosenModalGarment.price.toLocaleString('en-IN')} stitching
+                    </div>
+                    <div style={{ fontSize: 11.5, color: '#4B566B' }}>{chosenModalGarment.top}</div>
+                  </div>
+                </div>
+
+                <Link
+                  to={`/virtual-try-on?mode=camera&garment=${chosenModalGarment.tryOnId}`}
+                  onClick={() => setFlowOpen(false)}
+                  className="btn btn-secondary"
+                  style={{ width: '100%' }}
+                >
+                  <CameraIcon size={16} />
+                  <span>Preview {chosenModalGarment.name} on Your Photo First (3D)</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={handleProceedToOrderCheckout}
+                  className="btn btn-primary btn-lg"
+                  style={{ width: '100%' }}
+                >
+                  Proceed to Measurements &amp; Order Checkout &rarr;
+                </button>
+              </div>
+            ) : (
+              <form onSubmit={handleConfirmHomeVisit}>
+                <div className="form-grid-2">
+                  <div className="field">
+                    <label>Visit Date</label>
+                    <input type="date" required value={visitDate} onChange={(e) => setVisitDate(e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label>Time Slot</label>
+                    <select value={visitSlot} onChange={(e) => setVisitSlot(e.target.value)}>
+                      <option>10:00 AM - 12:00 PM</option>
+                      <option>11:00 AM - 1:00 PM</option>
+                      <option>3:00 PM - 5:00 PM</option>
+                      <option>6:00 PM - 8:00 PM</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="form-grid-2">
+                  <div className="field">
+                    <label>City</label>
+                    <select value={visitCity} onChange={(e) => setVisitCity(e.target.value)}>
+                      <option>Patna</option>
+                      <option>Bhagalpur</option>
+                      <option>Ranchi</option>
+                      <option>Kolkata</option>
+                      <option>New Delhi</option>
+                    </select>
+                  </div>
+                  <div className="field">
+                    <label>Phone Number</label>
+                    <input type="tel" required value={visitPhone} onChange={(e) => setVisitPhone(e.target.value)} placeholder="9876543210" />
+                  </div>
+                </div>
+
+                <div className="field">
+                  <label>Full Home Address / Landmark</label>
+                  <input
+                    type="text"
+                    required
+                    value={visitStreet}
+                    onChange={(e) => setVisitStreet(e.target.value)}
+                    placeholder="House No, Road, Landmark..."
+                  />
+                </div>
+
+                {visitStatusMsg && (
+                  <div style={{ padding: 10, borderRadius: 8, background: 'rgba(203, 191, 129, 0.25)', color: '#3A1E58', fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>
+                    {visitStatusMsg}
+                  </div>
+                )}
+
+                <button type="submit" disabled={visitSubmitting} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
+                  {visitSubmitting
+                    ? 'Scheduling Visit…'
+                    : user
+                    ? 'Confirm Doorstep Measurement Visit'
+                    : 'Sign In to Confirm Visit'}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Floating Support / WhatsApp Button matching CloudTailor */}
       <Link

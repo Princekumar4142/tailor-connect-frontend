@@ -148,12 +148,18 @@ export default function CreateOrder() {
 
   // Pricing calculations
   const baseStitchingRate =
+    selectedGarmentSpec?.startingPrice ||
     selectedGarmentSpec?.startingStitchingPrice ||
     tailor?.pricing?.customStitchingStartsAt ||
     750;
   const fabricCharge = fabricSourcingRequested
-    ? selectedGarmentSpec?.startingWithFabricPrice && selectedGarmentSpec?.startingStitchingPrice
-      ? Math.max(400, selectedGarmentSpec.startingWithFabricPrice - selectedGarmentSpec.startingStitchingPrice)
+    ? (selectedGarmentSpec?.withFabricPrice || selectedGarmentSpec?.startingWithFabricPrice) &&
+      (selectedGarmentSpec?.startingPrice || selectedGarmentSpec?.startingStitchingPrice)
+      ? Math.max(
+          400,
+          (selectedGarmentSpec.withFabricPrice || selectedGarmentSpec.startingWithFabricPrice) -
+            (selectedGarmentSpec.startingPrice || selectedGarmentSpec.startingStitchingPrice)
+        )
       : 1200
     : 0;
   const homeVisitFee = requestHomeMeasurement ? 199 : 0;

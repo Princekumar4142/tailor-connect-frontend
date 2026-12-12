@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Login() {
   const { login } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get('redirect') || '';
+  const safeRedirect = redirectParam.startsWith('/') ? redirectParam : '';
+
   const [form, setForm] = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -16,12 +20,13 @@ export default function Login() {
     setLoading(true);
     try {
       const user = await login(email, password);
-      const dest =
+      const roleDefault =
         user.role === 'admin'
           ? '/admin-dashboard'
           : user.role === 'tailor'
           ? '/tailor-dashboard'
           : '/dashboard';
+      const dest = safeRedirect && user.role === 'customer' ? safeRedirect : roleDefault;
       navigate(dest);
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
@@ -45,9 +50,11 @@ export default function Login() {
       <div className="container" style={{ maxWidth: 440 }}>
         <div style={{ textAlign: 'center', marginBottom: 28 }}>
           <div className="eyebrow" style={{ justifyContent: 'center' }}>Account Access</div>
-          <h1 style={{ fontSize: 28, marginTop: 4, fontWeight: 600 }}>Sign in to TailorConnect</h1>
+          <h1 style={{ fontSize: 28, marginTop: 4, fontWeight: 700 }}>Sign in to TailorConnect</h1>
           <p style={{ color: 'var(--ink-muted)', fontSize: 14, marginTop: 6 }}>
-            Manage your measurements, orders, and scheduled fittings
+            {safeRedirect
+              ? 'Sign in to complete your custom stitching order and home visit booking'
+              : 'Manage your measurements, orders, and scheduled fittings'}
           </p>
         </div>
 
@@ -73,12 +80,18 @@ export default function Login() {
           </button>
 
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-            New to TailorConnect? <Link to="/register" style={{ color: 'var(--brass)', fontWeight: 600 }}>Create account</Link>
+            New to TailorConnect?{' '}
+            <Link
+              to={safeRedirect ? `/register?redirect=${encodeURIComponent(safeRedirect)}` : '/register'}
+              style={{ color: '#5B2E8A', fontWeight: 600 }}
+            >
+              Create account
+            </Link>
           </div>
 
           <div style={{ marginTop: 24, paddingTop: 18, borderTop: '1px solid var(--border)' }}>
             <div style={{ fontSize: 11, fontWeight: 600, color: 'var(--ink-muted)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: 10, textAlign: 'center' }}>
-              Instant Demo Accounts
+              Instant 1-Click Demo Access
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 8 }}>
               <button
@@ -86,7 +99,7 @@ export default function Login() {
                 onClick={() => handleQuickLogin('customer@demo.com')}
                 className="btn btn-outline btn-sm btn-pill"
               >
-                Customer Demo
+                Customer
               </button>
               <button
                 type="button"
@@ -100,7 +113,7 @@ export default function Login() {
                 onClick={() => handleQuickLogin('admin@demo.com')}
                 className="btn btn-primary btn-sm btn-pill"
               >
-                Admin Console
+                Admin
               </button>
             </div>
           </div>

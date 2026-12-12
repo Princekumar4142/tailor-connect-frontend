@@ -447,37 +447,74 @@ img {
   border-right: none;
 }
 
-/* Entry Tiles */
+/* Entry Promo Banner Cards (CloudTailor Style) */
 .ct-tiles-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 20px;
 }
 
-.ct-entry-tile {
-  display: block;
-  text-align: left;
-}
-
-.ct-entry-img {
-  display: block;
+.ct-promo-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 14px;
   overflow: hidden;
-  border-radius: 12px;
-  background: var(--color-surface);
-  aspect-ratio: 3 / 2;
+  padding: 18px 18px 14px;
+  min-height: 224px;
+  text-align: left;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-.ct-entry-img img {
+.ct-promo-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px -14px rgba(58, 30, 88, 0.26);
+}
+
+.ct-promo-top {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 8px;
+  align-items: center;
+  flex: 1;
+}
+
+.ct-promo-photo {
+  height: 152px;
+  border-radius: 10px;
+  overflow: hidden;
+  align-self: end;
+}
+
+.ct-promo-photo img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: top center;
   display: block;
-  transition: transform 0.3s ease;
 }
 
-.ct-entry-tile:hover .ct-entry-img img {
-  transform: scale(1.05);
+.ct-promo-bar {
+  position: relative;
+  z-index: 2;
+  margin-top: 10px;
+  width: 100%;
+  background: #141726;
+  color: #FFFFFF;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  text-align: center;
+  padding: 9px 12px;
+  border-radius: 9px;
+}
+
+.ct-promo-card:hover .ct-promo-bar {
+  background: #3A1E58;
 }
 
 /* Garment Category Switcher Row + Panel */
@@ -567,30 +604,19 @@ img {
   width: 100%;
   overflow: hidden;
   border-radius: 12px;
+  background: #F3F5F9;
 }
 
-.ct-cat-surface {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  top: 18%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: var(--color-surface);
-  padding: 12px;
-}
-
-.ct-cat-surface img {
-  max-height: 82%;
-  width: auto;
-  object-fit: contain;
+.ct-cat-art-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  display: block;
   transition: transform 0.3s ease;
 }
 
-.ct-cat-tab:hover .ct-cat-surface img {
+.ct-cat-tab:hover .ct-cat-art-box img {
   transform: scale(1.04);
 }
 
@@ -1019,6 +1045,10 @@ img {
     display: none;
   }
 
+  .ct-tiles-grid {
+    grid-template-columns: 1fr;
+  }
+
   .ct-mobile-actions,
   .mobile-menu-btn {
     display: inline-flex;
@@ -1129,7 +1159,12 @@ img {
   }
 
   .ct-tiles-grid {
-    gap: 12px;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  .ct-promo-card {
+    min-height: 196px;
   }
 
   .ct-cat-tab {

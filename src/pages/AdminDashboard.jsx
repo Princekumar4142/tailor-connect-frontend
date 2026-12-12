@@ -166,13 +166,13 @@ export default function AdminDashboard() {
           style={{
             padding: '24px 28px',
             borderRadius: 10,
-            background: '#002F34',
+            background: '#3A1E58',
             color: '#FFFFFF',
             marginBottom: 24,
           }}
         >
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#23E5DB' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#CBBF81' }}>
               Phase 3 &bull; Platform Operations
             </span>
             <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(22px, 3vw, 30px)', marginTop: 4, marginBottom: 4 }}>

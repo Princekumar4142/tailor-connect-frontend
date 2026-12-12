@@ -149,13 +149,13 @@ export default function CustomerDashboard() {
           style={{
             padding: 'clamp(22px, 3vw, 32px)',
             borderRadius: 'var(--radius-md)',
-            background: '#002F34',
+            background: '#3A1E58',
             color: '#FFFFFF',
             marginBottom: 24,
           }}
         >
           <div>
-            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#23E5DB' }}>
+            <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#CBBF81' }}>
               Client Account
             </span>
             <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(22px, 3vw, 32px)', marginTop: 6, marginBottom: 6, fontWeight: 700 }}>

@@ -1,10 +1,14 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export default function Register() {
   const { register } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectParam = searchParams.get('redirect') || '';
+  const safeRedirect = redirectParam.startsWith('/') ? redirectParam : '';
+
   const [role, setRole] = useState('customer');
   const [form, setForm] = useState({ name: '', email: '', password: '', phone: '', city: 'Patna' });
   const [error, setError] = useState('');
@@ -25,7 +29,11 @@ export default function Register() {
         role,
         address: { city: form.city, state: 'Bihar' },
       });
-      navigate(user.role === 'tailor' ? '/tailor-dashboard' : '/dashboard');
+      if (safeRedirect && user.role === 'customer') {
+        navigate(safeRedirect);
+      } else {
+        navigate(user.role === 'tailor' ? '/tailor-dashboard' : '/dashboard');
+      }
     } catch (err) {
       setError(err.response?.data?.errors?.[0]?.msg || err.response?.data?.message || 'Registration failed.');
     } finally {
@@ -38,13 +46,12 @@ export default function Register() {
       <div className="container" style={{ maxWidth: 460 }}>
         <div style={{ textAlign: 'center', marginBottom: 24 }}>
           <div className="eyebrow" style={{ justifyContent: 'center' }}>Create Account</div>
-          <h1 style={{ fontSize: 28, marginTop: 4, fontWeight: 600 }}>Join TailorConnect</h1>
+          <h1 style={{ fontSize: 28, marginTop: 4, fontWeight: 700 }}>Join TailorConnect</h1>
           <p style={{ color: 'var(--ink-muted)', fontSize: 14, marginTop: 6 }}>
-            {role === 'customer' ? 'Bespoke tailoring, spatial try-on & precision alterations' : 'Digital storefront & order queue for master tailors'}
+            {role === 'customer' ? 'Bespoke tailoring, 3D photo try-on & doorstep fittings' : 'Digital storefront & order queue for master tailors'}
           </p>
         </div>
 
-        {/* Role toggle */}
         <div style={{ display: 'flex', gap: 8, marginBottom: 20 }}>
           <button
             type="button"
@@ -95,6 +102,7 @@ export default function Register() {
                 <option value="Ranchi">Ranchi</option>
                 <option value="Kolkata">Kolkata</option>
                 <option value="New Delhi">New Delhi</option>
+                <option value="Mumbai">Mumbai</option>
               </select>
             </div>
           </div>
@@ -109,7 +117,13 @@ export default function Register() {
           </button>
 
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
-            Already have an account? <Link to="/login" style={{ color: 'var(--brass)', fontWeight: 600 }}>Sign in</Link>
+            Already have an account?{' '}
+            <Link
+              to={safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : '/login'}
+              style={{ color: '#5B2E8A', fontWeight: 600 }}
+            >
+              Sign in
+            </Link>
           </div>
         </form>
       </div>
