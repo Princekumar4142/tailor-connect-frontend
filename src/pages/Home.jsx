@@ -15,36 +15,20 @@ import {
   HeartIcon,
 } from '../components/Icons';
 
-const HERO_DEPARTMENTS = [
-  {
-    id: 'suits',
-    title: 'Suits & Blazers',
-    subtitle: 'From ₹2,450 · Full Canvas',
-    filter: "Men's Tailoring",
-    img: 'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 'bridal',
-    title: 'Bridal & Blouses',
-    subtitle: 'From ₹750 · Zardozi Cut',
-    filter: "Women's Couture",
-    img: 'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&auto=format&fit=crop&q=80',
-  },
-  {
-    id: 'ethnic',
-    title: 'Sherwani & Kurta',
-    subtitle: 'From ₹750 · Wedding Wear',
-    filter: 'Ethnic & Wedding',
-    img: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-  },
+const PICKER_ITEMS = [
+  { id: 'suits', label: 'Suits & Blazers', filter: "Men's Tailoring", img: '/garments/navy-suit.png' },
+  { id: 'bridal', label: 'Bridal & Blouses', filter: "Women's Couture", img: '/garments/bridal-blouse.png' },
+  { id: 'sherwani', label: 'Sherwani & Kurta', filter: 'Ethnic & Wedding', img: '/garments/sherwani.png' },
+  { id: 'shirts', label: 'Formal Shirts', filter: "Men's Tailoring", img: '/garments/oxford-shirt.png' },
+  { id: 'bandhgala', label: 'Bandhgala Coats', filter: 'Ethnic & Wedding', img: '/garments/bandhgala.png' },
 ];
 
-const QUICK_SERVICES = [
-  { id: 'alter', title: 'Express Alterations', sub: '24h Fit Fix', to: '/alterations', Icon: ScissorsIcon },
-  { id: 'fabrics', title: 'Pure Mill Fabrics', sub: 'Raymond · Silk · Linen', to: '/fabrics', Icon: Cube3DIcon },
-  { id: 'doorstep', title: 'Doorstep Fitting', sub: 'Tailor Visits Home', to: '/tailors', Icon: MapPinIcon },
-  { id: 'advisor', title: 'Style Advisor', sub: 'Occasion Outfit Match', to: '/smart-suggestions', Icon: RulerIcon },
-  { id: 'corporate', title: 'Corporate Uniforms', sub: 'B2B Team Contracts', to: '/corporate', Icon: CalendarIcon },
+const UTILITY_LINKS = [
+  { id: 'alter', label: 'Express Alterations', sub: '24h Fit Fix', to: '/alterations', Icon: ScissorsIcon },
+  { id: 'fabrics', label: 'Mill Fabric Store', sub: 'Raymond · Silk · Linen', to: '/fabrics', Icon: Cube3DIcon },
+  { id: 'doorstep', label: 'Doorstep Fitting', sub: 'Home Measurements', to: '/tailors', Icon: MapPinIcon },
+  { id: 'advisor', label: 'Style Advisor', sub: 'Event Outfit Match', to: '/smart-suggestions', Icon: RulerIcon },
+  { id: 'corporate', label: 'Corporate Bulk', sub: 'Uniform Contracts', to: '/corporate', Icon: CalendarIcon },
 ];
 
 const ITEM_FILTERS = ['All Items', "Men's Tailoring", "Women's Couture", 'Ethnic & Wedding', 'Alterations & Uniforms'];
@@ -88,48 +72,105 @@ export default function Home() {
 
   return (
     <div style={{ background: '#FFFFFF', minHeight: '100vh' }}>
-      {/* SECTION 1: EDITORIAL BESPOKE ATELIER HERO + ARCHITECTURAL SERVICE RIBBON */}
-      <section style={{ padding: '20px 0 26px', background: '#F7F9FA', borderBottom: '1px solid #E5EAEE' }}>
+      {/* SECTION 1: BRIGHT URBAN-ATELIER HERO SHOWCASE */}
+      <section style={{ padding: '28px 0 26px', background: '#FFFFFF', borderBottom: '1px solid #EEF2F5' }}>
         <div className="container">
-          <div className="hero-bento">
-            {/* Left Flagship Atelier Showcase */}
-            <div className="hero-spotlight">
-              <img
-                src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=1200&auto=format&fit=crop&q=85"
-                alt="Master bespoke suit tailoring"
-                className="hero-spotlight-bg"
-              />
-              <div className="hero-spotlight-scrim" />
+          <div className="atelier-hero">
+            {/* LEFT: Editorial Headline + Urban Company Style Interactive Selector */}
+            <div>
+              <h1
+                style={{
+                  fontSize: 'clamp(28px, 3vw, 40px)',
+                  fontWeight: 700,
+                  color: '#0F172A',
+                  lineHeight: 1.14,
+                  letterSpacing: '-0.025em',
+                  marginBottom: 18,
+                }}
+              >
+                Master tailoring &amp; 3D fit at your doorstep
+              </h1>
 
-              <div style={{ position: 'relative', zIndex: 2 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: '0.14em', color: '#23E5DB', textTransform: 'uppercase', marginBottom: 12 }}>
-                  Bespoke Tailoring &amp; AI 3D Fitting &bull; India
+              <div className="atelier-picker-card">
+                <div style={{ fontSize: 14.5, fontWeight: 600, color: '#334155', marginBottom: 14 }}>
+                  What are you looking to stitch today?
                 </div>
-                <h1 style={{ color: '#FFFFFF', fontSize: 'clamp(26px, 2.9vw, 38px)', fontWeight: 700, lineHeight: 1.12, letterSpacing: '-0.025em', maxWidth: 440, marginBottom: 12 }}>
-                  Custom-Stitched To Your Exact Fit. Previewed First.
-                </h1>
-                <p style={{ color: '#CBD5E1', fontSize: 14.5, lineHeight: 1.55, maxWidth: 420, margin: '0 0 22px' }}>
-                  Upload your portrait photo to try 16 bespoke silhouettes on yourself before booking a verified master tailor to your home.
-                </p>
 
-                <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                  <Link to="/virtual-try-on?mode=camera" className="btn btn-primary btn-pill" style={{ padding: '11px 22px', fontSize: 13.5 }}>
-                    <CameraIcon size={16} />
-                    <span>Upload Photo &amp; Try 3D</span>
+                <div className="atelier-mini-grid">
+                  {PICKER_ITEMS.map((item) => {
+                    const active = selectedFilter === item.filter;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedFilter(item.filter);
+                          setShowAll(true);
+                          document.getElementById('tailor-items-grid')?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className={`atelier-mini-tile ${active ? 'is-active' : ''}`}
+                      >
+                        <img src={item.img} alt={item.label} />
+                        <span>{item.label}</span>
+                      </button>
+                    );
+                  })}
+
+                  <Link to="/virtual-try-on?mode=arc" className="atelier-mini-tile" style={{ background: '#F0F5FF', borderColor: '#DCE6FF' }}>
+                    <div
+                      style={{
+                        width: 48,
+                        height: 48,
+                        borderRadius: '50%',
+                        background: '#0F172A',
+                        color: '#FFFFFF',
+                        display: 'grid',
+                        placeItems: 'center',
+                      }}
+                    >
+                      <CameraIcon size={21} />
+                    </div>
+                    <span style={{ color: '#1D4ED8' }}>3D Photo Try-On</span>
+                  </Link>
+                </div>
+
+                <div
+                  style={{
+                    marginTop: 14,
+                    paddingTop: 14,
+                    borderTop: '1px solid #F1F5F9',
+                    display: 'grid',
+                    gridTemplateColumns: '1fr 1fr',
+                    gap: 10,
+                  }}
+                >
+                  <Link
+                    to="/virtual-try-on?mode=camera"
+                    className="btn btn-sm"
+                    style={{
+                      background: '#0F172A',
+                      color: '#FFFFFF',
+                      borderRadius: 8,
+                      padding: '10px 12px',
+                      fontWeight: 600,
+                      fontSize: 12.5,
+                    }}
+                  >
+                    Upload Photo &amp; Try 16 Outfits
                   </Link>
                   <Link
                     to="/tailors"
-                    className="btn btn-pill"
+                    className="btn btn-outline btn-sm"
                     style={{
-                      background: 'rgba(255, 255, 255, 0.12)',
-                      color: '#FFFFFF',
-                      border: '1px solid rgba(255, 255, 255, 0.28)',
-                      padding: '11px 20px',
-                      fontSize: 13.5,
-                      backdropFilter: 'blur(8px)',
+                      borderRadius: 8,
+                      padding: '10px 12px',
+                      fontWeight: 600,
+                      fontSize: 12.5,
+                      borderColor: '#CBD5E1',
+                      color: '#0F172A',
                     }}
                   >
-                    Browse Master Tailors
+                    Book Home Measurement
                   </Link>
                 </div>
               </div>
@@ -137,145 +178,60 @@ export default function Home() {
               <div
                 className="num"
                 style={{
-                  position: 'relative',
-                  zIndex: 2,
+                  marginTop: 16,
                   display: 'flex',
-                  gap: 24,
+                  alignItems: 'center',
+                  gap: 22,
                   flexWrap: 'wrap',
-                  paddingTop: 18,
-                  marginTop: 22,
-                  borderTop: '1px solid rgba(255, 255, 255, 0.14)',
+                  fontSize: 12.5,
+                  color: '#475569',
+                  fontWeight: 500,
                 }}
               >
-                <div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.1 }}>16+ Outfits</div>
-                  <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>Live on Your Photo</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.1 }}>4-Hour Visit</div>
-                  <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>Doorstep Measurement</div>
-                </div>
-                <div>
-                  <div style={{ fontSize: 17, fontWeight: 700, color: '#23E5DB', lineHeight: 1.1 }}>7-Day Guarantee</div>
-                  <div style={{ fontSize: 11, color: '#94A3B8', marginTop: 2 }}>Free Fit Alteration</div>
-                </div>
+                <span><strong style={{ color: '#0F172A' }}>4.8 ★</strong> Verified Master Tailors</span>
+                <span><strong style={{ color: '#0F172A' }}>4 Hrs</strong> Doorstep Visit</span>
+                <span><strong style={{ color: '#16794F' }}>7-Day</strong> Free Fit Guarantee</span>
               </div>
             </div>
 
-            {/* Right 2x2 Photography Department Tiles */}
-            <div className="hero-dept-grid">
-              {HERO_DEPARTMENTS.map((dept) => {
-                const isActive = selectedFilter === dept.filter;
-                return (
-                  <button
-                    key={dept.id}
-                    type="button"
-                    onClick={() => {
-                      setSelectedFilter(dept.filter);
-                      setShowAll(true);
-                      document.getElementById('tailor-items-grid')?.scrollIntoView({ behavior: 'smooth' });
-                    }}
-                    className="hero-dept-card"
-                    style={isActive ? { border: '2px solid #3A77FF' } : undefined}
-                  >
-                    <img src={dept.img} alt={dept.title} className="dept-bg" />
-                    <div className="hero-dept-scrim" />
-                    <div style={{ position: 'relative', zIndex: 2 }}>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.2 }}>{dept.title}</div>
-                      <div className="num" style={{ fontSize: 11.5, color: '#CBD5E1', marginTop: 3 }}>{dept.subtitle}</div>
-                    </div>
-                    <div
-                      style={{
-                        position: 'relative',
-                        zIndex: 2,
-                        width: 28,
-                        height: 28,
-                        borderRadius: '50%',
-                        background: 'rgba(255, 255, 255, 0.16)',
-                        color: '#FFFFFF',
-                        display: 'grid',
-                        placeItems: 'center',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <ChevronRightIcon size={14} />
-                    </div>
-                  </button>
-                );
-              })}
-
-              {/* 4th Tile: Spatial 3D Photo Try-On Showcase */}
-              <Link
-                to="/virtual-try-on?mode=arc"
-                className="hero-dept-card"
-                style={{ background: 'linear-gradient(135deg, #0B192C 0%, #152E4A 100%)' }}
-              >
-                <div
-                  style={{
-                    position: 'absolute',
-                    top: 12,
-                    right: 14,
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: 4,
-                    pointerEvents: 'none',
-                  }}
-                >
-                  <img
-                    src="/garments/navy-suit.png"
-                    alt=""
-                    style={{ width: 64, height: 64, objectFit: 'contain', filter: 'drop-shadow(0 8px 12px rgba(0,0,0,0.45))' }}
-                  />
-                  <img
-                    src="/garments/bridal-blouse.png"
-                    alt=""
-                    style={{ width: 58, height: 58, objectFit: 'contain', marginLeft: -18, filter: 'drop-shadow(0 8px 12px rgba(0,0,0,0.45))' }}
-                  />
-                </div>
-                <div style={{ position: 'relative', zIndex: 2 }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: '#23E5DB', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: 3 }}>
-                    Interactive Studio
-                  </div>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: '#FFFFFF', lineHeight: 1.2 }}>Spatial Photo Closet</div>
-                  <div style={{ fontSize: 11.5, color: '#CBD5E1', marginTop: 3 }}>Swap 16 Outfits Live</div>
-                </div>
-                <div
-                  style={{
-                    position: 'relative',
-                    zIndex: 2,
-                    width: 28,
-                    height: 28,
-                    borderRadius: '50%',
-                    background: '#3A77FF',
-                    color: '#FFFFFF',
-                    display: 'grid',
-                    placeItems: 'center',
-                    flexShrink: 0,
-                  }}
-                >
-                  <ChevronRightIcon size={14} />
-                </div>
+            {/* RIGHT: Clean Uncluttered Editorial Photography Collage */}
+            <div className="atelier-collage">
+              <Link to="/item/two-three-piece-bespoke-suit" className="atelier-photo-tile is-tall" title="Explore Bespoke Suits">
+                <img
+                  src="https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=1000&auto=format&fit=crop&q=85"
+                  alt="Bespoke suit craftsmanship"
+                />
+              </Link>
+              <Link to="/item/bridal-zardozi-saree-blouse" className="atelier-photo-tile" title="Explore Bridal Couture">
+                <img
+                  src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=900&auto=format&fit=crop&q=85"
+                  alt="Indian bridal couture embroidery"
+                />
+              </Link>
+              <Link to="/item/formal-tailored-dress-shirt" className="atelier-photo-tile" title="Explore Formal Shirts">
+                <img
+                  src="https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?w=900&auto=format&fit=crop&q=85"
+                  alt="Custom cotton dress shirts"
+                />
               </Link>
             </div>
           </div>
 
-          {/* Sleek 5-Service Architectural Utility Ribbon */}
-          <div className="service-ribbon">
-            {QUICK_SERVICES.map(({ id, title, sub, to, Icon }) => (
-              <Link key={id} to={to} className="service-pill">
-                <div className="service-pill-icon">
-                  <Icon size={16} />
-                </div>
+          {/* Minimal Hairline Quick Utility Bar */}
+          <div className="atelier-utility-row">
+            {UTILITY_LINKS.map(({ id, label, sub, to, Icon }) => (
+              <Link key={id} to={to} className="atelier-utility-link">
+                <span style={{ color: '#64748B', display: 'inline-flex' }}>
+                  <Icon size={17} />
+                </span>
                 <div style={{ minWidth: 0, flex: 1 }}>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: '#002F34', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {title}
-                  </div>
-                  <div style={{ fontSize: 11, color: '#5C7A7D', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, lineHeight: 1.2 }}>{label}</div>
+                  <div style={{ fontSize: 11, color: '#64748B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                     {sub}
                   </div>
                 </div>
-                <span style={{ color: '#94A3B8', flexShrink: 0 }}>
-                  <ChevronRightIcon size={14} />
+                <span style={{ color: '#94A3B8' }}>
+                  <ChevronRightIcon size={13} />
                 </span>
               </Link>
             ))}
