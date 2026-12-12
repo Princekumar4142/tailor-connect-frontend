@@ -386,6 +386,20 @@ img {
   display: flex;
 }
 
+.ct-loc-bar {
+  background: #F5F2FB;
+  border-bottom: 1px solid #DFD9EA;
+  padding: 10px 0;
+}
+
+.ct-loc-inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
 /* ============================================ */
 /* CLOUDTAILOR HOMEPAGE SECTIONS                */
 /* ============================================ */

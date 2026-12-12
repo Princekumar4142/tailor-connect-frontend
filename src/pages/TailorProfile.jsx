@@ -2,10 +2,13 @@ import { useState, useEffect } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { getTailorById, addTailorReview, bookAppointment } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
+import { useLocationGeo } from '../context/LocationContext';
+import { MapPinIcon, ScissorsIcon, CheckIcon, CameraIcon, CloseIcon } from '../components/Icons';
 
 export default function TailorProfile() {
   const { id } = useParams();
   const { user } = useAuth();
+  const { coords } = useLocationGeo();
 
   const [tailor, setTailor] = useState(null);
   const [reviews, setReviews] = useState([]);
@@ -31,7 +34,8 @@ export default function TailorProfile() {
   const [activeImage, setActiveImage] = useState(null);
 
   const fetchProfile = () => {
-    getTailorById(id)
+    const params = coords?.lat && coords?.lng ? { lat: coords.lat, lng: coords.lng } : undefined;
+    getTailorById(id, params)
       .then((res) => {
         setTailor(res.data.tailor);
         setReviews(res.data.reviews || []);
@@ -46,7 +50,7 @@ export default function TailorProfile() {
 
   useEffect(() => {
     fetchProfile();
-  }, [id]);
+  }, [id, coords?.lat, coords?.lng]);
 
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
@@ -93,7 +97,9 @@ export default function TailorProfile() {
   if (loading) {
     return (
       <div className="container section" style={{ textAlign: 'center', padding: '100px 0' }}>
-        <div style={{ fontSize: 28, marginBottom: 12 }}>🧵</div>
+        <div style={{ display: 'inline-flex', width: 52, height: 52, borderRadius: '50%', background: '#F5F2FB', color: '#5B2E8A', alignItems: 'center', justifyContent: 'center', marginBottom: 12 }}>
+          <ScissorsIcon size={24} />
+        </div>
         <p style={{ color: 'var(--ink-muted)' }}>Loading master tailor portfolio...</p>
       </div>
     );
@@ -123,14 +129,15 @@ export default function TailorProfile() {
                   width: 72,
                   height: 72,
                   borderRadius: '50%',
-                  background: '#0D0F14',
+                  background: 'linear-gradient(135deg, #3A1E58 0%, #5B2E8A 100%)',
                   color: '#FFFFFF',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   fontFamily: 'var(--font-display)',
                   fontSize: 24,
-                  fontWeight: 600,
+                  fontWeight: 700,
+                  flexShrink: 0,
                 }}
               >
                 {(tailor.user?.name || 'M').split(' ').map((w) => w[0]).slice(0, 2).join('').toUpperCase()}
@@ -138,22 +145,42 @@ export default function TailorProfile() {
 
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
-                  <h1 style={{ fontSize: 'clamp(24px, 3vw, 30px)', color: 'var(--ink)' }}>{tailor.user?.name}</h1>
+                  <h1 style={{ fontSize: 'clamp(24px, 3vw, 30px)', color: '#3A1E58', margin: 0 }}>{tailor.user?.name}</h1>
                   {tailor.isVerified && (
                     <span className="badge badge--status-Ready">
                       Verified Master Tailor
                     </span>
                   )}
+                  {typeof tailor.distanceKm === 'number' && (
+                    <span
+                      className="num"
+                      style={{
+                        display: 'inline-flex',
+                        alignItems: 'center',
+                        gap: 4,
+                        background: '#F5F2FB',
+                        color: '#5B2E8A',
+                        border: '1px solid #DFD9EA',
+                        borderRadius: 9999,
+                        padding: '3px 10px',
+                        fontSize: 12,
+                        fontWeight: 600,
+                      }}
+                    >
+                      <MapPinIcon size={12} />
+                      <span>{tailor.distanceKm} km away</span>
+                    </span>
+                  )}
                 </div>
 
-                <div className="num" style={{ display: 'flex', alignItems: 'center', gap: 14, marginTop: 6, fontSize: 13.5, color: 'var(--ink-muted)', flexWrap: 'wrap' }}>
+                <div className="num" style={{ display: 'flex', alignItems: 'center', gap: 12, marginTop: 6, fontSize: 13.5, color: 'var(--ink-muted)', flexWrap: 'wrap' }}>
                   <span>{tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}</span>
                   <span>&bull;</span>
                   <span><strong>{tailor.turnaroundDays || 4} Days</strong> turnaround</span>
                   <span>&bull;</span>
-                  <span>{tailor.experienceYears} Yrs Experience</span>
-                  <span style={{ color: 'var(--ink)', fontWeight: 600 }}>
-                    {tailor.ratingAverage?.toFixed(1) || '4.8'}★ ({tailor.ratingCount || 0})
+                  <span>{tailor.experienceYears} Yrs Exp ({tailor.completedOrdersCount || 180}+ Stitched)</span>
+                  <span style={{ color: '#3A1E58', fontWeight: 700 }}>
+                    ★ {tailor.ratingAverage?.toFixed(1) || '4.8'} ({tailor.ratingCount || 0})
                   </span>
                 </div>
               </div>
@@ -178,31 +205,78 @@ export default function TailorProfile() {
         <div className="profile-grid">
           {/* LEFT COLUMN: 8 Slide 9 Elements */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 28 }}>
-            {/* 1. Professional Summary */}
+            {/* 1. Stitched Work & Portfolio Showcase (Top Priority for Inspection) */}
+            {tailor.portfolio?.length > 0 && (
+              <div className="card" style={{ padding: 28 }}>
+                <div className="eyebrow">Stitched Work Showcase</div>
+                <div className="flex-between" style={{ marginBottom: 14 }}>
+                  <h2 style={{ fontSize: 20, margin: 0, color: '#3A1E58' }}>
+                    Master Portfolio &amp; Completed Stitches ({tailor.portfolio.length})
+                  </h2>
+                  <span style={{ fontSize: 12, color: '#5B2E8A', fontWeight: 600 }}>Click any outfit to inspect &amp; try in 3D</span>
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
+                  {tailor.portfolio.map((item, idx) => (
+                    <div
+                      key={idx}
+                      onClick={() => setActiveImage(item)}
+                      style={{
+                        cursor: 'pointer',
+                        borderRadius: 'var(--radius-md)',
+                        overflow: 'hidden',
+                        border: '1px solid #DFD9EA',
+                        background: '#FFFFFF',
+                        transition: 'transform 0.2s ease, box-shadow 0.2s ease',
+                      }}
+                    >
+                      <div style={{ aspectRatio: '4 / 3', overflow: 'hidden', background: '#F5F2FB' }}>
+                        <img
+                          src={item.imageUrl}
+                          alt={item.title}
+                          loading="lazy"
+                          style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top', display: 'block' }}
+                        />
+                      </div>
+                      <div style={{ padding: 14 }}>
+                        <div style={{ fontSize: 11, fontWeight: 700, color: '#5B2E8A', textTransform: 'uppercase', marginBottom: 4 }}>
+                          {item.category}
+                        </div>
+                        <div style={{ fontWeight: 700, fontSize: 14, color: '#141726', marginBottom: 4 }}>{item.title}</div>
+                        <p style={{ margin: 0, fontSize: 12, color: '#4B566B', lineHeight: 1.45 }}>
+                          {item.description}
+                        </p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* 2. Professional Summary */}
             <div className="card" style={{ padding: 28 }}>
               <div className="eyebrow">Master Artisan Bio</div>
-              <h2 style={{ fontSize: 20, marginBottom: 12 }}>Professional Summary</h2>
+              <h2 style={{ fontSize: 20, marginBottom: 12, color: '#3A1E58' }}>Professional Summary</h2>
               <p style={{ color: 'var(--ink-secondary)', fontSize: 15.5, lineHeight: 1.65 }}>
                 {tailor.professionalSummary || 'Experienced custom tailor offering bespoke menswear, ethnic wear, and alterations with precision craftsmanship.'}
               </p>
               {tailor.operatingHours && (
-                <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--ink-muted)', display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span>🕒 <strong>Operating Hours:</strong> {tailor.operatingHours}</span>
+                <div style={{ marginTop: 14, fontSize: 13.5, color: 'var(--ink-muted)' }}>
+                  <strong>Operating Hours:</strong> {tailor.operatingHours}
                 </div>
               )}
             </div>
 
-            {/* 2. Services Offered & Rates */}
+            {/* 3. Services Offered & Rates */}
             <div className="card" style={{ padding: 28 }}>
               <div className="eyebrow">Bespoke Services &amp; Rates</div>
-              <h2 style={{ fontSize: 20, marginBottom: 16 }}>Services Offered</h2>
+              <h2 style={{ fontSize: 20, marginBottom: 16, color: '#3A1E58' }}>Services Offered</h2>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(200px, 1fr))', gap: 12 }}>
                 {tailor.servicesOffered?.map((s) => (
                   <div
                     key={s}
                     style={{
-                      background: 'var(--bg)',
-                      border: '1px solid var(--border)',
+                      background: '#FAF8F4',
+                      border: '1px solid #EBE7F2',
                       padding: '12px 14px',
                       borderRadius: 'var(--radius-sm)',
                       display: 'flex',
@@ -210,8 +284,8 @@ export default function TailorProfile() {
                       gap: 10,
                     }}
                   >
-                    <span style={{ color: 'var(--thread)', fontSize: 16 }}>✔</span>
-                    <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--ink)' }}>{s}</span>
+                    <span style={{ color: '#5B2E8A', display: 'flex' }}><CheckIcon size={15} /></span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: '#141726' }}>{s}</span>
                   </div>
                 ))}
               </div>
@@ -221,52 +295,56 @@ export default function TailorProfile() {
                 style={{
                   marginTop: 20,
                   padding: 16,
-                  background: 'var(--brass-light)',
+                  background: '#FAF8F4',
                   borderRadius: 'var(--radius-sm)',
-                  border: '1px solid var(--brass-border)',
+                  border: '1px solid #EBE7F2',
                   display: 'flex',
                   justifyContent: 'space-around',
                   textAlign: 'center',
+                  flexWrap: 'wrap',
+                  gap: 12,
                 }}
               >
                 <div>
-                  <div style={{ fontSize: 12, color: 'var(--brass-dark)', fontWeight: 700 }}>Custom Stitching Starts At</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>₹{tailor.pricing?.customStitchingStartsAt || 550}</div>
+                  <div style={{ fontSize: 12, color: '#5B2E8A', fontWeight: 700 }}>Custom Stitching Starts At</div>
+                  <div className="num" style={{ fontSize: 20, fontWeight: 700, color: '#3A1E58' }}>₹{tailor.pricing?.customStitchingStartsAt || 550}</div>
                 </div>
-                <div style={{ width: 1, background: 'var(--brass-border)' }} />
                 <div>
-                  <div style={{ fontSize: 12, color: 'var(--brass-dark)', fontWeight: 700 }}>Alterations Start At</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>₹{tailor.pricing?.alterationsStartAt || 120}</div>
+                  <div style={{ fontSize: 12, color: '#5B2E8A', fontWeight: 700 }}>Alterations Start At</div>
+                  <div className="num" style={{ fontSize: 20, fontWeight: 700, color: '#3A1E58' }}>₹{tailor.pricing?.alterationsStartAt || 120}</div>
                 </div>
-                <div style={{ width: 1, background: 'var(--brass-border)' }} />
                 <div>
-                  <div style={{ fontSize: 12, color: 'var(--brass-dark)', fontWeight: 700 }}>Home Visit Consultation</div>
-                  <div style={{ fontSize: 20, fontWeight: 700, color: 'var(--ink)' }}>
+                  <div style={{ fontSize: 12, color: '#5B2E8A', fontWeight: 700 }}>Home Visit Consultation</div>
+                  <div className="num" style={{ fontSize: 20, fontWeight: 700, color: '#3A1E58' }}>
                     {tailor.pricing?.consultationFee ? `₹${tailor.pricing.consultationFee}` : 'Free with Order'}
                   </div>
                 </div>
               </div>
             </div>
 
-            {/* 3. Skills and Expertise */}
+            {/* 4. Skills and Expertise */}
             <div className="card" style={{ padding: 28 }}>
               <div className="eyebrow">Skills &amp; Techniques</div>
-              <h2 style={{ fontSize: 20, marginBottom: 14 }}>Skills and Expertise</h2>
+              <h2 style={{ fontSize: 20, marginBottom: 14, color: '#3A1E58' }}>Skills and Expertise</h2>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
                 {tailor.skills?.map((skill) => (
                   <span
                     key={skill}
                     style={{
-                      background: 'var(--bg-subtle)',
-                      border: '1px solid var(--border)',
+                      background: '#F5F2FB',
+                      border: '1px solid #DFD9EA',
                       padding: '6px 14px',
                       borderRadius: 'var(--radius-pill)',
                       fontSize: 13,
                       fontWeight: 600,
-                      color: 'var(--ink)',
+                      color: '#3A1E58',
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
                     }}
                   >
-                    🧵 {skill}
+                    <ScissorsIcon size={13} />
+                    <span>{skill}</span>
                   </span>
                 ))}
               </div>
@@ -287,12 +365,11 @@ export default function TailorProfile() {
               )}
             </div>
 
-            {/* 4. Education, Training & Certifications */}
+            {/* 5. Education, Training & Certifications */}
             <div className="grid-2">
-              {/* Education & Training */}
               <div className="card" style={{ padding: 24 }}>
-                <div className="eyebrow">Turnaround Commitment</div>
-                <h3 style={{ fontSize: 18, marginBottom: 12 }}>Education &amp; Training</h3>
+                <div className="eyebrow">Training &amp; Credentials</div>
+                <h3 style={{ fontSize: 18, marginBottom: 12, color: '#3A1E58' }}>Education &amp; Training</h3>
                 {tailor.education?.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {tailor.education.map((edu, idx) => (
@@ -309,15 +386,14 @@ export default function TailorProfile() {
                 )}
               </div>
 
-              {/* Certifications and Awards */}
               <div className="card" style={{ padding: 24 }}>
-                <div className="eyebrow">Payment &amp; Guarantee</div>
-                <h3 style={{ fontSize: 18, marginBottom: 12 }}>Certifications &amp; Awards</h3>
+                <div className="eyebrow">Verification</div>
+                <h3 style={{ fontSize: 18, marginBottom: 12, color: '#3A1E58' }}>Certifications &amp; Awards</h3>
                 {tailor.certifications?.length > 0 ? (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
                     {tailor.certifications.map((cert, idx) => (
                       <div key={idx} style={{ fontSize: 13.5 }}>
-                        <strong style={{ color: 'var(--brass-dark)', display: 'block' }}>{cert.title}</strong>
+                        <strong style={{ color: '#5B2E8A', display: 'block' }}>{cert.title}</strong>
                         <span style={{ color: 'var(--ink-muted)' }}>{cert.issuedBy} ({cert.year})</span>
                       </div>
                     ))}
@@ -330,29 +406,25 @@ export default function TailorProfile() {
               </div>
             </div>
 
-            {/* 5. Equipment and Software */}
+            {/* 6. Equipment and Machinery */}
             <div className="card" style={{ padding: 28 }}>
               <div className="eyebrow">Atelier Machinery &amp; Tools</div>
-              <h2 style={{ fontSize: 20, marginBottom: 14 }}>Equipment &amp; Atelier Machinery</h2>
+              <h2 style={{ fontSize: 20, marginBottom: 14, color: '#3A1E58' }}>Equipment &amp; Atelier Machinery</h2>
               {tailor.equipment?.length > 0 ? (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 10 }}>
                   {tailor.equipment.map((eq, i) => (
                     <div
                       key={i}
                       style={{
-                        background: 'var(--bg)',
-                        border: '1px solid var(--border)',
+                        background: '#FAF8F4',
+                        border: '1px solid #EBE7F2',
                         padding: '10px 12px',
                         borderRadius: 'var(--radius-sm)',
                         fontSize: 13,
                         color: 'var(--ink-secondary)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 8,
                       }}
                     >
-                      <span>⚙️</span>
-                      <span>{eq}</span>
+                      {eq}
                     </div>
                   ))}
                 </div>
@@ -362,38 +434,6 @@ export default function TailorProfile() {
                 </p>
               )}
             </div>
-
-            {/* 6. Portfolio Showcase */}
-            {tailor.portfolio?.length > 0 && (
-              <div className="card" style={{ padding: 28 }}>
-                <h2 style={{ fontSize: 20, marginBottom: 14 }}>Master Portfolio &amp; Completed Stitches</h2>
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(220px, 1fr))', gap: 16 }}>
-                  {tailor.portfolio.map((item, idx) => (
-                    <div
-                      key={idx}
-                      onClick={() => setActiveImage(item)}
-                      style={{
-                        cursor: 'pointer',
-                        borderRadius: 'var(--radius-sm)',
-                        overflow: 'hidden',
-                        border: '1px solid var(--border)',
-                        background: '#FFFFFF',
-                      }}
-                    >
-                      <img
-                        src={item.imageUrl}
-                        alt={item.title}
-                        style={{ width: '100%', height: 160, objectFit: 'cover' }}
-                      />
-                      <div style={{ padding: 12 }}>
-                        <div style={{ fontWeight: 700, fontSize: 13.5, color: 'var(--ink)' }}>{item.title}</div>
-                        <div style={{ fontSize: 12, color: 'var(--thread)', marginTop: 2 }}>{item.category}</div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {/* 7. Testimonials & Verified Reviews */}
             <div className="card" style={{ padding: 28 }}>
@@ -493,53 +533,54 @@ export default function TailorProfile() {
           {/* RIGHT SIDEBAR: Contact Information (Slide 9 Section 1) & Booking */}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 24 }}>
             {/* Contact Information Card */}
-            <div className="card" style={{ padding: 24, position: 'sticky', top: 90 }}>
+            <div className="card" style={{ padding: 24, position: 'sticky', top: 86 }}>
               <div className="eyebrow">Workshop &amp; Contact</div>
-              <h3 style={{ fontSize: 18, marginBottom: 14 }}>Contact Information</h3>
+              <h3 style={{ fontSize: 18, marginBottom: 14, color: '#3A1E58' }}>Contact Information</h3>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: 14, marginBottom: 20 }}>
                 <div>
-                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>WORKSHOP PHONE</span>
-                  <a href={`tel:${tailor.user?.phone || '6201670460'}`} style={{ fontWeight: 600, color: 'var(--ink)' }}>
-                    📞 {tailor.user?.phone || '6201670460'}
+                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 11.5, fontWeight: 700 }}>WORKSHOP PHONE</span>
+                  <a href={`tel:${tailor.user?.phone || '6201670460'}`} style={{ fontWeight: 600, color: '#141726' }}>
+                    +91 {tailor.user?.phone || '6201670460'}
                   </a>
                 </div>
 
                 <div>
-                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>DIRECT EMAIL</span>
-                  <a href={`mailto:${tailor.user?.email}`} style={{ fontWeight: 600, color: 'var(--thread)' }}>
-                    ✉️ {tailor.user?.email}
+                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 11.5, fontWeight: 700 }}>DIRECT EMAIL</span>
+                  <a href={`mailto:${tailor.user?.email}`} style={{ fontWeight: 600, color: '#5B2E8A' }}>
+                    {tailor.user?.email}
                   </a>
                 </div>
 
                 <div>
-                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>WORKSHOP LOCATION</span>
-                    <span style={{ color: 'var(--ink)', lineHeight: 1.4 }}>
-                      {tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}
-                    </span>
-                  </div>
-
-                  <div>
-                    <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 12, fontWeight: 700 }}>PLATFORM MEDIATION</span>
-                    <span style={{ color: 'var(--success)', fontWeight: 600 }}>
-                      Protected by TailorConnect 7-Day Fit Guarantee
-                    </span>
-                  </div>
+                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 11.5, fontWeight: 700 }}>WORKSHOP LOCATION</span>
+                  <span style={{ color: '#141726', lineHeight: 1.4 }}>
+                    {tailor.workshopAddress || `${tailor.location?.city}, ${tailor.location?.state}`}
+                  </span>
                 </div>
 
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                  <Link to={`/order/new/${tailor._id}`} className="btn btn-primary" style={{ width: '100%' }}>
-                    Place Custom Order
-                  </Link>
+                <div>
+                  <span style={{ color: 'var(--ink-muted)', display: 'block', fontSize: 11.5, fontWeight: 700 }}>PLATFORM MEDIATION</span>
+                  <span style={{ color: 'var(--success)', fontWeight: 600 }}>
+                    Protected by TailorConnect 7-Day Fit Guarantee
+                  </span>
+                </div>
+              </div>
 
-                  {tailor.atHomeVisitAvailable && (
-                    <button onClick={() => setShowVisitModal(true)} className="btn btn-outline" style={{ width: '100%' }}>
-                      Book Home Fitting Visit
-                    </button>
-                  )}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                <Link to={`/order/new/${tailor._id}`} className="btn btn-primary" style={{ width: '100%' }}>
+                  Place Custom Order
+                </Link>
 
-                <Link to="/virtual-try-on" className="btn btn-ghost" style={{ width: '100%', textAlign: 'center', fontSize: 13 }}>
-                  ✨ Open Virtual Try-On First
+                {tailor.atHomeVisitAvailable && (
+                  <button onClick={() => setShowVisitModal(true)} className="btn btn-outline" style={{ width: '100%' }}>
+                    Book Home Fitting Visit
+                  </button>
+                )}
+
+                <Link to="/virtual-try-on?mode=camera" className="btn btn-ghost" style={{ width: '100%', textAlign: 'center', fontSize: 13, color: '#5B2E8A' }}>
+                  <CameraIcon size={14} />
+                  <span>Try Similar Outfits in 3D First</span>
                 </Link>
               </div>
             </div>
@@ -643,28 +684,59 @@ export default function TailorProfile() {
           style={{
             position: 'fixed',
             inset: 0,
-            background: 'rgba(0,0,0,0.75)',
+            background: 'rgba(20, 14, 34, 0.78)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
             zIndex: 1000,
-            padding: 24,
+            padding: 20,
           }}
         >
           <div
             onClick={(e) => e.stopPropagation()}
             className="card"
-            style={{ maxWidth: 640, width: '100%', overflow: 'hidden', borderRadius: 12 }}
+            style={{ maxWidth: 620, width: '100%', overflow: 'hidden', borderRadius: 14, position: 'relative' }}
           >
-            <img src={activeImage.imageUrl} alt={activeImage.title} style={{ width: '100%', maxHeight: 420, objectFit: 'cover' }} />
-            <div style={{ padding: 20 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
-                <h3 style={{ fontSize: 18 }}>{activeImage.title}</h3>
+            <button
+              type="button"
+              onClick={() => setActiveImage(null)}
+              aria-label="Close work preview"
+              style={{
+                position: 'absolute',
+                top: 12,
+                right: 12,
+                width: 34,
+                height: 34,
+                borderRadius: '50%',
+                background: 'rgba(255,255,255,0.94)',
+                color: '#3A1E58',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
+              }}
+            >
+              <CloseIcon size={16} />
+            </button>
+            <img src={activeImage.imageUrl} alt={activeImage.title} style={{ width: '100%', maxHeight: 420, objectFit: 'cover', objectPosition: 'top', display: 'block' }} />
+            <div style={{ padding: 22 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8, gap: 10, flexWrap: 'wrap' }}>
+                <h3 style={{ fontSize: 18, margin: 0, color: '#3A1E58' }}>{activeImage.title}</h3>
                 <span className="tape-badge">{activeImage.category}</span>
               </div>
-              <p style={{ color: 'var(--ink-secondary)', fontSize: 14, margin: 0 }}>
+              <p style={{ color: '#4B566B', fontSize: 14, lineHeight: 1.55, marginBottom: 16 }}>
                 {activeImage.description}
               </p>
+              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+                <Link to={`/order/new/${tailor._id}`} className="btn btn-primary btn-sm">
+                  <ScissorsIcon size={14} />
+                  <span>Get This Stitched By {tailor.user?.name?.split(' ')[0]}</span>
+                </Link>
+                <Link to="/virtual-try-on?mode=camera" className="btn btn-outline btn-sm">
+                  <CameraIcon size={14} />
+                  <span>Try Outfit in 3D</span>
+                </Link>
+              </div>
             </div>
           </div>
         </div>

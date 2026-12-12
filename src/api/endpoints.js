@@ -2,7 +2,7 @@ import api from './axios';
 
 // Tailors
 export const getTailors = (params) => api.get('/tailors', { params });
-export const getTailorById = (id) => api.get(`/tailors/${id}`);
+export const getTailorById = (id, params) => api.get(`/tailors/${id}`, { params });
 export const getMyTailorProfile = () => api.get('/tailors/me/profile');
 export const updateMyTailorProfile = (data) => api.put('/tailors/me/profile', data);
 export const addTailorReview = (tailorId, data) => api.post(`/tailors/${tailorId}/reviews`, data);

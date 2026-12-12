@@ -1,18 +1,30 @@
 import { useState, useEffect } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
+import { useLocationGeo } from '../context/LocationContext';
 import TailorCard from '../components/TailorCard';
-import { CameraIcon } from '../components/Icons';
+import { CameraIcon, MapPinIcon } from '../components/Icons';
 
-const CITIES = ['All Cities', 'Patna', 'Bhagalpur', 'Ranchi', 'Kolkata', 'New Delhi'];
-const SERVICES = ['All Services', 'Bespoke Suits', 'Custom Shirts', 'Ethnic & Sherwani', 'Bridal Couture', 'Alterations', 'Home Measurements'];
+const CITIES = ['Nearest to Me', 'All Cities', 'Patna', 'New Delhi', 'Mumbai', 'Bengaluru', 'Bhagalpur', 'Ranchi'];
+const SERVICES = [
+  'All Services',
+  'Suits & Blazers',
+  'Wedding Wear',
+  'Women Clothing',
+  'Custom Stitching',
+  'Alterations',
+  'Home Measurements',
+  'Fabric Sourcing',
+  'Corporate Orders',
+];
 
 export default function TailorList() {
   const [searchParams] = useSearchParams();
+  const { coords, city: geoCity, area: geoArea, status: geoStatus, requestLocation } = useLocationGeo();
   const [tailors, setTailors] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  const [city, setCity] = useState(searchParams.get('city') || 'All Cities');
+  const [city, setCity] = useState(searchParams.get('city') || 'Nearest to Me');
   const [service, setService] = useState(searchParams.get('service') || 'All Services');
   const [search, setSearch] = useState(searchParams.get('search') || '');
   const [minRating, setMinRating] = useState('0');
@@ -20,7 +32,13 @@ export default function TailorList() {
   useEffect(() => {
     setLoading(true);
     const params = {};
-    if (city && city !== 'All Cities') params.city = city;
+    if (city === 'Nearest to Me' && coords?.lat && coords?.lng) {
+      params.lat = coords.lat;
+      params.lng = coords.lng;
+      if (geoCity) params.userCity = geoCity;
+    } else if (city && city !== 'All Cities' && city !== 'Nearest to Me') {
+      params.city = city;
+    }
     if (service && service !== 'All Services') params.service = service;
     if (search) params.search = search;
     if (minRating !== '0') params.minRating = minRating;
@@ -34,7 +52,7 @@ export default function TailorList() {
         console.error(err);
         setLoading(false);
       });
-  }, [city, service, search, minRating]);
+  }, [city, service, search, minRating, coords?.lat, coords?.lng, geoCity]);
 
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '40px 0 80px' }}>
@@ -50,10 +68,24 @@ export default function TailorList() {
             </p>
           </div>
 
-          <Link to="/virtual-try-on" className="btn btn-primary btn-pill">
-            <CameraIcon size={15} />
-            <span>Open 3D Try-On</span>
-          </Link>
+          <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => {
+                setCity('Nearest to Me');
+                requestLocation();
+              }}
+              className="btn btn-outline btn-pill btn-sm"
+            >
+              <MapPinIcon size={14} />
+              <span>{geoStatus === 'granted' ? `Near ${geoArea || geoCity || 'Me'}` : 'Use My Location'}</span>
+            </button>
+
+            <Link to="/virtual-try-on?mode=camera" className="btn btn-primary btn-pill">
+              <CameraIcon size={15} />
+              <span>Open 3D Try-On</span>
+            </Link>
+          </div>
         </div>
 
         {/* Filter Bar */}
@@ -103,10 +135,10 @@ export default function TailorList() {
             </select>
           </div>
 
-          {(city !== 'All Cities' || service !== 'All Services' || search || minRating !== '0') && (
+          {(city !== 'Nearest to Me' || service !== 'All Services' || search || minRating !== '0') && (
             <button
               onClick={() => {
-                setCity('All Cities');
+                setCity('Nearest to Me');
                 setService('All Services');
                 setSearch('');
                 setMinRating('0');
@@ -139,14 +171,14 @@ export default function TailorList() {
             </p>
             <button
               onClick={() => {
-                setCity('All Cities');
+                setCity('Nearest to Me');
                 setService('All Services');
                 setSearch('');
                 setMinRating('0');
               }}
               className="btn btn-primary btn-pill"
             >
-              Clear Filters
+              Show Tailors Near Me
             </button>
           </div>
         ) : (

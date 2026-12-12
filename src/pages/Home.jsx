@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { getTailors, bookAppointment } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
+import { useLocationGeo } from '../context/LocationContext';
 import TailorCard from '../components/TailorCard';
 import {
   CameraIcon,
@@ -264,12 +265,24 @@ const TESTIMONIALS = [
 
 export default function Home() {
   const { user } = useAuth();
+  const {
+    status: geoStatus,
+    coords: geoCoords,
+    city: geoCity,
+    area: geoArea,
+    error: geoError,
+    requestLocation,
+    selectPresetCity,
+    citiesList,
+  } = useLocationGeo();
   const navigate = useNavigate();
 
   const [group, setGroup] = useState('women');
   const [occ, setOcc] = useState('All');
   const [activeGarmentName, setActiveGarmentName] = useState('Blouse');
   const [tailors, setTailors] = useState([]);
+  const [tailorsLoading, setTailorsLoading] = useState(true);
+  const [nearbyServiceFilter, setNearbyServiceFilter] = useState('All');
   const [copiedKey, setCopiedKey] = useState('');
 
   // Full Working Guided Consultation & Booking Flow Modal
@@ -291,14 +304,47 @@ export default function Home() {
   const [visitStatusMsg, setVisitStatusMsg] = useState('');
 
   useEffect(() => {
-    getTailors()
+    let active = true;
+    setTailorsLoading(true);
+    const params = {};
+    if (geoCoords?.lat && geoCoords?.lng) {
+      params.lat = geoCoords.lat;
+      params.lng = geoCoords.lng;
+      if (geoCity) params.userCity = geoCity;
+    }
+    getTailors(params)
       .then((res) => {
+        if (!active) return;
         const list = res.data.tailors || [];
         setTailors(list);
-        if (list.length > 0) setFlowTailorId(list[0]._id);
+        if (list.length > 0 && !flowTailorId) setFlowTailorId(list[0]._id);
       })
-      .catch((err) => console.error(err));
-  }, []);
+      .catch((err) => console.error(err))
+      .finally(() => {
+        if (active) setTailorsLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [geoCoords?.lat, geoCoords?.lng, geoCity]);
+
+  useEffect(() => {
+    if (geoCity) setVisitCity(geoCity);
+  }, [geoCity]);
+
+  const filteredNearbyTailors =
+    nearbyServiceFilter === 'All'
+      ? tailors
+      : tailors.filter((t) => {
+          const hay = [
+            ...(t.servicesOffered || []),
+            ...(t.specialties || []),
+            ...(t.portfolio || []).map((p) => p.category),
+          ]
+            .join(' ')
+            .toLowerCase();
+          return hay.includes(nearbyServiceFilter.toLowerCase());
+        });
 
   useEffect(() => {
     if (user?.phone && !visitPhone) setVisitPhone(user.phone);
@@ -410,8 +456,100 @@ export default function Home() {
     }
   };
 
+  const locationDisplay =
+    geoArea && geoCity && !geoCity.toLowerCase().includes(geoArea.toLowerCase())
+      ? `${geoArea}, ${geoCity}`
+      : geoCity || geoArea || 'Your Area';
+
   return (
     <div>
+      {/* 0. LIVE LOCATION ACCESS & NEARBY HUB SELECTOR */}
+      <div className="ct-loc-bar">
+        <div className="container-page ct-loc-inner">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flexWrap: 'wrap' }}>
+            <span
+              style={{
+                width: 30,
+                height: 30,
+                borderRadius: '50%',
+                background: geoStatus === 'granted' ? '#DCFCE7' : '#F5F2FB',
+                color: geoStatus === 'granted' ? '#166534' : '#5B2E8A',
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                flexShrink: 0,
+              }}
+            >
+              <MapPinIcon size={15} />
+            </span>
+            <div style={{ fontSize: 13, color: '#141726' }}>
+              {geoStatus === 'requesting' ? (
+                <span>
+                  <strong>Detecting your GPS location...</strong> Allow browser access to see verified tailors closest to you.
+                </span>
+              ) : geoStatus === 'granted' || geoStatus === 'manual' ? (
+                <span>
+                  Tailors around <strong>{locationDisplay}</strong>
+                  {geoCoords && (
+                    <span className="num" style={{ color: '#61636D', fontSize: 12, marginLeft: 8 }}>
+                      ({tailors.length} masters ready)
+                    </span>
+                  )}
+                </span>
+              ) : (
+                <span>
+                  <strong>Location access needed:</strong>{' '}
+                  <span style={{ color: '#4B566B' }}>{geoError || 'Enable GPS or select your city to find tailors around you.'}</span>
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={requestLocation}
+              className="olx-chip"
+              style={{
+                background: geoStatus === 'granted' ? '#FFFFFF' : '#5B2E8A',
+                color: geoStatus === 'granted' ? '#3A1E58' : '#FFFFFF',
+                borderColor: '#5B2E8A',
+                padding: '5px 12px',
+                fontSize: 12,
+              }}
+            >
+              {geoStatus === 'granted' ? '↻ Refresh GPS' : 'Allow Location'}
+            </button>
+
+            <select
+              aria-label="Select nearby city"
+              value={citiesList.some((c) => c.city === geoCity) ? geoCity : ''}
+              onChange={(e) => {
+                const match = citiesList.find((c) => c.city === e.target.value);
+                if (match) selectPresetCity(match);
+              }}
+              style={{
+                height: 32,
+                padding: '0 10px',
+                borderRadius: 9999,
+                border: '1px solid #DFD9EA',
+                fontSize: 12,
+                fontWeight: 600,
+                color: '#3A1E58',
+                background: '#FFFFFF',
+              }}
+            >
+              <option value="" disabled>Switch City…</option>
+              {citiesList.map((c) => (
+                <option key={c.city} value={c.city}>
+                  {c.city} ({c.area})
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </div>
+
       {/* 1. HERO SECTION */}
       <section className="ct-hero">
         <div className="container-page">
@@ -496,8 +634,70 @@ export default function Home() {
         </div>
       </section>
 
+      {/* 1B. NEARBY MASTER TAILORS AROUND YOUR LOCATION (FIRST-SCREEN PRIORITY) */}
+      <section id="nearby-tailors" style={{ padding: '32px 0 46px', background: '#FAF8F4', borderTop: '1px solid #EBE7F2', borderBottom: '1px solid #EBE7F2' }}>
+        <div className="container-page">
+          <div className="flex-between" style={{ marginBottom: 16, alignItems: 'flex-end' }}>
+            <div>
+              <p className="eyebrow" style={{ marginBottom: 6 }}>
+                <MapPinIcon size={12} />
+                <span>{geoCoords ? `Sorted Nearest to ${locationDisplay}` : 'Verified Master Ateliers'}</span>
+              </p>
+              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#3A1E58', margin: 0 }}>
+                Tailors near your location
+              </h2>
+              <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#4B566B' }}>
+                Explore verified local tailors, check their past stitched work, and book home measurement or bespoke orders directly.
+              </p>
+            </div>
+
+            <Link to="/tailors" className="btn btn-outline btn-sm btn-pill">
+              Explore Full Directory &rsaquo;
+            </Link>
+          </div>
+
+          {/* Specialty quick filter */}
+          <div style={{ display: 'flex', gap: 8, overflowX: 'auto', paddingBottom: 12, marginBottom: 14 }}>
+            {['All', 'Suits & Blazers', 'Wedding Wear', 'Women Clothing', 'Alterations', 'Home Measurements'].map((svc) => (
+              <button
+                key={svc}
+                type="button"
+                onClick={() => setNearbyServiceFilter(svc)}
+                className="olx-chip"
+                style={{
+                  background: nearbyServiceFilter === svc ? '#3A1E58' : '#FFFFFF',
+                  color: nearbyServiceFilter === svc ? '#FFFFFF' : '#3A1E58',
+                  borderColor: nearbyServiceFilter === svc ? '#3A1E58' : '#DFD9EA',
+                }}
+              >
+                {svc === 'All' ? `All Nearby (${tailors.length})` : svc}
+              </button>
+            ))}
+          </div>
+
+          {tailorsLoading ? (
+            <div style={{ padding: '36px 0', textAlign: 'center', color: '#4B566B', fontSize: 14 }}>
+              Finding verified tailors around your location...
+            </div>
+          ) : filteredNearbyTailors.length === 0 ? (
+            <div className="card" style={{ padding: 28, textAlign: 'center', background: '#FFFFFF' }}>
+              <p style={{ margin: '0 0 12px', color: '#4B566B' }}>No nearby tailors matched that filter.</p>
+              <button type="button" onClick={() => setNearbyServiceFilter('All')} className="btn btn-primary btn-sm">
+                Show All Nearby Tailors
+              </button>
+            </div>
+          ) : (
+            <div className="grid-4">
+              {filteredNearbyTailors.slice(0, 8).map((t, idx) => (
+                <TailorCard key={t._id} tailor={t} featured={idx < 2} />
+              ))}
+            </div>
+          )}
+        </div>
+      </section>
+
       {/* 2. ENTRY PROMO BANNERS ("How can we help you today?") */}
-      <section style={{ padding: '16px 0 50px' }}>
+      <section style={{ padding: '40px 0 50px' }}>
         <div className="container-page">
           <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 18 }}>
             How can we help you today?
@@ -977,22 +1177,6 @@ export default function Home() {
               </figure>
             ))}
           </div>
-
-          {tailors.length > 0 && (
-            <div style={{ marginTop: 48 }}>
-              <div className="flex-between" style={{ marginBottom: 18 }}>
-                <h2 style={{ fontSize: 22, fontWeight: 700 }}>Book verified master tailors</h2>
-                <Link to="/tailors" className="btn btn-text">
-                  Explore all tailors &rsaquo;
-                </Link>
-              </div>
-              <div className="grid-4">
-                {tailors.slice(0, 4).map((t, idx) => (
-                  <TailorCard key={t._id} tailor={t} featured={idx < 2} />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
 
