@@ -43,7 +43,7 @@ export default function AdminDashboard() {
     gsm: 180,
     weave: 'Handloom Weave',
     description: '',
-    imageUrl: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80',
+    imageUrl: '/images/fabric-silk.jpg',
     stockMeters: 100,
   });
 
@@ -129,7 +129,7 @@ export default function AdminDashboard() {
         gsm: 180,
         weave: 'Handloom Weave',
         description: '',
-        imageUrl: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80',
+        imageUrl: '/images/fabric-silk.jpg',
         stockMeters: 100,
       });
       loadAll();

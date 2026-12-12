@@ -134,7 +134,7 @@ export const TAILOR_ITEMS = [
     location: 'MAIN ROAD, RANCHI',
     dateLabel: 'YESTERDAY',
     images: [
-      'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=800&auto=format&fit=crop&q=80',
+      '/images/catalog/pant.jpg',
       'https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=800&auto=format&fit=crop&q=80',
     ],
     shortDesc: 'Custom waist-curtain trousers with side adjusters or classic belt loops.',
@@ -158,8 +158,8 @@ export const TAILOR_ITEMS = [
     location: 'SUJAGANJ, BHAGALPUR',
     dateLabel: 'TODAY',
     images: [
-      'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=80',
+      '/images/catalog/kurta-dhoti.jpg',
+      '/images/catalog/bandi.jpg',
     ],
     shortDesc: 'Breathable festive kurta with side pockets & Aligarhi or churidar bottom.',
     longDesc:
@@ -206,8 +206,8 @@ export const TAILOR_ITEMS = [
     location: 'PATNA & RANCHI',
     dateLabel: '2 DAYS AGO',
     images: [
+      '/images/catalog/dress.jpg',
       'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80',
     ],
     shortDesc: 'Flowing panel-stitched Anarkali kurti or Indo-Western evening gown.',
     longDesc:
@@ -230,8 +230,8 @@ export const TAILOR_ITEMS = [
     location: 'ALL HUB CITIES',
     dateLabel: 'TODAY',
     images: [
-      'https://images.unsplash.com/photo-1610030469983-98e550d6193c?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=800&auto=format&fit=crop&q=80',
+      '/images/catalog/salwar.jpg',
+      '/images/catalog/kurti.jpg',
     ],
     shortDesc: 'Daily or office-wear kurti with cigarette pants, palazzo, or Patiala salwar.',
     longDesc:
@@ -278,8 +278,8 @@ export const TAILOR_ITEMS = [
     location: 'PATNA & BHAGALPUR',
     dateLabel: 'TODAY',
     images: [
-      'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1507679799987-c73779587ccf?w=800&auto=format&fit=crop&q=80',
+      '/images/catalog/bandi.jpg',
+      '/images/tile-men.jpg',
     ],
     shortDesc: 'Crisp mandarin-collar sleeveless jacket over kurtas or formal shirts.',
     longDesc:
@@ -302,8 +302,8 @@ export const TAILOR_ITEMS = [
     location: 'RANCHI & PATNA',
     dateLabel: '4 DAYS AGO',
     images: [
-      'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=800&auto=format&fit=crop&q=80',
+      '/images/tile-men.jpg',
+      '/images/catalog/pant.jpg',
     ],
     shortDesc: 'Four-pocket short or long-sleeve safari jacket with matching trousers.',
     longDesc:
@@ -326,8 +326,8 @@ export const TAILOR_ITEMS = [
     location: 'ALL HUB CITIES',
     dateLabel: '3 DAYS AGO',
     images: [
-      'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1583391733956-3750e0ff4e8b?w=800&auto=format&fit=crop&q=80',
+      '/images/catalog/sherwani.jpg',
+      '/images/catalog/kurta-dhoti.jpg',
     ],
     shortDesc: 'Soft cotton-lined kids ethnic sets & miniature tuxedos for family weddings.',
     longDesc:
@@ -350,8 +350,8 @@ export const TAILOR_ITEMS = [
     location: 'DOORSTEP PICKUP',
     dateLabel: '24H EXPRESS',
     images: [
-      'https://images.unsplash.com/photo-1584100936595-c0654b55a2e2?w=800&auto=format&fit=crop&q=80',
-      'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=800&auto=format&fit=crop&q=80',
+      '/images/atelier_hero.jpg',
+      '/images/catalog/pant.jpg',
     ],
     shortDesc: 'Hemming, waist take-in, leg tapering, sleeve shortening & zipper fix.',
     longDesc:

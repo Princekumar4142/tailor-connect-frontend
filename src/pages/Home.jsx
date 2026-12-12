@@ -196,7 +196,7 @@ const GARMENTS = [
     slug: 'handloom-silk-kurta-pajama',
     tryOnId: 'kurta',
     price: 750,
-    img: 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=700&auto=format&fit=crop&q=80',
+    img: '/images/catalog/kurta-dhoti.jpg',
     desc: 'Handloom silk kurtas paired with comfortable tapered pyjamas, Aligarh bottoms, or ready-pleated ceremonial dhotis.',
     styles: ['Classic Silk Kurta', 'Pre-Pleated Silk Dhoti', 'Pathani Pocket Style', 'Churidar Set'],
     top: 'Handloom Bhagalpuri Silk Kurta Set',
@@ -220,7 +220,7 @@ const GARMENTS = [
     slug: 'tailored-formal-trousers',
     tryOnId: 'suit',
     price: 550,
-    img: 'https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=700&auto=format&fit=crop&q=80',
+    img: '/images/catalog/pant.jpg',
     desc: 'Gurkhawaist, single-pleat, and sharp flat-front formal trousers cut to sit comfortably without pocket flaring.',
     styles: ['Flat Front Slim', 'Single-Pleat Classic', 'Side-Tab Adjusters', 'Turn-Up Cuffs'],
     top: 'Side-Adjuster Merino Formal Trousers',
@@ -1074,10 +1074,10 @@ export default function Home() {
             <article style={{ display: 'flex', flexDirection: 'column', overflow: 'hidden', borderRadius: 10, border: '1px solid #DAE1E7', background: '#FFFFFF' }}>
               <div style={{ position: 'relative', aspectRatio: '16 / 9', background: '#F3F5F9', overflow: 'hidden' }}>
                 <img
-                  src="https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=900&auto=format&fit=crop&q=80"
+                  src="/images/hero-couple.jpg"
                   alt="Online 3D outfit fitting and bespoke tailoring"
                   loading="lazy"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
                 />
                 <span style={{ position: 'absolute', top: 12, left: 12, borderRadius: 9999, background: '#FFFFFF', padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#3A1E58' }}>
                   From anywhere

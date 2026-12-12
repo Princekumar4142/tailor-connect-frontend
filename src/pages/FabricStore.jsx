@@ -222,7 +222,7 @@ export default function FabricStore() {
               >
                 <div style={{ height: 180, overflow: 'hidden', background: '#F0EBE1', position: 'relative' }}>
                   <img
-                    src={fabric.imageUrl || 'https://images.unsplash.com/photo-1607604276583-eef5d076aa5f?w=600&auto=format&fit=crop&q=80'}
+                    src={fabric.imageUrl || '/images/fabric-silk.jpg'}
                     alt={fabric.name}
                     style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                   />
