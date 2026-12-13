@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 export default function Register() {
   const { register } = useAuth();
@@ -15,6 +16,17 @@ export default function Register() {
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleGoogleSuccess = useCallback(
+    (user) => {
+      if (safeRedirect && user.role === 'customer') {
+        navigate(safeRedirect);
+      } else {
+        navigate(user.role === 'tailor' ? '/tailor-dashboard' : '/dashboard');
+      }
+    },
+    [navigate, safeRedirect]
+  );
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -115,6 +127,14 @@ export default function Register() {
           <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
             {loading ? 'Creating Account…' : 'Create Account'}
           </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0 14px', color: 'var(--ink-muted)', fontSize: 12 }}>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+            <span>OR SIGN UP FASTER</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+          </div>
+
+          <GoogleSignInButton role={role} onSuccess={handleGoogleSuccess} onError={setError} />
 
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
             Already have an account?{' '}

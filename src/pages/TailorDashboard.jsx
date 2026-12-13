@@ -6,7 +6,9 @@ import {
   updateMyTailorProfile,
   getMyAppointments,
   updateAppointmentStatus,
+  uploadImageApi,
 } from '../api/endpoints';
+import { UploadIcon } from '../components/Icons';
 
 const ORDER_STATUS_FLOW = ['Pending', 'Accepted', 'In Progress', 'Ready', 'Delivered'];
 
@@ -29,6 +31,47 @@ export default function TailorDashboard() {
   const [equipmentText, setEquipmentText] = useState('');
   const [savingProfile, setSavingProfile] = useState(false);
   const [profileMsg, setProfileMsg] = useState('');
+
+  // Portfolio Work Uploader (Cloudinary)
+  const [portfolioTitle, setPortfolioTitle] = useState('');
+  const [portfolioCat, setPortfolioCat] = useState('Suits & Blazers');
+  const [portfolioDesc, setPortfolioDesc] = useState('');
+  const [uploadingWork, setUploadingWork] = useState(false);
+
+  const handleUploadPortfolioWork = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file || !tailor) return;
+    setUploadingWork(true);
+    setProfileMsg('');
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('folder', 'tailor-connect/portfolio');
+      const { data: upRes } = await uploadImageApi(formData);
+      if (!upRes?.url) throw new Error('Image upload returned empty URL');
+
+      const nextWork = {
+        title: portfolioTitle.trim() || file.name.replace(/\.[^.]+$/, ''),
+        category: portfolioCat,
+        imageUrl: upRes.url,
+        description: portfolioDesc.trim() || 'Custom stitched in our master workshop.',
+      };
+      const updatedPortfolio = [nextWork, ...(tailor.portfolio || [])];
+      await updateMyTailorProfile({
+        portfolio: updatedPortfolio,
+        portfolioImages: updatedPortfolio.map((p) => p.imageUrl),
+      });
+      setPortfolioTitle('');
+      setPortfolioDesc('');
+      setProfileMsg('New stitched work published to your live portfolio!');
+      loadDashboard();
+    } catch (err) {
+      setProfileMsg(err.response?.data?.message || 'Error uploading portfolio work');
+    } finally {
+      setUploadingWork(false);
+      e.target.value = '';
+    }
+  };
 
   const loadDashboard = () => {
     setLoading(true);
@@ -204,12 +247,26 @@ export default function TailorDashboard() {
                         </div>
 
                         <div style={{ textAlign: 'right' }}>
-                          <div style={{ fontSize: 18, fontWeight: 700, color: 'var(--ink)' }}>
+                          <div className="num" style={{ fontSize: 18, fontWeight: 700, color: '#3A1E58' }}>
                             ₹{order.price}
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
                             Your Net: ₹{Math.round(order.price * 0.85)} (15% platform fee)
                           </div>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              marginTop: 4,
+                              padding: '2px 8px',
+                              borderRadius: 99,
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              background: order.payment?.status === 'paid' ? '#DCFCE7' : '#FEF3C7',
+                              color: order.payment?.status === 'paid' ? '#166534' : '#92400E',
+                            }}
+                          >
+                            {order.payment?.status === 'paid' ? 'Paid via Razorpay' : 'Pay on Delivery'}
+                          </span>
                         </div>
                       </div>
 
@@ -242,7 +299,20 @@ export default function TailorDashboard() {
                         )}
                         {order.dispute?.isDisputed && (
                           <div style={{ color: 'var(--danger)', marginTop: 8, fontWeight: 600 }}>
-                            ⚠️ Customer Dispute: "{order.dispute.reason}" — Platform Mediation In Progress
+                            Dispute Raised: "{order.dispute.reason}" — Platform Mediation In Progress
+                          </div>
+                        )}
+                        {order.referenceImages?.length > 0 && (
+                          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 10 }}>
+                            {order.referenceImages.map((src, i) => (
+                              <a key={i} href={src} target="_blank" rel="noopener noreferrer">
+                                <img
+                                  src={src}
+                                  alt={`Ref ${i + 1}`}
+                                  style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #DFD9EA' }}
+                                />
+                              </a>
+                            ))}
                           </div>
                         )}
                       </div>
@@ -421,6 +491,69 @@ export default function TailorDashboard() {
                 {savingProfile ? 'Saving…' : 'Update Workshop Profile'}
               </button>
             </form>
+
+            {/* Cloudinary Stitched Work Portfolio Manager */}
+            <div style={{ marginTop: 30, paddingTop: 24, borderTop: '1px solid var(--border)' }}>
+              <div className="eyebrow">Public Work Showcase</div>
+              <h3 style={{ fontSize: 19, marginBottom: 10, color: '#3A1E58' }}>Add Stitched Work Photo (Cloudinary)</h3>
+              <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginBottom: 14 }}>
+                Upload real photos of outfits crafted in your workshop. These appear immediately on your public profile &amp; nearby tailor cards.
+              </p>
+
+              <div className="form-grid-2">
+                <div className="field">
+                  <label>Outfit / Creation Title</label>
+                  <input
+                    type="text"
+                    value={portfolioTitle}
+                    onChange={(e) => setPortfolioTitle(e.target.value)}
+                    placeholder="e.g. Royal Silk Ivory Sherwani"
+                  />
+                </div>
+                <div className="field">
+                  <label>Category</label>
+                  <select value={portfolioCat} onChange={(e) => setPortfolioCat(e.target.value)}>
+                    <option value="Suits & Blazers">Suits &amp; Blazers</option>
+                    <option value="Wedding Wear">Wedding Wear</option>
+                    <option value="Women Clothing">Women Clothing</option>
+                    <option value="Custom Stitching">Custom Stitching</option>
+                    <option value="Alterations">Alterations</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="field">
+                <label>Craftsmanship Details</label>
+                <input
+                  type="text"
+                  value={portfolioDesc}
+                  onChange={(e) => setPortfolioDesc(e.target.value)}
+                  placeholder="e.g. Hand-basted chest canvas finished with horn buttons"
+                />
+              </div>
+
+              <label className="btn btn-outline btn-pill" style={{ cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <UploadIcon size={15} />
+                <span>{uploadingWork ? 'Uploading to Cloudinary...' : 'Upload Stitched Work Photo'}</span>
+                <input type="file" accept="image/*" onChange={handleUploadPortfolioWork} disabled={uploadingWork} style={{ display: 'none' }} />
+              </label>
+
+              {tailor?.portfolio?.length > 0 && (
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginTop: 18 }}>
+                  {tailor.portfolio.map((item, idx) => (
+                    <div key={idx} style={{ border: '1px solid #DFD9EA', borderRadius: 8, overflow: 'hidden', background: '#FAF8F4' }}>
+                      <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: 110, objectFit: 'cover', objectPosition: 'top', display: 'block' }} />
+                      <div style={{ padding: 8 }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#3A1E58', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                          {item.title}
+                        </div>
+                        <div style={{ fontSize: 10.5, color: '#61636D' }}>{item.category}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         )}
 

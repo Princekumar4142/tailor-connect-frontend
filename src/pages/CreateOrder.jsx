@@ -1,8 +1,18 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import { getTailorById, createOrder, getMeasurementProfiles, getFabrics } from '../api/endpoints';
+import {
+  getTailorById,
+  createOrder,
+  getMeasurementProfiles,
+  getFabrics,
+  uploadImageApi,
+  createRazorpayOrderApi,
+  verifyRazorpayPaymentApi,
+  getPublicConfig,
+} from '../api/endpoints';
 import { TAILOR_ITEMS, getTailorItemBySlug } from '../data/tailorItems';
 import { useAuth } from '../context/AuthContext';
+import { UploadIcon, CloseIcon, CheckIcon, ScissorsIcon } from '../components/Icons';
 
 export default function CreateOrder() {
   const { tailorId } = useParams();
@@ -43,12 +53,29 @@ export default function CreateOrder() {
   const [chosenFabricId, setChosenFabricId] = useState('');
   const [fabricDetails, setFabricDetails] = useState('');
 
-  // Virtual Try-on attachment
+  // Virtual Try-on & Cloudinary reference uploads
   const [attachedConfig, setAttachedConfig] = useState(null);
   const [selectedGarmentSpec, setSelectedGarmentSpec] = useState(null);
+  const [referenceImages, setReferenceImages] = useState([]);
+  const [uploadingRef, setUploadingRef] = useState(false);
+
+  // Payment method ('razorpay' | 'cod')
+  const [paymentMethod, setPaymentMethod] = useState('razorpay');
+  const [rzpKeyId, setRzpKeyId] = useState(import.meta.env.VITE_RAZORPAY_KEY_ID || '');
+  const [checkoutStatus, setCheckoutStatus] = useState('');
 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!rzpKeyId) {
+      getPublicConfig()
+        .then((res) => {
+          if (res.data?.razorpayKeyId) setRzpKeyId(res.data.razorpayKeyId);
+        })
+        .catch(() => {});
+    }
+  }, [rzpKeyId]);
 
   useEffect(() => {
     // Check if coming from Garment Detail (/item/:slug)
@@ -168,12 +195,57 @@ export default function CreateOrder() {
   const tax5 = Math.round(subtotal * 0.05);
   const totalAmount = subtotal + tax5;
 
+  const handleReferencePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingRef(true);
+    setError('');
+    try {
+      const formData = new FormData();
+      formData.append('image', file);
+      formData.append('folder', 'tailor-connect/orders');
+      const { data } = await uploadImageApi(formData);
+      if (data?.url) {
+        setReferenceImages((prev) => [...prev, data.url]);
+      }
+    } catch (err) {
+      setError(err.response?.data?.message || 'Could not upload reference image');
+    } finally {
+      setUploadingRef(false);
+      e.target.value = '';
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     setError('');
+    setCheckoutStatus('Saving commission details...');
 
     try {
+      // Upload attached 3D Try-On dataURL to Cloudinary CDN so tailor gets a permanent crisp link
+      let configToSave = attachedConfig ? { ...attachedConfig } : null;
+      const finalRefImages = [...referenceImages];
+      if (configToSave?.snapshot && String(configToSave.snapshot).startsWith('data:image')) {
+        try {
+          setCheckoutStatus('Uploading 3D fitting preview to cloud...');
+          const upRes = await uploadImageApi({
+            imageData: configToSave.snapshot,
+            folder: 'tailor-connect/tryon',
+          });
+          if (upRes.data?.url) {
+            configToSave.snapshotUrl = upRes.data.url;
+            delete configToSave.snapshot;
+            if (!finalRefImages.includes(upRes.data.url)) {
+              finalRefImages.unshift(upRes.data.url);
+            }
+          }
+        } catch {
+          // Non-fatal: still create order even if snapshot upload fails
+          delete configToSave.snapshot;
+        }
+      }
+
       const orderPayload = {
         tailor: tailorId,
         orderType,
@@ -194,7 +266,8 @@ export default function CreateOrder() {
         fabricProvidedByCustomer,
         fabricSourcingRequested,
         fabricDetails,
-        customizerConfig: attachedConfig,
+        customizerConfig: configToSave,
+        referenceImages: finalRefImages,
         price: totalAmount,
         pricingBreakdown: {
           stitching: baseStitchingRate,
@@ -205,19 +278,79 @@ export default function CreateOrder() {
           tax: tax5,
           total: totalAmount,
         },
+        payment: { method: paymentMethod },
       };
 
-      await createOrder(orderPayload);
+      const { data: orderData } = await createOrder(orderPayload);
+      const createdOrder = orderData.order;
 
-      // Clean up session storage
-      sessionStorage.removeItem('tc_customizer_config');
-      sessionStorage.removeItem('tc_selected_fabric');
-      sessionStorage.removeItem('tc_selected_garment_item');
+      const clearDrafts = () => {
+        sessionStorage.removeItem('tc_customizer_config');
+        sessionStorage.removeItem('tc_selected_fabric');
+        sessionStorage.removeItem('tc_selected_garment_item');
+      };
 
-      alert('Order placed successfully! Tailor has been notified and will review your specifications.');
+      // Online Checkout via Razorpay
+      if (paymentMethod === 'razorpay') {
+        setCheckoutStatus('Opening secure Razorpay checkout...');
+        const { data: rzpInit } = await createRazorpayOrderApi({ orderId: createdOrder._id });
+
+        if (!window.Razorpay) {
+          clearDrafts();
+          navigate('/dashboard');
+          return;
+        }
+
+        const rzp = new window.Razorpay({
+          key: rzpInit.keyId || rzpKeyId,
+          amount: rzpInit.amount,
+          currency: rzpInit.currency || 'INR',
+          name: 'TailorConnect',
+          description: `${garmentType} • ${tailor?.user?.name || 'Master Tailor'}`,
+          order_id: rzpInit.razorpayOrderId,
+          prefill: {
+            name: user?.name || '',
+            email: user?.email || '',
+            contact: user?.phone || '',
+          },
+          theme: { color: '#5B2E8A' },
+          handler: async (response) => {
+            try {
+              setCheckoutStatus('Verifying Razorpay payment...');
+              await verifyRazorpayPaymentApi({
+                ...response,
+                orderId: createdOrder._id,
+              });
+              clearDrafts();
+              navigate('/dashboard');
+            } catch (verErr) {
+              setError(verErr.response?.data?.message || 'Payment verification failed');
+              setSubmitting(false);
+            }
+          },
+          modal: {
+            ondismiss: () => {
+              clearDrafts();
+              setSubmitting(false);
+              setCheckoutStatus('');
+              navigate('/dashboard');
+            },
+          },
+        });
+        rzp.on('payment.failed', (resp) => {
+          setError(resp.error?.description || 'Payment failed in Razorpay modal. Order saved as pending in dashboard.');
+          setSubmitting(false);
+        });
+        rzp.open();
+        return;
+      }
+
+      // Cash / Pay after fitting confirmation
+      clearDrafts();
       navigate('/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || 'Error placing order');
+      setCheckoutStatus('');
       setSubmitting(false);
     }
   };
@@ -250,8 +383,8 @@ export default function CreateOrder() {
             className="card"
             style={{
               padding: '16px 20px',
-              background: 'var(--brass-light)',
-              border: '1.5px solid var(--brass-border)',
+              background: '#F5F2FB',
+              border: '1.5px solid #DFD9EA',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -263,19 +396,20 @@ export default function CreateOrder() {
                 <img
                   src={attachedConfig.snapshot}
                   alt="Virtual Try-On Look"
-                  style={{ width: 54, height: 54, borderRadius: 8, objectFit: 'cover', border: '1px solid var(--brass)' }}
+                  style={{ width: 54, height: 54, borderRadius: 8, objectFit: 'cover', border: '1px solid #CBBF81' }}
                 />
               ) : (
-                <span style={{ fontSize: 24 }}>✨</span>
+                <span style={{ display: 'inline-flex', color: '#5B2E8A' }}><ScissorsIcon size={22} /></span>
               )}
               <div>
-                <strong style={{ color: 'var(--ink)' }}>3D Camera Try-On Look Attached 📸</strong>
+                <strong style={{ color: '#3A1E58' }}>3D Try-On Configuration Attached</strong>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
-                  {attachedConfig.garmentSilhouette} &bull; {attachedConfig.fabricName} ({attachedConfig.fabricHexName}) &bull; Lapel: {attachedConfig.lapelStyle}
+                  {attachedConfig.garmentSilhouette} &bull; {attachedConfig.fabricName} ({attachedConfig.fabricHexName}) &bull; Style: {attachedConfig.lapelStyle}
                 </div>
               </div>
             </div>
             <button
+              type="button"
               onClick={() => setAttachedConfig(null)}
               className="btn btn-ghost btn-sm"
               style={{ fontSize: 12 }}
@@ -315,7 +449,7 @@ export default function CreateOrder() {
                   </select>
                 </div>
 
-                <div className="field" style={{ marginBottom: 0 }}>
+                <div className="field" style={{ marginBottom: 16 }}>
                   <label>Fit Notes &amp; Custom Instructions</label>
                   <textarea
                     rows={2}
@@ -323,6 +457,59 @@ export default function CreateOrder() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   />
+                </div>
+
+                {/* Cloudinary Reference Photo Uploader */}
+                <div style={{ background: '#FAF8F4', padding: 14, borderRadius: 10, border: '1px dashed #CBBF81' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+                    <div>
+                      <strong style={{ fontSize: 13, color: '#3A1E58', display: 'block' }}>
+                        Upload Reference Style or Cloth Photo
+                      </strong>
+                      <span style={{ fontSize: 11.5, color: '#61636D' }}>
+                        Optional inspiration photo saved securely via Cloudinary CDN
+                      </span>
+                    </div>
+                    <label className="btn btn-outline btn-sm btn-pill" style={{ cursor: 'pointer', margin: 0 }}>
+                      <UploadIcon size={14} />
+                      <span>{uploadingRef ? 'Uploading...' : 'Add Photo'}</span>
+                      <input type="file" accept="image/*" onChange={handleReferencePhotoUpload} disabled={uploadingRef} style={{ display: 'none' }} />
+                    </label>
+                  </div>
+
+                  {referenceImages.length > 0 && (
+                    <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+                      {referenceImages.map((imgUrl, idx) => (
+                        <div key={imgUrl} style={{ position: 'relative', width: 68, height: 68 }}>
+                          <img
+                            src={imgUrl}
+                            alt={`Reference ${idx + 1}`}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid #DFD9EA' }}
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setReferenceImages((prev) => prev.filter((_, i) => i !== idx))}
+                            aria-label="Remove uploaded image"
+                            style={{
+                              position: 'absolute',
+                              top: -6,
+                              right: -6,
+                              width: 20,
+                              height: 20,
+                              borderRadius: '50%',
+                              background: '#3A1E58',
+                              color: '#FFFFFF',
+                              display: 'flex',
+                              alignItems: 'center',
+                              justifyContent: 'center',
+                            }}
+                          >
+                            <CloseIcon size={11} />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               </div>
 
@@ -518,24 +705,90 @@ export default function CreateOrder() {
                   </div>
                 </div>
 
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '16px 0', fontSize: 20, fontWeight: 700 }}>
+                <div className="num" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '16px 0', fontSize: 20, fontWeight: 700 }}>
                   <span>Total Payable:</span>
-                  <span style={{ color: 'var(--thread)' }}>₹{totalAmount}</span>
+                  <span style={{ color: '#3A1E58' }}>₹{totalAmount.toLocaleString('en-IN')}</span>
+                </div>
+
+                {/* Payment Method Selection */}
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginBottom: 16 }}>
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '10px 12px',
+                      borderRadius: 10,
+                      border: paymentMethod === 'razorpay' ? '1.5px solid #5B2E8A' : '1px solid var(--border)',
+                      background: paymentMethod === 'razorpay' ? '#F5F2FB' : '#FFFFFF',
+                      cursor: 'pointer',
+                      fontSize: 13,
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'razorpay'}
+                      onChange={() => setPaymentMethod('razorpay')}
+                      style={{ accentColor: '#5B2E8A' }}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <strong style={{ color: '#3A1E58', display: 'block' }}>Pay Online via Razorpay</strong>
+                      <span style={{ fontSize: 11, color: '#61636D' }}>UPI, Cards, Netbanking &middot; Instant Confirmation Email</span>
+                    </div>
+                    <span style={{ color: '#166534', display: 'inline-flex' }}><CheckIcon size={14} /></span>
+                  </label>
+
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      padding: '10px 12px',
+                      borderRadius: 10,
+                      border: paymentMethod === 'cod' ? '1.5px solid #5B2E8A' : '1px solid var(--border)',
+                      background: paymentMethod === 'cod' ? '#F5F2FB' : '#FFFFFF',
+                      cursor: 'pointer',
+                      fontSize: 13,
+                    }}
+                  >
+                    <input
+                      type="radio"
+                      name="paymentMethod"
+                      checked={paymentMethod === 'cod'}
+                      onChange={() => setPaymentMethod('cod')}
+                      style={{ accentColor: '#5B2E8A' }}
+                    />
+                    <div style={{ flex: 1 }}>
+                      <strong style={{ color: '#141726', display: 'block' }}>Pay After Fitting / Cash on Delivery</strong>
+                      <span style={{ fontSize: 11, color: '#61636D' }}>Settle after measurement or trial completion</span>
+                    </div>
+                  </label>
                 </div>
 
                 {error && (
-                  <div style={{ color: 'var(--danger)', fontSize: 13, marginBottom: 14 }}>
+                  <div style={{ background: 'var(--danger-bg)', color: 'var(--danger)', padding: 10, borderRadius: 8, fontSize: 13, marginBottom: 12 }}>
                     {error}
+                  </div>
+                )}
+
+                {checkoutStatus && (
+                  <div style={{ color: '#5B2E8A', fontSize: 12.5, fontWeight: 600, marginBottom: 10, textAlign: 'center' }}>
+                    {checkoutStatus}
                   </div>
                 )}
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || uploadingRef}
                   className="btn btn-primary btn-lg"
                   style={{ width: '100%' }}
                 >
-                  {submitting ? 'Placing Order...' : 'Confirm & Place Custom Order'}
+                  {submitting
+                    ? checkoutStatus || 'Processing...'
+                    : paymentMethod === 'razorpay'
+                    ? `Pay ₹${totalAmount.toLocaleString('en-IN')} with Razorpay`
+                    : 'Confirm & Place Custom Order'}
                 </button>
 
                 <div style={{ textAlign: 'center', marginTop: 14, fontSize: 12, color: 'var(--ink-muted)', lineHeight: 1.5 }}>

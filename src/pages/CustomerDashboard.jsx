@@ -1,6 +1,17 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { getMyOrders, raiseDispute, reorderOrder, getMeasurementProfiles, saveMeasurementProfile, deleteMeasurementProfile, getMyAppointments, addTailorReview } from '../api/endpoints';
+import {
+  getMyOrders,
+  raiseDispute,
+  reorderOrder,
+  getMeasurementProfiles,
+  saveMeasurementProfile,
+  deleteMeasurementProfile,
+  getMyAppointments,
+  addTailorReview,
+  createRazorpayOrderApi,
+  verifyRazorpayPaymentApi,
+} from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { ScissorsIcon, CameraIcon, RulerIcon, CalendarIcon, CheckIcon, CloseIcon, HeartIcon } from '../components/Icons';
 
@@ -25,6 +36,7 @@ export default function CustomerDashboard() {
   const [submittingReview, setSubmittingReview] = useState(false);
 
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [payingOrderId, setPayingOrderId] = useState(null);
   const [profileLabel, setProfileLabel] = useState('');
   const [recipientName, setRecipientName] = useState('Self');
   const [profileChest, setProfileChest] = useState('');
@@ -100,6 +112,43 @@ export default function CustomerDashboard() {
       loadData();
     } catch (err) {
       alert(err.response?.data?.message || 'Error processing reorder');
+    }
+  };
+
+  const handlePayNowRazorpay = async (order) => {
+    if (!window.Razorpay) {
+      alert('Razorpay checkout is loading. Please try again in a second.');
+      return;
+    }
+    setPayingOrderId(order._id);
+    try {
+      const { data: rzpInit } = await createRazorpayOrderApi({ orderId: order._id });
+      const rzp = new window.Razorpay({
+        key: rzpInit.keyId || import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: rzpInit.amount,
+        currency: rzpInit.currency || 'INR',
+        name: 'TailorConnect',
+        description: `${order.garmentType || 'Custom Outfit'}`,
+        order_id: rzpInit.razorpayOrderId,
+        prefill: {
+          name: user?.name || '',
+          email: user?.email || '',
+          contact: user?.phone || '',
+        },
+        theme: { color: '#5B2E8A' },
+        handler: async (response) => {
+          await verifyRazorpayPaymentApi({ ...response, orderId: order._id });
+          setPayingOrderId(null);
+          loadData();
+        },
+        modal: {
+          ondismiss: () => setPayingOrderId(null),
+        },
+      });
+      rzp.open();
+    } catch (err) {
+      alert(err.response?.data?.message || 'Could not initialize Razorpay checkout');
+      setPayingOrderId(null);
     }
   };
 
@@ -189,7 +238,7 @@ export default function CustomerDashboard() {
             style={{
               padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'orders' ? '#3A77FF' : 'transparent',
+              background: activeTab === 'orders' ? '#5B2E8A' : 'transparent',
               color: activeTab === 'orders' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -203,7 +252,7 @@ export default function CustomerDashboard() {
             style={{
               padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'measurements' ? '#3A77FF' : 'transparent',
+              background: activeTab === 'measurements' ? '#5B2E8A' : 'transparent',
               color: activeTab === 'measurements' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -217,7 +266,7 @@ export default function CustomerDashboard() {
             style={{
               padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'appointments' ? '#3A77FF' : 'transparent',
+              background: activeTab === 'appointments' ? '#5B2E8A' : 'transparent',
               color: activeTab === 'appointments' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -263,9 +312,27 @@ export default function CustomerDashboard() {
 
                         <div style={{ textAlign: 'right' }}>
                           <span style={{ fontSize: 10.5, color: 'var(--ink-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Total</span>
-                          <div className="num" style={{ fontSize: 19, fontWeight: 700, color: 'var(--ink)' }}>
+                          <div className="num" style={{ fontSize: 19, fontWeight: 700, color: '#3A1E58' }}>
                             ₹{order.price || order.totalAmount || 0}
                           </div>
+                          <span
+                            style={{
+                              display: 'inline-block',
+                              marginTop: 4,
+                              padding: '2px 8px',
+                              borderRadius: 99,
+                              fontSize: 10.5,
+                              fontWeight: 700,
+                              background: order.payment?.status === 'paid' ? '#DCFCE7' : '#FEF3C7',
+                              color: order.payment?.status === 'paid' ? '#166534' : '#92400E',
+                            }}
+                          >
+                            {order.payment?.status === 'paid'
+                              ? 'Paid Online (Razorpay)'
+                              : order.payment?.method === 'razorpay'
+                              ? 'Payment Pending'
+                              : 'Pay on Delivery'}
+                          </span>
                         </div>
                       </div>
 
@@ -294,9 +361,9 @@ export default function CustomerDashboard() {
                                     width: 28,
                                     height: 28,
                                     borderRadius: '50%',
-                                    background: isDone ? '#002F34' : '#FFFFFF',
+                                    background: isDone ? '#5B2E8A' : '#FFFFFF',
                                     color: isDone ? '#FFFFFF' : 'var(--ink-muted)',
-                                    border: isDone ? '1.5px solid #002F34' : '1.5px solid var(--border-strong)',
+                                    border: isDone ? '1.5px solid #5B2E8A' : '1.5px solid var(--border-strong)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -316,7 +383,31 @@ export default function CustomerDashboard() {
                         </div>
                       </div>
 
+                      {order.referenceImages?.length > 0 && (
+                        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 14 }}>
+                          {order.referenceImages.map((src, i) => (
+                            <a key={i} href={src} target="_blank" rel="noopener noreferrer">
+                              <img
+                                src={src}
+                                alt={`Attachment ${i + 1}`}
+                                style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 8, border: '1px solid #DFD9EA' }}
+                              />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+
                       <div style={{ display: 'flex', gap: 10, justifyContent: 'flex-end', flexWrap: 'wrap' }}>
+                        {order.payment?.status !== 'paid' && order.status !== 'Cancelled' && (
+                          <button
+                            type="button"
+                            onClick={() => handlePayNowRazorpay(order)}
+                            disabled={payingOrderId === order._id}
+                            className="btn btn-primary btn-sm btn-pill"
+                          >
+                            {payingOrderId === order._id ? 'Opening Checkout...' : `Pay ₹${order.price} via Razorpay`}
+                          </button>
+                        )}
                         {order.status === 'Delivered' && order.tailor?._id && (
                           <button
                             onClick={() => {

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import GoogleSignInButton from '../components/GoogleSignInButton';
 
 export default function Login() {
   const { login } = useAuth();
@@ -15,11 +16,8 @@ export default function Login() {
 
   const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
 
-  const performLogin = async (email, password) => {
-    setError('');
-    setLoading(true);
-    try {
-      const user = await login(email, password);
+  const routeAfterAuth = useCallback(
+    (user) => {
       const roleDefault =
         user.role === 'admin'
           ? '/admin-dashboard'
@@ -28,6 +26,16 @@ export default function Login() {
           : '/dashboard';
       const dest = safeRedirect && user.role === 'customer' ? safeRedirect : roleDefault;
       navigate(dest);
+    },
+    [navigate, safeRedirect]
+  );
+
+  const performLogin = async (email, password) => {
+    setError('');
+    setLoading(true);
+    try {
+      const user = await login(email, password);
+      routeAfterAuth(user);
     } catch (err) {
       setError(err.response?.data?.message || 'Login failed. Please check your credentials.');
     } finally {
@@ -78,6 +86,14 @@ export default function Login() {
           <button type="submit" className="btn btn-primary btn-pill" style={{ width: '100%', marginTop: 8 }} disabled={loading}>
             {loading ? 'Authenticating…' : 'Sign In'}
           </button>
+
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, margin: '18px 0 14px', color: 'var(--ink-muted)', fontSize: 12 }}>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+            <span>OR</span>
+            <div style={{ flex: 1, height: 1, background: 'var(--border)' }} />
+          </div>
+
+          <GoogleSignInButton role="customer" onSuccess={routeAfterAuth} onError={setError} />
 
           <div style={{ textAlign: 'center', marginTop: 18, fontSize: 13.5, color: 'var(--ink-secondary)' }}>
             New to TailorConnect?{' '}

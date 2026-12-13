@@ -1,5 +1,14 @@
 import api from './axios';
 
+// Auth & Config
+export const loginWithGoogleApi = (data) => api.post('/auth/google', data);
+export const getPublicConfig = () => api.get('/payments/config');
+
+// Uploads (Cloudinary) & Payments (Razorpay)
+export const uploadImageApi = (payload) => api.post('/uploads/image', payload);
+export const createRazorpayOrderApi = (data) => api.post('/payments/create-order', data);
+export const verifyRazorpayPaymentApi = (data) => api.post('/payments/verify', data);
+
 // Tailors
 export const getTailors = (params) => api.get('/tailors', { params });
 export const getTailorById = (id, params) => api.get(`/tailors/${id}`, { params });
