@@ -464,25 +464,25 @@
       }
     }
 
-    // Soft feathered cutout inside hollow upper back collar when wearing over a real face/neck
+    // Soft, clean open-throat cutout inside upper back collar when worn over a real face/neck (zero white/grey inner collar haze)
     if (punchThroat && garment.throatErase && garment.throatErase.rx > 0) {
       const te = garment.throatErase;
       const cx = W * 0.5;
-      const cy = H * te.centerV;
-      const rx = W * te.rx;
-      const ry = H * te.ry;
+      const cy = H * (te.centerV - 0.004);
+      const rx = W * te.rx * 1.18;
+      const ry = H * te.ry * 1.15;
 
       ctx.save();
       ctx.globalCompositeOperation = 'destination-out';
       ctx.translate(cx, cy);
       ctx.scale(1, ry / rx);
-      const grad = ctx.createRadialGradient(0, 0, rx * 0.45, 0, 0, rx * 1.15);
-      grad.addColorStop(0, 'rgba(0,0,0,0.96)');
-      grad.addColorStop(0.68, 'rgba(0,0,0,0.72)');
+      const grad = ctx.createRadialGradient(0, 0, rx * 0.72, 0, 0, rx * 1.08);
+      grad.addColorStop(0, 'rgba(0,0,0,1)');
+      grad.addColorStop(0.62, 'rgba(0,0,0,0.94)');
       grad.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = grad;
       ctx.beginPath();
-      ctx.arc(0, 0, rx * 1.15, 0, Math.PI * 2);
+      ctx.arc(0, 0, rx * 1.08, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
     }
@@ -534,14 +534,16 @@
   }
 
   /**
-   * Computes high-accuracy anatomical pose geometry from raw MediaPipe Pose Landmarks.
-   * Ensures the collar rises up around the neck/traps (not below clavicle) and padded shoulders
-   * cover outer deltoids seamlessly.
+   * Computes high-accuracy anatomical 3D pose geometry from MediaPipe Pose Landmarks.
+   * Enforces a hard anatomical chin/mouth clearance floor so garment collars never overlap
+   * the user's face or beard even in close-up webcam selfies, plus 3D Z-depth yaw tracking.
    */
   function buildPoseGeometry(pose, srcW, srcH, viewW, viewH, shouldMirror, cal) {
     const scale = cal?.scale ?? 1.0;
+    const offsetX = cal?.offsetX ?? 0;
     const offsetY = cal?.offsetY ?? 0;
     const shoulderFactor = cal?.shoulderFactor ?? 1.0;
+    const coverPosY = cal?.coverPosY ?? 0.5;
 
     const mapPt = (lm) => {
       if (!lm) return null;
@@ -549,12 +551,15 @@
       const renW = srcW * coverScale;
       const renH = srcH * coverScale;
       const offX = (viewW - renW) * 0.5;
-      const offY = (viewH - renH) * 0.5;
+      const offY = (viewH - renH) * coverPosY;
       const nx = shouldMirror ? 1 - lm.x : lm.x;
-      return { x: nx * renW + offX, y: lm.y * renH + offY, vis: lm.visibility ?? 1 };
+      return { x: nx * renW + offX, y: lm.y * renH + offY, z: lm.z ?? 0, vis: lm.visibility ?? 1 };
     };
 
     if (pose && pose[11] && pose[12] && (pose[11].visibility ?? 1) > 0.3 && (pose[12].visibility ?? 1) > 0.3) {
+      const p0 = mapPt(pose[0]);
+      const p9 = mapPt(pose[9]);
+      const p10 = mapPt(pose[10]);
       const p11 = mapPt(pose[11]);
       const p12 = mapPt(pose[12]);
       const p13 = mapPt(pose[13]);
@@ -563,8 +568,6 @@
       const p16 = mapPt(pose[16]);
       const p23 = mapPt(pose[23]);
       const p24 = mapPt(pose[24]);
-      const p9 = mapPt(pose[9]);
-      const p10 = mapPt(pose[10]);
 
       const leftIs11 = p11.x <= p12.x;
       const shL = leftIs11 ? p11 : p12;
@@ -575,28 +578,40 @@
       const wrR = leftIs11 ? p16 : p15;
 
       const rawShW = Math.hypot(shR.x - shL.x, shR.y - shL.y);
-      const cx = (shL.x + shR.x) * 0.5;
-      const cy = (shL.y + shR.y) * 0.5 + offsetY;
+      const shMidY = (shL.y + shR.y) * 0.5;
+      const cx = (shL.x + shR.x) * 0.5 + offsetX;
+      const cy = shMidY + offsetY;
       const tilt = Math.atan2(shR.y - shL.y, shR.x - shL.x);
 
-      // True anatomical collar height above shoulder line (#11-#12 sit below collar ring)
-      let neckRise = rawShW * 0.23 * scale;
-      if (p9 && p10 && p9.vis > 0.4 && p10.vis > 0.4) {
-        const mouthMidY = (p9.y + p10.y) * 0.5;
-        const measuredRise = ((shL.y + shR.y) * 0.5 - mouthMidY) * 0.54 * scale;
-        if (measuredRise > rawShW * 0.14 && measuredRise < rawShW * 0.45) {
-          neckRise = lerp(rawShW * 0.23 * scale, measuredRise, 0.65);
-        }
+      // 3D Yaw estimate from MediaPipe shoulder depth Z difference
+      const zDiff = (shR.z || 0) - (shL.z || 0);
+      const yaw3d = Math.max(-0.28, Math.min(0.28, zDiff * 0.55));
+
+      // Strict anatomical chin floor so back/front collar always sits comfortably below jawline
+      let chinY = null;
+      if (p9 && p10 && p9.vis > 0.35 && p10.vis > 0.35) {
+        const mouthY = (p9.y + p10.y) * 0.5;
+        const noseToMouth = p0 && p0.vis > 0.35 && mouthY > p0.y ? mouthY - p0.y : rawShW * 0.11;
+        chinY = mouthY + noseToMouth * 1.18;
+      } else if (p0 && p0.vis > 0.35) {
+        chinY = p0.y + rawShW * 0.24;
+      }
+      const safeCollarTopY = chinY !== null ? chinY + offsetY + Math.max(4, rawShW * 0.025) : null;
+
+      let neckRise = rawShW * 0.20 * scale;
+      if (chinY !== null) {
+        const avail = Math.max(rawShW * 0.10, shMidY - chinY);
+        neckRise = Math.min(avail * 0.72, rawShW * 0.26) * scale;
       }
 
       const hipsOk = p23 && p24 && p23.vis > 0.35 && p24.vis > 0.35;
-      const hipW = hipsOk ? Math.hypot(p24.x - p23.x, p24.y - p23.y) * 1.15 * scale : rawShW * 0.96 * scale;
+      const hipW = hipsOk ? Math.hypot(p24.x - p23.x, p24.y - p23.y) * 1.16 * scale : rawShW * 0.98 * scale;
       const rawTorsoH = hipsOk
-        ? Math.max(rawShW * 1.18, ((p23.y + p24.y) * 0.5 - (shL.y + shR.y) * 0.5) * scale)
-        : rawShW * 1.46 * scale;
+        ? Math.max(rawShW * 1.18, ((p23.y + p24.y) * 0.5 - shMidY) * scale)
+        : rawShW * 1.44 * scale;
 
-      // Calibrated deltoid width (1.26x anatomical shoulder joints) + natural trapezius drape
-      const outerShW = rawShW * 1.26 * shoulderFactor * scale;
+      // Full-coverage deltoid width (1.32x joint spacing) so bespoke shoulders drape over casual clothes cleanly
+      const outerShW = rawShW * 1.32 * shoulderFactor * scale;
       const ratio = outerShW / Math.max(1, viewW);
       const estimatedSize = ratio < 0.25 ? 'S (38")' : ratio < 0.35 ? 'M (40")' : ratio < 0.45 ? 'L (42")' : 'XL (44")';
 
@@ -611,6 +626,8 @@
         hipW,
         torsoH: rawTorsoH,
         neckRise,
+        safeCollarTopY,
+        yaw3d,
         tilt,
         shL,
         shR,
@@ -622,8 +639,8 @@
     }
 
     // Studio default geometry (no person in frame / Studio 3D mode)
-    const outerShW = Math.min(viewW * 0.44, 240) * shoulderFactor * scale;
-    const cx = viewW * 0.5;
+    const outerShW = Math.min(viewW * 0.46, 248) * shoulderFactor * scale;
+    const cx = viewW * 0.5 + offsetX;
     const cy = viewH * 0.31 + offsetY;
     return {
       isRealPerson: false,
@@ -631,11 +648,13 @@
       estimatedSize: 'M (40")',
       cx,
       cy,
-      rawShW: outerShW / 1.26,
+      rawShW: outerShW / 1.32,
       outerShW,
       hipW: outerShW * 0.78,
       torsoH: outerShW * 1.14,
-      neckRise: outerShW * 0.18,
+      neckRise: outerShW * 0.16,
+      safeCollarTopY: null,
+      yaw3d: 0,
       tilt: 0,
       shL: { x: cx - outerShW * 0.38, y: cy },
       shR: { x: cx + outerShW * 0.38, y: cy },
@@ -648,7 +667,7 @@
 
   /**
    * Renders the photorealistic garment onto `ctx` using a 5x4 anatomical piecewise-affine triangle warp,
-   * soft depth shadow, optional elbow steering, and optional skeleton points.
+   * 3D yaw perspective foreshortening, cylindrical lighting contours, and chin-safe collar anchoring.
    */
   function renderAnatomicalGarment(ctx, geom, garment, colorTuple, options) {
     const opts = options || {};
@@ -661,10 +680,10 @@
     const spanU = Math.max(0.25, a.shoulderRightU - a.shoulderLeftU);
     const drawW = geom.outerShW / spanU;
 
-    // Vertical scale harmonizes sprite proportions with user's measured neck rise & torso length
+    // Vertical scale harmonizes sprite proportions with user's torso length
     const expectedTorsoPx = Math.max(1, (a.hemV - a.shoulderV) * 0.72 * drawW);
-    const targetTorsoPx = garment.id === 'blouse' ? geom.torsoH * 0.55 : geom.torsoH * 1.05;
-    const heightStretch = Math.max(0.86, Math.min(1.22, targetTorsoPx / expectedTorsoPx));
+    const targetTorsoPx = garment.id === 'blouse' ? geom.torsoH * 0.55 : geom.torsoH * 1.04;
+    const heightStretch = Math.max(0.84, Math.min(1.18, targetTorsoPx / expectedTorsoPx));
     const drawH = drawW * heightStretch;
 
     const cosT = Math.cos(geom.tilt);
@@ -672,12 +691,24 @@
     const downX = -sinT;
     const downY = cosT;
 
-    // Shoulder top anchors cleanly above #11-#12 along the trapezius line so real collars tuck inside
-    const collarDrop = garment.id === 'blouse' ? 0 : geom.neckRise * 0.34;
-    const anchorScreenY = (uV) => (uV - a.shoulderV) * drawH - collarDrop;
+    // Anchor shoulderV cleanly onto shoulders; only lower slightly if top collar would ever touch user's chin
+    const naturalCollarTopY = geom.cy + (a.collarTopV - a.shoulderV) * drawH;
+    let chinShiftDown = 0;
+    let extraCollarPush = 0;
+    if (geom.isRealPerson && geom.safeCollarTopY != null && garment.id !== 'blouse' && naturalCollarTopY < geom.safeCollarTopY) {
+      const overlap = geom.safeCollarTopY - naturalCollarTopY;
+      chinShiftDown = Math.min(overlap * 0.52, drawH * 0.065);
+      extraCollarPush = Math.max(0, overlap - chinShiftDown);
+    }
+
+    const yaw = geom.yaw3d || 0;
+    const anchorScreenY = (uV) => (uV - a.shoulderV) * drawH + chinShiftDown;
 
     const toScreen = (u, v, dxExtra = 0, dyExtra = 0) => {
-      const lx = (u - 0.5) * drawW + dxExtra;
+      // 3D yaw perspective foreshortening across chest width
+      const relU = u - 0.5;
+      const yawScale = relU < 0 ? 1 - yaw * 0.42 : 1 + yaw * 0.42;
+      const lx = relU * drawW * yawScale + yaw * geom.outerShW * 0.12 + dxExtra;
       const ly = anchorScreenY(v) + dyExtra;
       return {
         x: geom.cx + lx * cosT + ly * downX,
@@ -685,8 +716,9 @@
       };
     };
 
-    // Subtle taper/expansion for hip row + natural 2-joint arm tracking (upper arm + wrist cuff)
-    const hipAdjustPx = ((geom.hipW - geom.outerShW * 0.76) * 0.45);
+    // Fit taper (supports optional Slim/Classic/Relaxed fit adjustment from lapel/fit controls)
+    const taperShift = opts.fitTaperPx || 0;
+    const hipAdjustPx = ((geom.hipW - geom.outerShW * 0.76) * 0.44) - taperShift;
     const shortSleeves = garment.id === 'blouse' || garment.id === 'tee' || garment.id === 'ringer' || garment.id === 'navytee';
 
     const steerArm = (isLeft, rowIdx, defPt) => {
@@ -695,7 +727,6 @@
       const wrPt = isLeft ? geom.wrL : geom.wrR;
       if (!shPt) return defPt;
 
-      // Upper arm (row 2 = armpit/bicep level) tracks toward elbow; cuff row (row 3) tracks toward wrist if visible
       const jointPt = rowIdx === 3 && !shortSleeves && wrPt ? wrPt : elPt;
       if (!jointPt) return defPt;
 
@@ -708,8 +739,8 @@
       const targetX = shPt.x + (jVecX / jLen) * defLen;
       const targetY = shPt.y + (jVecY / jLen) * defLen;
 
-      // Guard against inverted behind-head foldover on webcam flicker
-      if (targetY < shPt.y - 24) return defPt;
+      // Guard against inverted behind-head foldover on webcam raised arms
+      if (targetY < shPt.y - 12) return defPt;
       const blend = rowIdx === 3 && wrPt ? 0.50 : 0.44;
       return {
         x: lerp(defPt.x, targetX, blend),
@@ -736,11 +767,12 @@
         let dyExtra = 0;
         if (r === 0) {
           if (c === 2) {
-            // Raise center collar apex smoothly up to neck base
-            dyExtra = -Math.max(0, geom.neckRise - (a.shoulderV - a.collarTopV) * drawH) * 0.78;
+            // Tuck top collar opening safely below chin floor when close-up, otherwise fit neckRise naturally
+            dyExtra = extraCollarPush > 0
+              ? Math.min(extraCollarPush, (a.shoulderV - a.collarTopV) * drawH * 0.58)
+              : -Math.max(0, geom.neckRise * 0.42 - (a.shoulderV - a.collarTopV) * drawH);
           } else if (c === 1 || c === 3) {
-            // Raise trapezius slope slightly above inner shoulder joints
-            dyExtra = -geom.neckRise * 0.24;
+            dyExtra = extraCollarPush > 0 ? Math.min(extraCollarPush * 0.45, drawH * 0.04) : 0;
           }
         }
         if (r === 3 && (c === 1 || c === 3)) {
@@ -759,7 +791,6 @@
     const renderW = ctx.canvas.width;
     const renderH = ctx.canvas.height;
     ctx.save();
-    // Draw warp mesh into offscreen garment buffer for crisp silhouette contact shadow + lighting match
     const meshCanvas = opts.tempCanvas || document.createElement('canvas');
     if (meshCanvas.width !== renderW || meshCanvas.height !== renderH) {
       meshCanvas.width = renderW;
@@ -786,21 +817,23 @@
       }
     }
 
-    // Subtle neck-to-collar contact shadow over worn person before garment composite
-    if (geom.isRealPerson && garment.throatErase && garment.throatErase.rx > 0) {
-      const nPt = dstPts[0][2];
-      const neckRx = geom.rawShW * 0.21;
-      const neckRy = geom.rawShW * 0.10;
-      const nGrad = ctx.createRadialGradient(nPt.x, nPt.y + neckRy * 0.45, neckRx * 0.15, nPt.x, nPt.y + neckRy * 0.45, neckRx);
-      nGrad.addColorStop(0, 'rgba(18, 12, 24, 0.28)');
-      nGrad.addColorStop(1, 'rgba(18, 12, 24, 0)');
-      ctx.fillStyle = nGrad;
-      ctx.beginPath();
-      ctx.ellipse(nPt.x, nPt.y + neckRy * 0.45, neckRx, neckRy, geom.tilt, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // 3D cylindrical chest/side volume shading clipped cleanly to opaque garment pixels only
+    mctx.save();
+    mctx.globalCompositeOperation = 'source-atop';
+    const shGrad = mctx.createLinearGradient(
+      geom.cx - geom.outerShW * 0.65, geom.cy,
+      geom.cx + geom.outerShW * 0.65, geom.cy
+    );
+    shGrad.addColorStop(0, 'rgba(10, 10, 18, 0.16)');
+    shGrad.addColorStop(0.28, 'rgba(255, 255, 255, 0.04)');
+    shGrad.addColorStop(0.5, 'rgba(255, 255, 255, 0.07)');
+    shGrad.addColorStop(0.72, 'rgba(255, 255, 255, 0.04)');
+    shGrad.addColorStop(1, 'rgba(10, 10, 18, 0.16)');
+    mctx.fillStyle = shGrad;
+    mctx.fillRect(0, 0, renderW / dpr, renderH / dpr);
+    mctx.restore();
 
-    // Composite complete garment over scene with realistic lighting blend + body contact shadow
+    // Composite complete 3D-shaded garment over scene with ambient lighting match + soft depth shadow
     ctx.save();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (opts.lightingGain && Math.abs(opts.lightingGain - 1) > 0.02) {
@@ -908,64 +941,12 @@
 
     ctx.drawImage(personBuf, 0, 0);
 
-    // Map Pose Landmarks identically to offX, offY, renW, renH
+    // Map Pose Landmarks identically to offX, offY (coverPosY: 0.25), renW, renH via shared builder
     if (poseLandmarks) {
-      const mapCustom = (lm) =>
-        lm
-          ? { x: lm.x * renW + offX, y: lm.y * renH + offY, vis: lm.visibility ?? 1 }
-          : null;
-      const leftIs11 = poseLandmarks[11].x <= poseLandmarks[12].x;
-      const shL = mapCustom(leftIs11 ? poseLandmarks[11] : poseLandmarks[12]);
-      const shR = mapCustom(leftIs11 ? poseLandmarks[12] : poseLandmarks[11]);
-      const elL = mapCustom(leftIs11 ? poseLandmarks[13] : poseLandmarks[14]);
-      const elR = mapCustom(leftIs11 ? poseLandmarks[14] : poseLandmarks[13]);
-      const wrL = mapCustom(leftIs11 ? poseLandmarks[15] : poseLandmarks[16]);
-      const wrR = mapCustom(leftIs11 ? poseLandmarks[16] : poseLandmarks[15]);
-      const p23 = mapCustom(poseLandmarks[23]);
-      const p24 = mapCustom(poseLandmarks[24]);
-      const p9 = mapCustom(poseLandmarks[9]);
-      const p10 = mapCustom(poseLandmarks[10]);
-
-      const sc = cal?.scale ?? 1.0;
-      const oy = cal?.offsetY ?? 0;
-      const sf = cal?.shoulderFactor ?? 1.0;
-      const rawShW = Math.hypot(shR.x - shL.x, shR.y - shL.y);
-      const cx = (shL.x + shR.x) * 0.5;
-      const cy = (shL.y + shR.y) * 0.5 + oy;
-      const tilt = Math.atan2(shR.y - shL.y, shR.x - shL.x);
-
-      let neckRise = rawShW * 0.23 * sc;
-      if (p9 && p10 && p9.vis > 0.4 && p10.vis > 0.4) {
-        const mouthMidY = (p9.y + p10.y) * 0.5;
-        const measuredRise = ((shL.y + shR.y) * 0.5 - mouthMidY) * 0.54 * sc;
-        if (measuredRise > rawShW * 0.14 && measuredRise < rawShW * 0.45) {
-          neckRise = lerp(rawShW * 0.23 * sc, measuredRise, 0.65);
-        }
-      }
-      const hipsOk = p23 && p24 && p23.vis > 0.35 && p24.vis > 0.35;
-      const hipW = hipsOk ? Math.hypot(p24.x - p23.x, p24.y - p23.y) * 1.15 * sc : rawShW * 0.96 * sc;
-      const rawTorsoH = hipsOk
-        ? Math.max(rawShW * 1.18, ((p23.y + p24.y) * 0.5 - (shL.y + shR.y) * 0.5) * sc)
-        : rawShW * 1.46 * sc;
-
-      const geom = {
-        isRealPerson: true,
-        rawLandmarks: true,
-        cx,
-        cy,
-        rawShW,
-        outerShW: rawShW * 1.32 * sf * sc,
-        hipW,
-        torsoH: rawTorsoH,
-        neckRise,
-        tilt,
-        shL,
-        shR,
-        elL: elL && elL.vis > 0.32 ? elL : null,
-        elR: elR && elR.vis > 0.32 ? elR : null,
-        wrL: wrL && wrL.vis > 0.25 ? wrL : null,
-        wrR: wrR && wrR.vis > 0.25 ? wrR : null,
-      };
+      const geom = buildPoseGeometry(poseLandmarks, srcW, srcH, W, H, false, {
+        ...(cal || {}),
+        coverPosY: 0.25,
+      });
       renderAnatomicalGarment(ctx, geom, garment, colorTuple, {});
     } else {
       // Fallback centered chest fit if face/pose wasn't fully visible
@@ -979,6 +960,8 @@
         hipW: W * 0.38,
         torsoH: H * 0.42 * (cal?.scale ?? 1.0),
         neckRise: W * 0.11,
+        safeCollarTopY: null,
+        yaw3d: 0,
         tilt: 0,
         shL: { x: W * 0.31, y: H * 0.35 },
         shR: { x: W * 0.69, y: H * 0.35 },
