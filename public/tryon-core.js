@@ -501,7 +501,7 @@
       const dx = p.x - cx;
       const dy = p.y - cy;
       const l = Math.hypot(dx, dy) || 1;
-      return { x: p.x + (dx / l) * 0.75, y: p.y + (dy / l) * 0.75 };
+      return { x: p.x + (dx / l) * 0.45, y: p.y + (dy / l) * 0.45 };
     };
     const e0 = expand(d0);
     const e1 = expand(d1);
@@ -697,7 +697,7 @@
     let extraCollarPush = 0;
     if (geom.isRealPerson && geom.safeCollarTopY != null && garment.id !== 'blouse' && naturalCollarTopY < geom.safeCollarTopY) {
       const overlap = geom.safeCollarTopY - naturalCollarTopY;
-      chinShiftDown = Math.min(overlap * 0.52, drawH * 0.065);
+      chinShiftDown = Math.min(overlap * 0.55, drawH * 0.085);
       extraCollarPush = Math.max(0, overlap - chinShiftDown);
     }
 
@@ -769,7 +769,7 @@
           if (c === 2) {
             // Tuck top collar opening safely below chin floor when close-up, otherwise fit neckRise naturally
             dyExtra = extraCollarPush > 0
-              ? Math.min(extraCollarPush, (a.shoulderV - a.collarTopV) * drawH * 0.58)
+              ? Math.min(extraCollarPush, (a.shoulderV - a.collarTopV) * drawH * 0.72)
               : -Math.max(0, geom.neckRise * 0.42 - (a.shoulderV - a.collarTopV) * drawH);
           } else if (c === 1 || c === 3) {
             dyExtra = extraCollarPush > 0 ? Math.min(extraCollarPush * 0.45, drawH * 0.04) : 0;
