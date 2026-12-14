@@ -1,25 +1,26 @@
 :root {
-  /* CLOUDTAILOR-INSPIRED BESPOKE THEME TOKENS */
-  --color-brand: #5B2E8A;
-  --color-brand-dark: #3A1E58;
-  --color-brand-light: #9C81B8;
-  --color-gold: #CBBF81;
-  --color-gold-bg: rgba(203, 191, 129, 0.20);
+  /* TAILORCONNECT BESPOKE ROYAL RED THEME TOKENS */
+  --color-brand: #DC2626;
+  --color-brand-dark: #991B1B;
+  --color-brand-light: #F87171;
+  --color-red-soft: #FEF2F2;
+  --color-gold: #D97706;
+  --color-gold-bg: rgba(217, 119, 6, 0.12);
   --color-ink: #141726;
   --color-muted: #4B566B;
   --color-subtle: #AEB4BE;
-  --color-line: #DAE1E7;
-  --color-divider: #F3F5F9;
-  --color-surface: #F5F5F5;
+  --color-line: #E5E7EB;
+  --color-divider: #F3F4F6;
+  --color-surface: #F9FAFB;
 
   /* App semantic aliases */
   --bg: #FFFFFF;
-  --bg-subtle: #F3F5F9;
-  --bg-muted: #F5F5F5;
-  --bg-dark: #3A1E58;
+  --bg-subtle: #FEF2F2;
+  --bg-muted: #F9FAFB;
+  --bg-dark: #991B1B;
 
   --card: #FFFFFF;
-  --card-hover: #F3F5F9;
+  --card-hover: #FEF2F2;
   --card-glass: rgba(255, 255, 255, 0.96);
 
   --ink: #141726;
@@ -27,29 +28,29 @@
   --ink-muted: #4B566B;
   --ink-faint: #AEB4BE;
 
-  --olx-blue: #5B2E8A;
-  --olx-blue-dark: #3A1E58;
-  --olx-blue-light: #F3F5F9;
-  --olx-yellow: #CBBF81;
-  --olx-cyan: #9C81B8;
+  --olx-blue: #DC2626;
+  --olx-blue-dark: #991B1B;
+  --olx-blue-light: #FEF2F2;
+  --olx-yellow: #D97706;
+  --olx-cyan: #F87171;
 
-  --thread: #3A1E58;
-  --thread-dark: #28123F;
-  --thread-light: #F3F5F9;
-  --thread-border: #DAE1E7;
-  --thread-glow: rgba(91, 46, 138, 0.16);
+  --thread: #991B1B;
+  --thread-dark: #7F1D1D;
+  --thread-light: #FEF2F2;
+  --thread-border: #FECACA;
+  --thread-glow: rgba(220, 38, 38, 0.16);
 
-  --brass: #5B2E8A;
-  --brass-dark: #3A1E58;
-  --brass-light: rgba(203, 191, 129, 0.20);
-  --brass-border: #CBBF81;
+  --brass: #DC2626;
+  --brass-dark: #991B1B;
+  --brass-light: rgba(220, 38, 38, 0.08);
+  --brass-border: #FCA5A5;
 
-  --navy: #3A1E58;
-  --navy-light: #F3F5F9;
-  --accent-blue: #5B2E8A;
+  --navy: #991B1B;
+  --navy-light: #FEF2F2;
+  --accent-blue: #DC2626;
 
-  --border: #DAE1E7;
-  --border-strong: #C5CED6;
+  --border: #E5E7EB;
+  --border-strong: #D1D5DB;
 
   --success: #059669;
   --success-bg: #ECFDF5;
@@ -69,9 +70,9 @@
   --radius-pill: 9999px;
 
   --shadow-sm: 0 1px 2px rgba(20, 23, 38, 0.04);
-  --shadow-md: 0 6px 18px -6px rgba(58, 30, 88, 0.10);
-  --shadow-lg: 0 14px 30px -10px rgba(58, 30, 88, 0.14);
-  --shadow-float: 0 18px 40px -12px rgba(58, 30, 88, 0.18);
+  --shadow-md: 0 6px 18px -6px rgba(153, 27, 27, 0.10);
+  --shadow-lg: 0 14px 30px -10px rgba(153, 27, 27, 0.14);
+  --shadow-float: 0 18px 40px -12px rgba(153, 27, 27, 0.18);
 }
 
 * {
@@ -320,6 +321,7 @@ img {
   position: relative;
   width: 40px;
   height: 40px;
+  flex-shrink: 0;
   border-radius: 9999px;
   border: 1px solid var(--color-line);
   background: #FFFFFF;
@@ -327,13 +329,19 @@ img {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  padding: 0;
   transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.ct-icon-btn svg {
+  display: block;
+  flex-shrink: 0;
 }
 
 .ct-icon-btn:hover {
   border-color: var(--color-brand);
   color: var(--color-brand);
-  background: var(--color-plum-soft);
+  background: var(--color-red-soft);
 }
 
 .ct-icon-btn.active {
@@ -387,9 +395,9 @@ img {
 }
 
 .ct-loc-bar {
-  background: #F5F2FB;
-  border-bottom: 1px solid #DFD9EA;
-  padding: 10px 0;
+  background: #FEF2F2;
+  border-bottom: 1px solid #FECACA;
+  padding: 8px 0;
 }
 
 .ct-loc-inner {
@@ -397,7 +405,7 @@ img {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 /* ============================================ */
@@ -500,7 +508,7 @@ img {
 
 .ct-promo-card:hover {
   transform: translateY(-3px);
-  box-shadow: 0 16px 32px -14px rgba(58, 30, 88, 0.26);
+  box-shadow: 0 16px 32px -14px rgba(153, 27, 27, 0.26);
 }
 
 .ct-promo-top {
@@ -545,7 +553,7 @@ img {
 }
 
 .ct-promo-card:hover .ct-promo-bar {
-  background: #3A1E58;
+  background: #B91C1C;
 }
 
 /* Garment Category Switcher Row + Panel */
@@ -894,7 +902,7 @@ img {
 .field select:focus,
 .field textarea:focus {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(91, 46, 138, 0.14);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.14);
   outline: none;
 }
 
@@ -912,7 +920,7 @@ img {
 }
 
 .badge--status-Pending { background: var(--warning-bg); color: var(--warning); }
-.badge--status-Accepted { background: #F3E8FF; color: #5B2E8A; }
+.badge--status-Accepted { background: #FEF2F2; color: #DC2626; }
 .badge--status-InProgress { background: #E0F2FE; color: #0369A1; }
 .badge--status-Ready { background: var(--success-bg); color: var(--success); }
 .badge--status-Delivered { background: #ECFDF5; color: #065F46; }
@@ -1065,7 +1073,6 @@ img {
   transform: scale(1.06);
 }
 
-.hide-mobile { display: initial; }
 .show-mobile { display: none !important; }
 
 /* ============================================ */
@@ -1150,6 +1157,11 @@ img {
   .container-page {
     padding-left: 16px;
     padding-right: 16px;
+  }
+
+  .ct-loc-inner {
+    flex-wrap: wrap;
+    gap: 8px;
   }
 
   .ct-hero {

@@ -313,7 +313,7 @@ export default function CreateOrder() {
             email: user?.email || '',
             contact: user?.phone || '',
           },
-          theme: { color: '#5B2E8A' },
+          theme: { color: '#DC2626' },
           handler: async (response) => {
             try {
               setCheckoutStatus('Verifying Razorpay payment...');
@@ -383,8 +383,8 @@ export default function CreateOrder() {
             className="card"
             style={{
               padding: '16px 20px',
-              background: '#F5F2FB',
-              border: '1.5px solid #DFD9EA',
+              background: '#FEF2F2',
+              border: '1.5px solid #FECACA',
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
@@ -399,10 +399,10 @@ export default function CreateOrder() {
                   style={{ width: 54, height: 54, borderRadius: 8, objectFit: 'cover', border: '1px solid #CBBF81' }}
                 />
               ) : (
-                <span style={{ display: 'inline-flex', color: '#5B2E8A' }}><ScissorsIcon size={22} /></span>
+                <span style={{ display: 'inline-flex', color: '#DC2626' }}><ScissorsIcon size={22} /></span>
               )}
               <div>
-                <strong style={{ color: '#3A1E58' }}>3D Try-On Configuration Attached</strong>
+                <strong style={{ color: '#991B1B' }}>3D Try-On Configuration Attached</strong>
                 <div style={{ fontSize: 12.5, color: 'var(--ink-secondary)' }}>
                   {attachedConfig.garmentSilhouette} &bull; {attachedConfig.fabricName} ({attachedConfig.fabricHexName}) &bull; Style: {attachedConfig.lapelStyle}
                 </div>
@@ -463,7 +463,7 @@ export default function CreateOrder() {
                 <div style={{ background: '#FAF8F4', padding: 14, borderRadius: 10, border: '1px dashed #CBBF81' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                     <div>
-                      <strong style={{ fontSize: 13, color: '#3A1E58', display: 'block' }}>
+                      <strong style={{ fontSize: 13, color: '#991B1B', display: 'block' }}>
                         Upload Reference Style or Cloth Photo
                       </strong>
                       <span style={{ fontSize: 11.5, color: '#61636D' }}>
@@ -484,7 +484,7 @@ export default function CreateOrder() {
                           <img
                             src={imgUrl}
                             alt={`Reference ${idx + 1}`}
-                            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid #DFD9EA' }}
+                            style={{ width: '100%', height: '100%', objectFit: 'cover', borderRadius: 8, border: '1px solid #FECACA' }}
                           />
                           <button
                             type="button"
@@ -497,7 +497,7 @@ export default function CreateOrder() {
                               width: 20,
                               height: 20,
                               borderRadius: '50%',
-                              background: '#3A1E58',
+                              background: '#991B1B',
                               color: '#FFFFFF',
                               display: 'flex',
                               alignItems: 'center',
@@ -707,7 +707,7 @@ export default function CreateOrder() {
 
                 <div className="num" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', margin: '16px 0', fontSize: 20, fontWeight: 700 }}>
                   <span>Total Payable:</span>
-                  <span style={{ color: '#3A1E58' }}>₹{totalAmount.toLocaleString('en-IN')}</span>
+                  <span style={{ color: '#991B1B' }}>₹{totalAmount.toLocaleString('en-IN')}</span>
                 </div>
 
                 {/* Payment Method Selection */}
@@ -719,8 +719,8 @@ export default function CreateOrder() {
                       gap: 10,
                       padding: '10px 12px',
                       borderRadius: 10,
-                      border: paymentMethod === 'razorpay' ? '1.5px solid #5B2E8A' : '1px solid var(--border)',
-                      background: paymentMethod === 'razorpay' ? '#F5F2FB' : '#FFFFFF',
+                      border: paymentMethod === 'razorpay' ? '1.5px solid #DC2626' : '1px solid var(--border)',
+                      background: paymentMethod === 'razorpay' ? '#FEF2F2' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: 13,
                     }}
@@ -730,10 +730,10 @@ export default function CreateOrder() {
                       name="paymentMethod"
                       checked={paymentMethod === 'razorpay'}
                       onChange={() => setPaymentMethod('razorpay')}
-                      style={{ accentColor: '#5B2E8A' }}
+                      style={{ accentColor: '#DC2626' }}
                     />
                     <div style={{ flex: 1 }}>
-                      <strong style={{ color: '#3A1E58', display: 'block' }}>Pay Online via Razorpay</strong>
+                      <strong style={{ color: '#991B1B', display: 'block' }}>Pay Online via Razorpay</strong>
                       <span style={{ fontSize: 11, color: '#61636D' }}>UPI, Cards, Netbanking &middot; Instant Confirmation Email</span>
                     </div>
                     <span style={{ color: '#166534', display: 'inline-flex' }}><CheckIcon size={14} /></span>
@@ -746,8 +746,8 @@ export default function CreateOrder() {
                       gap: 10,
                       padding: '10px 12px',
                       borderRadius: 10,
-                      border: paymentMethod === 'cod' ? '1.5px solid #5B2E8A' : '1px solid var(--border)',
-                      background: paymentMethod === 'cod' ? '#F5F2FB' : '#FFFFFF',
+                      border: paymentMethod === 'cod' ? '1.5px solid #DC2626' : '1px solid var(--border)',
+                      background: paymentMethod === 'cod' ? '#FEF2F2' : '#FFFFFF',
                       cursor: 'pointer',
                       fontSize: 13,
                     }}
@@ -757,7 +757,7 @@ export default function CreateOrder() {
                       name="paymentMethod"
                       checked={paymentMethod === 'cod'}
                       onChange={() => setPaymentMethod('cod')}
-                      style={{ accentColor: '#5B2E8A' }}
+                      style={{ accentColor: '#DC2626' }}
                     />
                     <div style={{ flex: 1 }}>
                       <strong style={{ color: '#141726', display: 'block' }}>Pay After Fitting / Cash on Delivery</strong>
@@ -773,7 +773,7 @@ export default function CreateOrder() {
                 )}
 
                 {checkoutStatus && (
-                  <div style={{ color: '#5B2E8A', fontSize: 12.5, fontWeight: 600, marginBottom: 10, textAlign: 'center' }}>
+                  <div style={{ color: '#DC2626', fontSize: 12.5, fontWeight: 600, marginBottom: 10, textAlign: 'center' }}>
                     {checkoutStatus}
                   </div>
                 )}

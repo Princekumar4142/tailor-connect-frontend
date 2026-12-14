@@ -8,7 +8,7 @@ export function PlumTailorLogo() {
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
       <svg width="40" height="40" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <circle cx="22" cy="22" r="22" fill="#492267" />
+        <circle cx="22" cy="22" r="22" fill="#DC2626" />
         <path
           d="M14.5 14.5c2.2-2.6 5.5-4 9-3.6 5.2.6 9 5.3 8.4 10.6-.6 4.8-4.7 8.4-9.4 8.2-3-.1-5.4-2.1-6.2-4.8"
           stroke="#FFFFFF"
@@ -17,17 +17,17 @@ export function PlumTailorLogo() {
         />
         <path
           d="M21.5 12.5 21 31.5"
-          stroke="#CBBF81"
+          stroke="#FDE68A"
           strokeWidth="2.4"
           strokeLinecap="round"
         />
-        <circle cx="21.5" cy="14" r="1.8" fill="#CBBF81" />
+        <circle cx="21.5" cy="14" r="1.8" fill="#FDE68A" />
       </svg>
       <div style={{ lineHeight: 1.05 }}>
-        <div style={{ fontSize: 18, fontWeight: 700, color: '#3A1E58', letterSpacing: '-0.02em' }}>
-          Tailor<span style={{ color: '#5B2E8A' }}>Connect</span>
+        <div style={{ fontSize: 18, fontWeight: 700, color: '#991B1B', letterSpacing: '-0.02em' }}>
+          Tailor<span style={{ color: '#DC2626' }}>Connect</span>
         </div>
-        <div style={{ fontSize: 9.5, fontWeight: 600, color: '#CBBF81', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
+        <div style={{ fontSize: 9.5, fontWeight: 600, color: '#D97706', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
           CUSTOM BESPOKE
         </div>
       </div>
@@ -140,7 +140,7 @@ export default function Navbar() {
           <a href="/#categories" onClick={() => setMobileMenuOpen(false)} style={{ fontWeight: 600, color: '#141726' }}>
             Garments We Stitch
           </a>
-          <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#5B2E8A' }}>
+          <Link to="/virtual-try-on?mode=camera" style={{ fontWeight: 700, color: '#DC2626' }}>
             3D Outfit Photo &amp; Camera Try-On
           </Link>
           <Link to="/tailors" style={{ fontWeight: 600, color: '#141726' }}>
@@ -155,7 +155,7 @@ export default function Navbar() {
           <Link to="/saved" style={{ fontWeight: 600, color: '#141726' }}>
             Saved Designs
           </Link>
-          <Link to={dashboardPath} style={{ fontWeight: 700, color: '#3A1E58' }}>
+          <Link to={dashboardPath} style={{ fontWeight: 700, color: '#991B1B' }}>
             {user ? `${user.name?.split(' ')[0]} · Dashboard` : 'Account / Login'}
           </Link>
           {user && (

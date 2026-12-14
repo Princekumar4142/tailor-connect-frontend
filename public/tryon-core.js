@@ -837,9 +837,9 @@
       pts.forEach((p) => {
         ctx.beginPath();
         ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2);
-        ctx.fillStyle = '#CBBF81';
+        ctx.fillStyle = '#EF4444';
         ctx.fill();
-        ctx.strokeStyle = '#3A1E58';
+        ctx.strokeStyle = '#991B1B';
         ctx.lineWidth = 1.5;
         ctx.stroke();
       });

@@ -744,7 +744,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
       {/* Header Bar */}
       <div
         style={{
-          background: 'linear-gradient(135deg, #3A1E58 0%, #5B2E8A 100%)',
+          background: 'linear-gradient(135deg, #991B1B 0%, #DC2626 100%)',
           color: '#FFFFFF',
           padding: '15px 22px',
           display: 'flex',
@@ -815,7 +815,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
           <label
             style={{
               background: mode === 'upload' ? '#FFFFFF' : 'transparent',
-              color: mode === 'upload' ? '#3A1E58' : '#FFFFFF',
+              color: mode === 'upload' ? '#991B1B' : '#FFFFFF',
               padding: '7px 14px',
               borderRadius: 'var(--radius-pill)',
               fontSize: 12.5,
@@ -836,7 +836,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             onClick={() => setMode('camera')}
             style={{
               background: mode === 'camera' ? '#FFFFFF' : 'transparent',
-              color: mode === 'camera' ? '#3A1E58' : '#F3EEF9',
+              color: mode === 'camera' ? '#991B1B' : '#FEE2E2',
               padding: '7px 14px',
               borderRadius: 'var(--radius-pill)',
               fontSize: 12.5,
@@ -855,7 +855,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
             onClick={() => setMode('mannequin')}
             style={{
               background: mode === 'mannequin' ? '#FFFFFF' : 'transparent',
-              color: mode === 'mannequin' ? '#3A1E58' : '#F3EEF9',
+              color: mode === 'mannequin' ? '#991B1B' : '#FEE2E2',
               padding: '7px 14px',
               borderRadius: 'var(--radius-pill)',
               fontSize: 12.5,
@@ -939,7 +939,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 position: 'relative',
                 zIndex: 25,
                 background: 'rgba(255, 255, 255, 0.97)',
-                color: '#3A1E58',
+                color: '#991B1B',
                 padding: '24px 22px',
                 borderRadius: 'var(--radius-lg)',
                 maxWidth: 420,
@@ -953,8 +953,8 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   width: 48,
                   height: 48,
                   borderRadius: '50%',
-                  background: '#F5F2FB',
-                  color: '#5B2E8A',
+                  background: '#FEF2F2',
+                  color: '#DC2626',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
@@ -963,7 +963,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               >
                 <UploadIcon size={22} />
               </div>
-              <h4 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: '#3A1E58' }}>
+              <h4 style={{ margin: '0 0 6px', fontSize: 17, fontWeight: 700, color: '#991B1B' }}>
                 Upload Your Photo or Test a Sample Model
               </h4>
               <p style={{ fontSize: 12.5, color: '#61636D', lineHeight: 1.5, marginBottom: 14 }}>
@@ -985,7 +985,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 </button>
               </div>
 
-              <div style={{ borderTop: '1px solid #EBE7F2', paddingTop: 12 }}>
+              <div style={{ borderTop: '1px solid #FDE2E2', paddingTop: 12 }}>
                 <div style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#7D7563', marginBottom: 8 }}>
                   Instant 1-Click Sample Models
                 </div>
@@ -996,7 +996,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                       type="button"
                       onClick={() => loadSamplePortrait(sp)}
                       style={{
-                        border: '1px solid #DFD9EA',
+                        border: '1px solid #FECACA',
                         borderRadius: 10,
                         padding: 4,
                         background: '#FAF8F4',
@@ -1009,7 +1009,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                         alt={sp.label}
                         style={{ width: '100%', aspectRatio: '3 / 4', objectFit: 'cover', objectPosition: 'top', borderRadius: 7, display: 'block' }}
                       />
-                      <span style={{ display: 'block', fontSize: 10, fontWeight: 600, color: '#3A1E58', marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                      <span style={{ display: 'block', fontSize: 10, fontWeight: 600, color: '#991B1B', marginTop: 4, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {sp.label.split(' ')[0]}
                       </span>
                     </button>
@@ -1112,7 +1112,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 onClick={() => setCutoutStudioBg((v) => !v)}
                 style={{
                   background: cutoutStudioBg ? '#FFFFFF' : 'rgba(30,20,45,0.84)',
-                  color: cutoutStudioBg ? '#3A1E58' : '#FFFFFF',
+                  color: cutoutStudioBg ? '#991B1B' : '#FFFFFF',
                   border: '1px solid rgba(255,255,255,0.28)',
                   borderRadius: 99,
                   padding: '6px 12px',
@@ -1177,7 +1177,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               type="button"
               onClick={handleCaptureSnapshot}
               style={{
-                background: '#5B2E8A',
+                background: '#DC2626',
                 color: '#FFFFFF',
                 borderRadius: 'var(--radius-pill)',
                 padding: '7px 14px',
@@ -1215,7 +1215,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#61636D', letterSpacing: '0.06em' }}>
                 1. Choose Outfit ({filteredWardrobe.length})
               </label>
-              <span style={{ fontSize: 11, color: '#5B2E8A', fontWeight: 600 }}>Click to Swap Live</span>
+              <span style={{ fontSize: 11, color: '#DC2626', fontWeight: 600 }}>Click to Swap Live</span>
             </div>
 
             <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap', marginBottom: 12 }}>
@@ -1228,9 +1228,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   style={{
                     padding: '4px 10px',
                     fontSize: 11.5,
-                    background: activeCategory === cat ? '#3A1E58' : '#FAF8F4',
-                    color: activeCategory === cat ? '#FFFFFF' : '#3A1E58',
-                    borderColor: activeCategory === cat ? '#3A1E58' : '#DFD9EA',
+                    background: activeCategory === cat ? '#991B1B' : '#FAF8F4',
+                    color: activeCategory === cat ? '#FFFFFF' : '#991B1B',
+                    borderColor: activeCategory === cat ? '#991B1B' : '#FECACA',
                     fontWeight: activeCategory === cat ? 700 : 500,
                   }}
                 >
@@ -1260,9 +1260,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       padding: '8px 6px',
                       borderRadius: 'var(--radius-sm)',
-                      border: active ? '2px solid #5B2E8A' : '1px solid #E5E0EC',
-                      background: active ? '#F5F2FB' : '#FAF8F4',
-                      color: '#3A1E58',
+                      border: active ? '2px solid #DC2626' : '1px solid #FECACA',
+                      background: active ? '#FEF2F2' : '#FAF8F4',
+                      color: '#991B1B',
                       display: 'flex',
                       flexDirection: 'column',
                       alignItems: 'center',
@@ -1291,7 +1291,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
               <label style={{ fontSize: 11, fontWeight: 700, textTransform: 'uppercase', color: '#61636D', letterSpacing: '0.06em' }}>
                 2. Fabric Shade
               </label>
-              <span style={{ fontSize: 12, fontWeight: 700, color: '#3A1E58' }}>{selectedColorTuple?.[0]}</span>
+              <span style={{ fontSize: 12, fontWeight: 700, color: '#991B1B' }}>{selectedColorTuple?.[0]}</span>
             </div>
             <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
               {(selectedGarment?.colors || []).map((cTuple) => {
@@ -1305,8 +1305,8 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       padding: '6px 10px',
                       borderRadius: 8,
-                      border: active ? '2px solid #5B2E8A' : '1px solid #DFD9EA',
-                      background: active ? '#F5F2FB' : '#FFFFFF',
+                      border: active ? '2px solid #DC2626' : '1px solid #FECACA',
+                      background: active ? '#FEF2F2' : '#FFFFFF',
                       display: 'flex',
                       alignItems: 'center',
                       gap: 7,
@@ -1322,7 +1322,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                         flexShrink: 0,
                       }}
                     />
-                    <span style={{ fontSize: 11.5, fontWeight: active ? 700 : 500, color: '#3A1E58' }}>
+                    <span style={{ fontSize: 11.5, fontWeight: active ? 700 : 500, color: '#991B1B' }}>
                       {cname}
                     </span>
                   </button>
@@ -1348,9 +1348,9 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                     style={{
                       fontSize: 11.5,
                       padding: '4px 10px',
-                      background: active ? '#3A1E58' : '#FFFFFF',
-                      color: active ? '#FFFFFF' : '#3A1E58',
-                      borderColor: active ? '#3A1E58' : '#DFD9EA',
+                      background: active ? '#991B1B' : '#FFFFFF',
+                      color: active ? '#FFFFFF' : '#991B1B',
+                      borderColor: active ? '#991B1B' : '#FECACA',
                       fontWeight: 600,
                     }}
                   >
@@ -1362,12 +1362,12 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
           </div>
 
           {/* 4. Fit Calibration Sliders */}
-          <div style={{ background: '#FAF8F4', padding: 12, borderRadius: 10, border: '1px solid #EBE7F2', marginBottom: 16 }}>
+          <div style={{ background: '#FAF8F4', padding: 12, borderRadius: 10, border: '1px solid #FDE2E2', marginBottom: 16 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 }}>
               <span style={{ fontSize: 10.5, fontWeight: 700, textTransform: 'uppercase', color: '#61636D' }}>
                 Fine-Tune Fit Calibration
               </span>
-              <span style={{ fontSize: 11, color: '#5B2E8A', fontWeight: 600 }}>Auto + Manual</span>
+              <span style={{ fontSize: 11, color: '#DC2626', fontWeight: 600 }}>Auto + Manual</span>
             </div>
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10 }}>
@@ -1376,33 +1376,33 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   <span>Scale</span>
                   <strong className="num">{Math.round(scale * 100)}%</strong>
                 </div>
-                <input type="range" min="0.7" max="1.4" step="0.02" value={scale} onChange={(e) => setScale(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#5B2E8A' }} />
+                <input type="range" min="0.7" max="1.4" step="0.02" value={scale} onChange={(e) => setScale(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#DC2626' }} />
               </div>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 2 }}>
                   <span>Neck Y</span>
                   <strong className="num">{offsetY}px</strong>
                 </div>
-                <input type="range" min="-80" max="80" step="2" value={offsetY} onChange={(e) => setOffsetY(parseInt(e.target.value, 10))} style={{ width: '100%', accentColor: '#5B2E8A' }} />
+                <input type="range" min="-80" max="80" step="2" value={offsetY} onChange={(e) => setOffsetY(parseInt(e.target.value, 10))} style={{ width: '100%', accentColor: '#DC2626' }} />
               </div>
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 11, marginBottom: 2 }}>
                   <span>Shoulders</span>
                   <strong className="num">{Math.round(shoulderFactor * 100)}%</strong>
                 </div>
-                <input type="range" min="0.82" max="1.28" step="0.02" value={shoulderFactor} onChange={(e) => setShoulderFactor(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#5B2E8A' }} />
+                <input type="range" min="0.82" max="1.28" step="0.02" value={shoulderFactor} onChange={(e) => setShoulderFactor(parseFloat(e.target.value))} style={{ width: '100%', accentColor: '#DC2626' }} />
               </div>
             </div>
           </div>
 
           {/* Quote & Commission CTA */}
-          <div style={{ paddingTop: 12, borderTop: '1px solid #EBE7F2' }}>
+          <div style={{ paddingTop: 12, borderTop: '1px solid #FDE2E2' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
               <div>
                 <span style={{ fontSize: 10.5, textTransform: 'uppercase', color: '#61636D', fontWeight: 700 }}>
                   Est. Bespoke Commission (Fabric + Stitch)
                 </span>
-                <div className="num" style={{ fontSize: 22, fontWeight: 800, color: '#3A1E58', lineHeight: 1.15 }}>
+                <div className="num" style={{ fontSize: 22, fontWeight: 800, color: '#991B1B', lineHeight: 1.15 }}>
                   ₹ {totalEstimate.toLocaleString('en-IN')}
                 </div>
               </div>
@@ -1438,7 +1438,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
         <div style={{ borderTop: '1px solid var(--border)', padding: '16px 22px', background: '#FAF8F4' }}>
           <div className="flex-between" style={{ marginBottom: 10 }}>
             <div>
-              <strong style={{ fontSize: 14, color: '#3A1E58' }}>Your Tried Looks Comparison ({savedLooks.length})</strong>
+              <strong style={{ fontSize: 14, color: '#991B1B' }}>Your Tried Looks Comparison ({savedLooks.length})</strong>
               <span style={{ fontSize: 12, color: '#61636D', marginLeft: 10 }}>Click any saved look to inspect, download, or order</span>
             </div>
           </div>
@@ -1453,7 +1453,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                 style={{
                   minWidth: 140,
                   background: '#FFFFFF',
-                  border: '1px solid #DFD9EA',
+                  border: '1px solid #FECACA',
                   borderRadius: 8,
                   padding: 6,
                   cursor: 'pointer',
@@ -1465,7 +1465,7 @@ export default function ARCameraTryOn({ onSelectLook, initialGarmentId = 'suit' 
                   alt={look.garment?.name}
                   style={{ width: 128, height: 110, objectFit: 'cover', borderRadius: 6, display: 'block' }}
                 />
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#3A1E58', marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 128 }}>
+                <div style={{ fontSize: 11.5, fontWeight: 700, color: '#991B1B', marginTop: 6, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', maxWidth: 128 }}>
                   {look.garment?.name}
                 </div>
                 <div style={{ fontSize: 10.5, color: '#61636D' }}>{look.colorTuple?.[0]}</div>

@@ -472,8 +472,8 @@ export default function Home() {
                 width: 30,
                 height: 30,
                 borderRadius: '50%',
-                background: geoStatus === 'granted' ? '#DCFCE7' : '#F5F2FB',
-                color: geoStatus === 'granted' ? '#166534' : '#5B2E8A',
+                background: geoStatus === 'granted' ? '#DCFCE7' : '#FEF2F2',
+                color: geoStatus === 'granted' ? '#166534' : '#DC2626',
                 display: 'inline-flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -498,22 +498,22 @@ export default function Home() {
                 </span>
               ) : (
                 <span>
-                  <strong>Location access needed:</strong>{' '}
-                  <span style={{ color: '#4B566B' }}>{geoError || 'Enable GPS or select your city to find tailors around you.'}</span>
+                  <strong>Location off:</strong>{' '}
+                  <span style={{ color: '#4B566B' }}>Allow GPS or select your city to find tailors nearby.</span>
                 </span>
               )}
             </div>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
             <button
               type="button"
               onClick={requestLocation}
               className="olx-chip"
               style={{
-                background: geoStatus === 'granted' ? '#FFFFFF' : '#5B2E8A',
-                color: geoStatus === 'granted' ? '#3A1E58' : '#FFFFFF',
-                borderColor: '#5B2E8A',
+                background: geoStatus === 'granted' ? '#FFFFFF' : '#DC2626',
+                color: geoStatus === 'granted' ? '#991B1B' : '#FFFFFF',
+                borderColor: '#DC2626',
                 padding: '5px 12px',
                 fontSize: 12,
               }}
@@ -532,10 +532,10 @@ export default function Home() {
                 height: 32,
                 padding: '0 10px',
                 borderRadius: 9999,
-                border: '1px solid #DFD9EA',
+                border: '1px solid #FECACA',
                 fontSize: 12,
                 fontWeight: 600,
-                color: '#3A1E58',
+                color: '#991B1B',
                 background: '#FFFFFF',
               }}
             >
@@ -581,15 +581,15 @@ export default function Home() {
 
               <dl className="ct-hero-stats num">
                 <div className="ct-hero-stat">
-                  <dd style={{ fontSize: 22, fontWeight: 700, color: '#3A1E58', margin: 0 }}>16+</dd>
+                  <dd style={{ fontSize: 22, fontWeight: 700, color: '#991B1B', margin: 0 }}>16+</dd>
                   <dt style={{ fontSize: 12, color: '#4B566B', marginTop: 2 }}>3D photo outfits</dt>
                 </div>
                 <div className="ct-hero-stat">
-                  <dd style={{ fontSize: 22, fontWeight: 700, color: '#3A1E58', margin: 0 }}>4.8 ★</dd>
+                  <dd style={{ fontSize: 22, fontWeight: 700, color: '#991B1B', margin: 0 }}>4.8 ★</dd>
                   <dt style={{ fontSize: 12, color: '#4B566B', marginTop: 2 }}>Verified tailors</dt>
                 </div>
                 <div className="ct-hero-stat">
-                  <dd style={{ fontSize: 22, fontWeight: 700, color: '#3A1E58', margin: 0 }}>3&ndash;5 Days</dd>
+                  <dd style={{ fontSize: 22, fontWeight: 700, color: '#991B1B', margin: 0 }}>3&ndash;5 Days</dd>
                   <dt style={{ fontSize: 12, color: '#4B566B', marginTop: 2 }}>Doorstep delivery</dt>
                 </div>
               </dl>
@@ -611,7 +611,7 @@ export default function Home() {
                     height: 38,
                     borderRadius: '50%',
                     background: 'rgba(203, 191, 129, 0.24)',
-                    color: '#3A1E58',
+                    color: '#991B1B',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
@@ -635,7 +635,7 @@ export default function Home() {
       </section>
 
       {/* 1B. NEARBY MASTER TAILORS AROUND YOUR LOCATION (FIRST-SCREEN PRIORITY) */}
-      <section id="nearby-tailors" style={{ padding: '32px 0 46px', background: '#FAF8F4', borderTop: '1px solid #EBE7F2', borderBottom: '1px solid #EBE7F2' }}>
+      <section id="nearby-tailors" style={{ padding: '32px 0 46px', background: '#FAF8F4', borderTop: '1px solid #FDE2E2', borderBottom: '1px solid #FDE2E2' }}>
         <div className="container-page">
           <div className="flex-between" style={{ marginBottom: 16, alignItems: 'flex-end' }}>
             <div>
@@ -643,7 +643,7 @@ export default function Home() {
                 <MapPinIcon size={12} />
                 <span>{geoCoords ? `Sorted Nearest to ${locationDisplay}` : 'Verified Master Ateliers'}</span>
               </p>
-              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#3A1E58', margin: 0 }}>
+              <h2 style={{ fontSize: 24, fontWeight: 700, color: '#991B1B', margin: 0 }}>
                 Tailors near your location
               </h2>
               <p style={{ margin: '4px 0 0', fontSize: 13.5, color: '#4B566B' }}>
@@ -665,9 +665,9 @@ export default function Home() {
                 onClick={() => setNearbyServiceFilter(svc)}
                 className="olx-chip"
                 style={{
-                  background: nearbyServiceFilter === svc ? '#3A1E58' : '#FFFFFF',
-                  color: nearbyServiceFilter === svc ? '#FFFFFF' : '#3A1E58',
-                  borderColor: nearbyServiceFilter === svc ? '#3A1E58' : '#DFD9EA',
+                  background: nearbyServiceFilter === svc ? '#991B1B' : '#FFFFFF',
+                  color: nearbyServiceFilter === svc ? '#FFFFFF' : '#991B1B',
+                  borderColor: nearbyServiceFilter === svc ? '#991B1B' : '#FECACA',
                 }}
               >
                 {svc === 'All' ? `All Nearby (${tailors.length})` : svc}
@@ -725,7 +725,7 @@ export default function Home() {
                     className="num"
                     style={{
                       display: 'inline-block',
-                      background: '#A1123F',
+                      background: '#DC2626',
                       color: '#FFFFFF',
                       fontSize: 11,
                       fontWeight: 700,
@@ -743,12 +743,12 @@ export default function Home() {
               <div className="ct-promo-bar">Book Consultation</div>
             </button>
 
-            {/* Banner 2: Men Tailoring (Burgundy Maroon) */}
+            {/* Banner 2: Men Tailoring (Vibrant Crimson Red) */}
             <button
               type="button"
               onClick={() => openGuidedFlow('men', 'Sherwani', 'stitch')}
               className="ct-promo-card"
-              style={{ background: 'linear-gradient(135deg, #A32F3D 0%, #6D1724 100%)', color: '#FFFFFF' }}
+              style={{ background: 'linear-gradient(135deg, #EF4444 0%, #B91C1C 100%)', color: '#FFFFFF' }}
             >
               <div className="ct-promo-top">
                 <div>
@@ -877,7 +877,7 @@ export default function Home() {
                       textAlign: 'center',
                       fontSize: 13.5,
                       fontWeight: 600,
-                      color: isSelected ? '#3A1E58' : '#141726',
+                      color: isSelected ? '#991B1B' : '#141726',
                       whiteSpace: 'nowrap',
                       overflow: 'hidden',
                       textOverflow: 'ellipsis',
@@ -897,7 +897,7 @@ export default function Home() {
           <div className="ct-cat-panel" role="tabpanel" aria-live="polite">
             <div className="ct-cat-panel-grid">
               <div>
-                <h3 style={{ fontSize: 20, fontWeight: 700, color: '#3A1E58' }}>
+                <h3 style={{ fontSize: 20, fontWeight: 700, color: '#991B1B' }}>
                   {selectedGarment.name}
                 </h3>
                 <p style={{ marginTop: 6, lineHeight: 1.65, color: '#4B566B' }}>
@@ -947,7 +947,7 @@ export default function Home() {
                               border: `1px solid ${highlight ? '#CBBF81' : '#DAE1E7'}`,
                               background: highlight ? 'rgba(203, 191, 129, 0.20)' : '#FFFFFF',
                               fontWeight: highlight ? 600 : 400,
-                              color: highlight ? '#3A1E58' : '#141726',
+                              color: highlight ? '#991B1B' : '#141726',
                             }}
                           >
                             {st}
@@ -973,7 +973,7 @@ export default function Home() {
                   )}
                   <div>
                     <dt style={{ color: '#AEB4BE' }}>Starting stitching rate</dt>
-                    <dd className="num" style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 700, color: '#3A1E58' }}>
+                    <dd className="num" style={{ margin: '2px 0 0', fontSize: 15, fontWeight: 700, color: '#991B1B' }}>
                       ₹{selectedGarment.price.toLocaleString('en-IN')} onwards
                     </dd>
                   </div>
@@ -1008,7 +1008,7 @@ export default function Home() {
 
           <p style={{ marginTop: 16, fontSize: 12, color: '#4B566B' }}>
             We also stitch for kids, corporate uniforms, and matching festive family sets.{' '}
-            <Link to="/item/kids-ethnic-kurta-suit" style={{ color: '#5B2E8A', fontWeight: 600 }}>
+            <Link to="/item/kids-ethnic-kurta-suit" style={{ color: '#DC2626', fontWeight: 600 }}>
               Explore kids wear &rsaquo;
             </Link>
           </p>
@@ -1033,7 +1033,7 @@ export default function Home() {
                 <ScissorsIcon size={22} />
               </span>
               <div>
-                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5B2E8A', margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#DC2626', margin: 0 }}>
                   Step 1
                 </p>
                 <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>Pick your garment</h3>
@@ -1048,7 +1048,7 @@ export default function Home() {
                 <CameraIcon size={22} />
               </span>
               <div>
-                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5B2E8A', margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#DC2626', margin: 0 }}>
                   Step 2
                 </p>
                 <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>Try in 3D &amp; customize</h3>
@@ -1063,7 +1063,7 @@ export default function Home() {
                 <RulerIcon size={22} />
               </span>
               <div>
-                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5B2E8A', margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#DC2626', margin: 0 }}>
                   Step 3
                 </p>
                 <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>Share measurements</h3>
@@ -1078,7 +1078,7 @@ export default function Home() {
                 <CheckIcon size={22} />
               </span>
               <div>
-                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#5B2E8A', margin: 0 }}>
+                <p style={{ fontSize: 11, fontWeight: 600, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#DC2626', margin: 0 }}>
                   Step 4
                 </p>
                 <h3 style={{ fontSize: 16, fontWeight: 600, marginTop: 3 }}>Track it to your door</h3>
@@ -1097,7 +1097,7 @@ export default function Home() {
                 height: 54,
                 borderRadius: '50%',
                 background: 'rgba(203, 191, 129, 0.22)',
-                color: '#3A1E58',
+                color: '#991B1B',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -1165,13 +1165,13 @@ export default function Home() {
                   />
                 </div>
                 <blockquote style={{ flex: 1, margin: 0, padding: '18px 20px 8px', color: '#141726', fontSize: 13.5, lineHeight: 1.65 }}>
-                  <svg width="24" height="24" viewBox="0 0 24 24" fill="#9C81B8" aria-hidden="true" style={{ marginBottom: 8 }}>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="#F87171" aria-hidden="true" style={{ marginBottom: 8 }}>
                     <path d="M4 18v-5.5C4 8.4 6.3 6 10 5.5V8c-2 .5-3 1.9-3 4h3v6zm10 0v-5.5c0-4.1 2.3-6.5 6-7V8c-2 .5-3 1.9-3 4h3v6z" />
                   </svg>
                   {t.quote}
                 </blockquote>
                 <figcaption style={{ padding: '8px 20px 20px' }}>
-                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: '#3A1E58' }}>{t.name}</span>
+                  <span style={{ display: 'block', fontSize: 14, fontWeight: 600, color: '#991B1B' }}>{t.name}</span>
                   <span style={{ fontSize: 12, color: '#AEB4BE' }}>{t.occasion}</span>
                 </figcaption>
               </figure>
@@ -1193,7 +1193,7 @@ export default function Home() {
 
             <ul className="ct-why-list">
               <li style={{ display: 'flex', gap: 16 }}>
-                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#5B2E8A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <RulerIcon size={20} />
                 </span>
                 <div>
@@ -1205,7 +1205,7 @@ export default function Home() {
               </li>
 
               <li style={{ display: 'flex', gap: 16 }}>
-                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#5B2E8A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <CameraIcon size={20} />
                 </span>
                 <div>
@@ -1217,7 +1217,7 @@ export default function Home() {
               </li>
 
               <li style={{ display: 'flex', gap: 16 }}>
-                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#5B2E8A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <ScissorsIcon size={20} />
                 </span>
                 <div>
@@ -1229,7 +1229,7 @@ export default function Home() {
               </li>
 
               <li style={{ display: 'flex', gap: 16 }}>
-                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#5B2E8A', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#FFFFFF', color: '#DC2626', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
                   <UserIcon size={20} />
                 </span>
                 <div>
@@ -1263,7 +1263,7 @@ export default function Home() {
                   loading="lazy"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
                 />
-                <span style={{ position: 'absolute', top: 12, left: 12, borderRadius: 9999, background: '#FFFFFF', padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#3A1E58' }}>
+                <span style={{ position: 'absolute', top: 12, left: 12, borderRadius: 9999, background: '#FFFFFF', padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#991B1B' }}>
                   From anywhere
                 </span>
               </div>
@@ -1299,7 +1299,7 @@ export default function Home() {
                   loading="lazy"
                   style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'top' }}
                 />
-                <span style={{ position: 'absolute', top: 12, left: 12, borderRadius: 9999, background: '#FFFFFF', padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#3A1E58' }}>
+                <span style={{ position: 'absolute', top: 12, left: 12, borderRadius: 9999, background: '#FFFFFF', padding: '3px 10px', fontSize: 11, fontWeight: 600, color: '#991B1B' }}>
                   At your doorstep
                 </span>
               </div>
@@ -1331,7 +1331,7 @@ export default function Home() {
                         padding: '4px 12px',
                         fontSize: 12,
                         fontWeight: 600,
-                        color: '#3A1E58',
+                        color: '#991B1B',
                       }}
                     >
                       <MapPinIcon size={13} />
@@ -1419,7 +1419,7 @@ export default function Home() {
             <div className="flex-between" style={{ marginBottom: 16 }}>
               <div>
                 <div className="eyebrow" style={{ marginBottom: 4 }}>Instant Bespoke Booking</div>
-                <h3 style={{ fontSize: 20, fontWeight: 700, color: '#3A1E58' }}>
+                <h3 style={{ fontSize: 20, fontWeight: 700, color: '#991B1B' }}>
                   Configure &amp; Book Your Fit
                 </h3>
               </div>
@@ -1427,7 +1427,7 @@ export default function Home() {
                 type="button"
                 onClick={() => setFlowOpen(false)}
                 aria-label="Close modal"
-                style={{ width: 34, height: 34, borderRadius: '50%', background: '#F3F5F9', color: '#3A1E58', display: 'grid', placeItems: 'center' }}
+                style={{ width: 34, height: 34, borderRadius: '50%', background: '#F3F5F9', color: '#991B1B', display: 'grid', placeItems: 'center' }}
               >
                 <CloseIcon size={17} />
               </button>
@@ -1493,12 +1493,12 @@ export default function Home() {
                 style={{
                   padding: 10,
                   borderRadius: 8,
-                  border: flowMode === 'stitch' ? '2px solid #5B2E8A' : '1px solid #DAE1E7',
+                  border: flowMode === 'stitch' ? '2px solid #DC2626' : '1px solid #DAE1E7',
                   background: flowMode === 'stitch' ? '#F3F5F9' : '#FFFFFF',
                   textAlign: 'left',
                 }}
               >
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#3A1E58' }}>Place Stitching Order</div>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#991B1B' }}>Place Stitching Order</div>
                 <div style={{ fontSize: 11, color: '#4B566B' }}>Attach 3D look, measurements &amp; pay/checkout</div>
               </button>
               <button
@@ -1507,12 +1507,12 @@ export default function Home() {
                 style={{
                   padding: 10,
                   borderRadius: 8,
-                  border: flowMode === 'visit' ? '2px solid #5B2E8A' : '1px solid #DAE1E7',
+                  border: flowMode === 'visit' ? '2px solid #DC2626' : '1px solid #DAE1E7',
                   background: flowMode === 'visit' ? '#F3F5F9' : '#FFFFFF',
                   textAlign: 'left',
                 }}
               >
-                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#3A1E58' }}>Home Measurement Visit</div>
+                <div style={{ fontSize: 12.5, fontWeight: 700, color: '#991B1B' }}>Home Measurement Visit</div>
                 <div style={{ fontSize: 11, color: '#4B566B' }}>Tailor visits with swatches &amp; tape</div>
               </button>
             </div>
@@ -1527,7 +1527,7 @@ export default function Home() {
                   />
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 14, fontWeight: 700, color: '#141726' }}>{chosenModalGarment.name}</div>
-                    <div className="num" style={{ fontSize: 13, fontWeight: 700, color: '#5B2E8A' }}>
+                    <div className="num" style={{ fontSize: 13, fontWeight: 700, color: '#DC2626' }}>
                       From ₹{chosenModalGarment.price.toLocaleString('en-IN')} stitching
                     </div>
                     <div style={{ fontSize: 11.5, color: '#4B566B' }}>{chosenModalGarment.top}</div>
@@ -1600,7 +1600,7 @@ export default function Home() {
                 </div>
 
                 {visitStatusMsg && (
-                  <div style={{ padding: 10, borderRadius: 8, background: 'rgba(203, 191, 129, 0.25)', color: '#3A1E58', fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>
+                  <div style={{ padding: 10, borderRadius: 8, background: 'rgba(203, 191, 129, 0.25)', color: '#991B1B', fontSize: 12.5, fontWeight: 600, marginBottom: 12 }}>
                     {visitStatusMsg}
                   </div>
                 )}

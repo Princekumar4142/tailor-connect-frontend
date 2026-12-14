@@ -135,7 +135,7 @@ export default function CustomerDashboard() {
           email: user?.email || '',
           contact: user?.phone || '',
         },
-        theme: { color: '#5B2E8A' },
+        theme: { color: '#DC2626' },
         handler: async (response) => {
           await verifyRazorpayPaymentApi({ ...response, orderId: order._id });
           setPayingOrderId(null);
@@ -198,7 +198,7 @@ export default function CustomerDashboard() {
           style={{
             padding: 'clamp(22px, 3vw, 32px)',
             borderRadius: 'var(--radius-md)',
-            background: '#3A1E58',
+            background: '#991B1B',
             color: '#FFFFFF',
             marginBottom: 24,
           }}
@@ -238,7 +238,7 @@ export default function CustomerDashboard() {
             style={{
               padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'orders' ? '#5B2E8A' : 'transparent',
+              background: activeTab === 'orders' ? '#DC2626' : 'transparent',
               color: activeTab === 'orders' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -252,7 +252,7 @@ export default function CustomerDashboard() {
             style={{
               padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'measurements' ? '#5B2E8A' : 'transparent',
+              background: activeTab === 'measurements' ? '#DC2626' : 'transparent',
               color: activeTab === 'measurements' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -266,7 +266,7 @@ export default function CustomerDashboard() {
             style={{
               padding: '8px 18px',
               borderRadius: 'var(--radius-pill)',
-              background: activeTab === 'appointments' ? '#5B2E8A' : 'transparent',
+              background: activeTab === 'appointments' ? '#DC2626' : 'transparent',
               color: activeTab === 'appointments' ? '#FFFFFF' : 'var(--ink-secondary)',
               fontWeight: 600,
               fontSize: 13.5,
@@ -312,7 +312,7 @@ export default function CustomerDashboard() {
 
                         <div style={{ textAlign: 'right' }}>
                           <span style={{ fontSize: 10.5, color: 'var(--ink-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Total</span>
-                          <div className="num" style={{ fontSize: 19, fontWeight: 700, color: '#3A1E58' }}>
+                          <div className="num" style={{ fontSize: 19, fontWeight: 700, color: '#991B1B' }}>
                             ₹{order.price || order.totalAmount || 0}
                           </div>
                           <span
@@ -361,9 +361,9 @@ export default function CustomerDashboard() {
                                     width: 28,
                                     height: 28,
                                     borderRadius: '50%',
-                                    background: isDone ? '#5B2E8A' : '#FFFFFF',
+                                    background: isDone ? '#DC2626' : '#FFFFFF',
                                     color: isDone ? '#FFFFFF' : 'var(--ink-muted)',
-                                    border: isDone ? '1.5px solid #5B2E8A' : '1.5px solid var(--border-strong)',
+                                    border: isDone ? '1.5px solid #DC2626' : '1.5px solid var(--border-strong)',
                                     display: 'flex',
                                     alignItems: 'center',
                                     justifyContent: 'center',
@@ -390,7 +390,7 @@ export default function CustomerDashboard() {
                               <img
                                 src={src}
                                 alt={`Attachment ${i + 1}`}
-                                style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 8, border: '1px solid #DFD9EA' }}
+                                style={{ width: 54, height: 54, objectFit: 'cover', borderRadius: 8, border: '1px solid #FECACA' }}
                               />
                             </a>
                           ))}

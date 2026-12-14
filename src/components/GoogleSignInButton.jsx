@@ -84,7 +84,7 @@ export default function GoogleSignInButton({ role = 'customer', onSuccess, onErr
         }}
       />
       {busy && (
-        <div style={{ textAlign: 'center', fontSize: 12, color: '#5B2E8A', marginTop: 6, fontWeight: 600 }}>
+        <div style={{ textAlign: 'center', fontSize: 12, color: '#DC2626', marginTop: 6, fontWeight: 600 }}>
           Signing in with Google…
         </div>
       )}

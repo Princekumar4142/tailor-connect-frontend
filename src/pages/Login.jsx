@@ -99,7 +99,7 @@ export default function Login() {
             New to TailorConnect?{' '}
             <Link
               to={safeRedirect ? `/register?redirect=${encodeURIComponent(safeRedirect)}` : '/register'}
-              style={{ color: '#5B2E8A', fontWeight: 600 }}
+              style={{ color: '#DC2626', fontWeight: 600 }}
             >
               Create account
             </Link>

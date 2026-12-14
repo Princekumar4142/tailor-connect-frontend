@@ -79,10 +79,10 @@ export default function TailorCard({ tailor, featured = false }) {
 
       <Link to={targetLink} className="olx-card-body">
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, fontSize: 11.5, marginBottom: 4 }}>
-          <span style={{ color: '#5B2E8A', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          <span style={{ color: '#DC2626', fontWeight: 600, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
             {tailor.nearbyHubLabel ? `${tailor.nearbyHubLabel}` : locText}
           </span>
-          <span className="num" style={{ fontWeight: 700, color: '#3A1E58', flexShrink: 0 }}>
+          <span className="num" style={{ fontWeight: 700, color: '#991B1B', flexShrink: 0 }}>
             ★ {tailor.ratingAverage ? tailor.ratingAverage.toFixed(1) : '4.8'} ({tailor.ratingCount || 12})
           </span>
         </div>
@@ -105,7 +105,7 @@ export default function TailorCard({ tailor, featured = false }) {
               padding: '7px 8px',
               borderRadius: 8,
               background: '#FAF8F4',
-              border: '1px solid #EBE7F2',
+              border: '1px solid #FDE2E2',
               marginBottom: 10,
             }}
           >
@@ -122,13 +122,13 @@ export default function TailorCard({ tailor, featured = false }) {
                     borderRadius: 5,
                     objectFit: 'cover',
                     objectPosition: 'top',
-                    border: '1px solid #DFD9EA',
+                    border: '1px solid #FECACA',
                   }}
                 />
               ))}
             </div>
             <div style={{ minWidth: 0, flex: 1 }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, color: '#3A1E58' }}>
+              <div style={{ fontSize: 10.5, fontWeight: 700, color: '#991B1B' }}>
                 {portfolio.length} Stitched Works
               </div>
               <div style={{ fontSize: 10, color: '#61636D', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
@@ -139,10 +139,10 @@ export default function TailorCard({ tailor, featured = false }) {
         )}
 
         <div style={{ marginTop: 'auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 10, borderTop: '1px solid #F3F5F9' }}>
-          <span className="num" style={{ fontSize: 14, fontWeight: 700, color: '#3A1E58' }}>
+          <span className="num" style={{ fontSize: 14, fontWeight: 700, color: '#991B1B' }}>
             From ₹{Number(price).toLocaleString('en-IN')}
           </span>
-          <span style={{ fontSize: 12, fontWeight: 600, color: '#5B2E8A' }}>
+          <span style={{ fontSize: 12, fontWeight: 600, color: '#DC2626' }}>
             Profile &amp; Work &rsaquo;
           </span>
         </div>

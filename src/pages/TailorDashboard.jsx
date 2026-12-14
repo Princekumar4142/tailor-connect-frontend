@@ -247,7 +247,7 @@ export default function TailorDashboard() {
                         </div>
 
                         <div style={{ textAlign: 'right' }}>
-                          <div className="num" style={{ fontSize: 18, fontWeight: 700, color: '#3A1E58' }}>
+                          <div className="num" style={{ fontSize: 18, fontWeight: 700, color: '#991B1B' }}>
                             ₹{order.price}
                           </div>
                           <div style={{ fontSize: 11, color: 'var(--ink-muted)' }}>
@@ -309,7 +309,7 @@ export default function TailorDashboard() {
                                 <img
                                   src={src}
                                   alt={`Ref ${i + 1}`}
-                                  style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #DFD9EA' }}
+                                  style={{ width: 52, height: 52, objectFit: 'cover', borderRadius: 6, border: '1px solid #FECACA' }}
                                 />
                               </a>
                             ))}
@@ -495,7 +495,7 @@ export default function TailorDashboard() {
             {/* Cloudinary Stitched Work Portfolio Manager */}
             <div style={{ marginTop: 30, paddingTop: 24, borderTop: '1px solid var(--border)' }}>
               <div className="eyebrow">Public Work Showcase</div>
-              <h3 style={{ fontSize: 19, marginBottom: 10, color: '#3A1E58' }}>Add Stitched Work Photo (Cloudinary)</h3>
+              <h3 style={{ fontSize: 19, marginBottom: 10, color: '#991B1B' }}>Add Stitched Work Photo (Cloudinary)</h3>
               <p style={{ fontSize: 13, color: 'var(--ink-muted)', marginBottom: 14 }}>
                 Upload real photos of outfits crafted in your workshop. These appear immediately on your public profile &amp; nearby tailor cards.
               </p>
@@ -541,10 +541,10 @@ export default function TailorDashboard() {
               {tailor?.portfolio?.length > 0 && (
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))', gap: 12, marginTop: 18 }}>
                   {tailor.portfolio.map((item, idx) => (
-                    <div key={idx} style={{ border: '1px solid #DFD9EA', borderRadius: 8, overflow: 'hidden', background: '#FAF8F4' }}>
+                    <div key={idx} style={{ border: '1px solid #FECACA', borderRadius: 8, overflow: 'hidden', background: '#FAF8F4' }}>
                       <img src={item.imageUrl} alt={item.title} style={{ width: '100%', height: 110, objectFit: 'cover', objectPosition: 'top', display: 'block' }} />
                       <div style={{ padding: 8 }}>
-                        <div style={{ fontSize: 12, fontWeight: 700, color: '#3A1E58', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                        <div style={{ fontSize: 12, fontWeight: 700, color: '#991B1B', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                           {item.title}
                         </div>
                         <div style={{ fontSize: 10.5, color: '#61636D' }}>{item.category}</div>

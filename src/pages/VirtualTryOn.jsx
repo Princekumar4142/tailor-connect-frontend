@@ -110,8 +110,8 @@ export default function VirtualTryOn() {
             <button
               onClick={() => switchMode('camera')}
               style={{
-                background: studioMode === 'camera' ? '#5B2E8A' : 'transparent',
-                color: studioMode === 'camera' ? '#FFFFFF' : '#3A1E58',
+                background: studioMode === 'camera' ? '#DC2626' : 'transparent',
+                color: studioMode === 'camera' ? '#FFFFFF' : '#991B1B',
                 padding: '9px 16px',
                 borderRadius: 'var(--radius-pill)',
                 fontSize: 13,
@@ -128,8 +128,8 @@ export default function VirtualTryOn() {
             <button
               onClick={() => switchMode('arc')}
               style={{
-                background: studioMode === 'arc' ? '#3A1E58' : 'transparent',
-                color: studioMode === 'arc' ? '#FFFFFF' : '#3A1E58',
+                background: studioMode === 'arc' ? '#991B1B' : 'transparent',
+                color: studioMode === 'arc' ? '#FFFFFF' : '#991B1B',
                 padding: '9px 16px',
                 borderRadius: 'var(--radius-pill)',
                 fontSize: 13,
@@ -153,7 +153,7 @@ export default function VirtualTryOn() {
 
           {studioMode === 'arc' && (
             <div className="card" style={{ overflow: 'hidden', borderRadius: 'var(--radius-xl)', background: '#1E142D' }}>
-              <div style={{ padding: '14px 20px', background: '#3A1E58', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
+              <div style={{ padding: '14px 20px', background: '#991B1B', color: '#FFFFFF', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 10 }}>
                 <div style={{ fontSize: 13.5, fontWeight: 500 }}>
                   <strong>Spatial Photo Try-On Closet</strong> — Upload your photo top-right, then drag or click any of 16 garments to scan-swap onto yourself
                 </div>
@@ -162,7 +162,7 @@ export default function VirtualTryOn() {
                   target="_blank"
                   rel="noopener noreferrer"
                   className="btn btn-sm btn-pill"
-                  style={{ background: '#FFFFFF', color: '#3A1E58', fontSize: 12 }}
+                  style={{ background: '#FFFFFF', color: '#991B1B', fontSize: 12 }}
                 >
                   Open Fullscreen
                 </a>
@@ -195,7 +195,7 @@ export default function VirtualTryOn() {
                   onClick={() => setUnit('inches')}
                   style={{
                     padding: '5px 12px',
-                    background: unit === 'inches' ? '#3A1E58' : 'transparent',
+                    background: unit === 'inches' ? '#991B1B' : 'transparent',
                     color: unit === 'inches' ? '#FFFFFF' : 'var(--ink-secondary)',
                     fontSize: 12,
                     fontWeight: 600,
@@ -207,7 +207,7 @@ export default function VirtualTryOn() {
                   onClick={() => setUnit('cm')}
                   style={{
                     padding: '5px 12px',
-                    background: unit === 'cm' ? '#3A1E58' : 'transparent',
+                    background: unit === 'cm' ? '#991B1B' : 'transparent',
                     color: unit === 'cm' ? '#FFFFFF' : 'var(--ink-secondary)',
                     fontSize: 12,
                     fontWeight: 600,

@@ -140,7 +140,7 @@ export default function Register() {
             Already have an account?{' '}
             <Link
               to={safeRedirect ? `/login?redirect=${encodeURIComponent(safeRedirect)}` : '/login'}
-              style={{ color: '#5B2E8A', fontWeight: 600 }}
+              style={{ color: '#DC2626', fontWeight: 600 }}
             >
               Sign in
             </Link>

@@ -166,7 +166,7 @@ export default function AdminDashboard() {
           style={{
             padding: '24px 28px',
             borderRadius: 10,
-            background: '#3A1E58',
+            background: '#991B1B',
             color: '#FFFFFF',
             marginBottom: 24,
           }}
