@@ -1,6 +1,7 @@
 import { Routes, Route } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
+import WhatsAppFloatButton from './components/WhatsAppFloatButton';
 import ProtectedRoute from './components/ProtectedRoute';
 
 import Home from './pages/Home';
@@ -80,6 +81,7 @@ export default function App() {
         </Routes>
       </main>
       <Footer />
+      <WhatsAppFloatButton />
     </div>
   );
 }
