@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <linearGradient id="tc-brand-grad" x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EF4444" />
+      <stop offset="52%" stop-color="#DC2626" />
+      <stop offset="100%" stop-color="#991B1B" />
+    </linearGradient>
+    <linearGradient id="tc-needle-grad" x1="29" y1="8" x2="18" y2="39" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF3C7" />
+      <stop offset="60%" stop-color="#FDE68A" />
+      <stop offset="100%" stop-color="#F59E0B" />
+    </linearGradient>
+    <mask id="tc-weave-mask">
+      <rect width="48" height="48" fill="white" />
+      <path d="M29.4 10.3L20.5 35.8L18.4 38.6L18.7 35.1L27.6 9.6C27.9 8.8 28.6 8.7 29.1 9C29.6 9.3 29.7 9.7 29.4 10.3Z" stroke="black" stroke-width="2.6" stroke-linejoin="round" fill="black" />
+    </mask>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="13" fill="url(#tc-brand-grad)" />
+  <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" stroke="rgba(255,255,255,0.24)" stroke-width="1.5" />
+  <g mask="url(#tc-weave-mask)">
+    <path d="M11.5 16.8Q24 11.2 36.5 16.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+    <path d="M31.6 22A8.5 8.5 0 1 0 31.6 32.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
+  </g>
+  <path d="M29.4 10.3L20.5 35.8L18.4 38.6L18.7 35.1L27.6 9.6C27.9 8.8 28.6 8.7 29.1 9C29.6 9.3 29.7 9.7 29.4 10.3Z" fill="url(#tc-needle-grad)" />
+  <ellipse cx="27.4" cy="13.1" rx="0.72" ry="2.0" transform="rotate(19 27.4 13.1)" fill="#991B1B" />
+</svg>

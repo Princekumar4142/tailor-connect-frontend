@@ -1,36 +1,66 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useId } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { getSavedSlugs } from '../utils/savedItems';
 import { MenuIcon, CloseIcon, HeartIcon, CameraIcon, ScissorsIcon, UserIcon, LogoutIcon } from './Icons';
 
-export function PlumTailorLogo() {
+export function PlumTailorLogo({ size = 40, showText = true }) {
+  const uid = useId().replace(/:/g, '');
+  const gradId = `tc-grad-${uid}`;
+  const needleId = `tc-needle-${uid}`;
+  const maskId = `tc-mask-${uid}`;
+
   return (
     <div style={{ display: 'inline-flex', alignItems: 'center', gap: 10 }}>
-      <svg width="40" height="40" viewBox="0 0 44 44" fill="none" aria-hidden="true">
-        <circle cx="22" cy="22" r="22" fill="#DC2626" />
+      <svg width={size} height={size} viewBox="0 0 48 48" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id={gradId} x1="4" y1="2" x2="44" y2="46" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#EF4444" />
+            <stop offset="52%" stopColor="#DC2626" />
+            <stop offset="100%" stopColor="#991B1B" />
+          </linearGradient>
+          <linearGradient id={needleId} x1="29" y1="8" x2="18" y2="39" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#FEF3C7" />
+            <stop offset="60%" stopColor="#FDE68A" />
+            <stop offset="100%" stopColor="#F59E0B" />
+          </linearGradient>
+          <mask id={maskId}>
+            <rect width="48" height="48" fill="white" />
+            <path
+              d="M29.4 10.3L20.5 35.8L18.4 38.6L18.7 35.1L27.6 9.6C27.9 8.8 28.6 8.7 29.1 9C29.6 9.3 29.7 9.7 29.4 10.3Z"
+              stroke="black"
+              strokeWidth="2.6"
+              strokeLinejoin="round"
+              fill="black"
+            />
+          </mask>
+        </defs>
+        <rect x="2" y="2" width="44" height="44" rx="13" fill={`url(#${gradId})`} />
+        <rect x="2.75" y="2.75" width="42.5" height="42.5" rx="12.25" stroke="rgba(255,255,255,0.24)" strokeWidth="1.5" />
+        <g mask={`url(#${maskId})`}>
+          <path d="M11.5 16.8Q24 11.2 36.5 16.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+          <path d="M31.6 22A8.5 8.5 0 1 0 31.6 32.8" stroke="#FFFFFF" strokeWidth="3.2" strokeLinecap="round" />
+        </g>
         <path
-          d="M14.5 14.5c2.2-2.6 5.5-4 9-3.6 5.2.6 9 5.3 8.4 10.6-.6 4.8-4.7 8.4-9.4 8.2-3-.1-5.4-2.1-6.2-4.8"
-          stroke="#FFFFFF"
-          strokeWidth="2.4"
-          strokeLinecap="round"
+          d="M29.4 10.3L20.5 35.8L18.4 38.6L18.7 35.1L27.6 9.6C27.9 8.8 28.6 8.7 29.1 9C29.6 9.3 29.7 9.7 29.4 10.3Z"
+          fill={`url(#${needleId})`}
         />
-        <path
-          d="M21.5 12.5 21 31.5"
-          stroke="#FDE68A"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-        />
-        <circle cx="21.5" cy="14" r="1.8" fill="#FDE68A" />
+        <ellipse cx="27.4" cy="13.1" rx="0.72" ry="2.0" transform="rotate(19 27.4 13.1)" fill="#991B1B" />
       </svg>
-      <div style={{ lineHeight: 1.05 }}>
-        <div style={{ fontSize: 18, fontWeight: 700, color: '#991B1B', letterSpacing: '-0.02em' }}>
-          Tailor<span style={{ color: '#DC2626' }}>Connect</span>
-        </div>
-        <div style={{ fontSize: 9.5, fontWeight: 600, color: '#D97706', letterSpacing: '0.16em', textTransform: 'uppercase' }}>
-          CUSTOM BESPOKE
-        </div>
-      </div>
+      {showText && (
+        <span
+          style={{
+            fontSize: 19,
+            fontWeight: 700,
+            color: '#141726',
+            letterSpacing: '-0.03em',
+            lineHeight: 1,
+            whiteSpace: 'nowrap',
+          }}
+        >
+          Tailor<span style={{ color: '#DC2626', fontWeight: 600 }}>Connect</span>
+        </span>
+      )}
     </div>
   );
 }
