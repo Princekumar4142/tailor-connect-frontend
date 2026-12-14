@@ -377,6 +377,14 @@ export default function Home() {
   };
 
   const openGuidedFlow = (targetGroup = 'women', defaultGarment = null, mode = 'stitch') => {
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent('/tailors')}`);
+      return;
+    }
+    if (user.role !== 'customer') {
+      alert('Booking stitching orders and doorstep visits requires a Customer account.');
+      return;
+    }
     setFlowGroup(targetGroup);
     const list = GARMENTS.filter((g) => g.group === targetGroup);
     setFlowGarmentName(defaultGarment || list[0]?.name || 'Blouse');
@@ -398,6 +406,15 @@ export default function Home() {
     modalGarmentOptions.find((g) => g.name === flowGarmentName) || modalGarmentOptions[0] || GARMENTS[0];
 
   const handleProceedToOrderCheckout = () => {
+    if (!user) {
+      setFlowOpen(false);
+      navigate(`/login?redirect=${encodeURIComponent('/tailors')}`);
+      return;
+    }
+    if (user.role !== 'customer') {
+      setVisitStatusMsg('Only Customer accounts can place tailoring orders.');
+      return;
+    }
     sessionStorage.setItem(
       'tc_selected_garment_item',
       JSON.stringify({
@@ -465,9 +482,6 @@ export default function Home() {
 
   return (
     <div>
-      {/* 0. LIVE LOCATION ACCESS & CUSTOM SEARCH + CHAMPARAN HUB PICKER */}
-      <LocationPickerBar tailorsCount={tailors.length} />
-
       {/* 1. HERO SECTION */}
       <section className="ct-hero">
         <div className="container-page">
@@ -573,6 +587,9 @@ export default function Home() {
               Explore Full Directory &rsaquo;
             </Link>
           </div>
+
+          {/* Relocated Location Access & Champaran Hub Switcher (cleanly inside Tailors section) */}
+          <LocationPickerBar tailorsCount={tailors.length} embedded />
 
           {/* Featured West Champaran & Local Quick Switcher */}
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 10, marginBottom: 8 }}>

@@ -1,7 +1,8 @@
 import api from './axios';
 
 // Auth & Config
-export const loginWithGoogleApi = (data) => api.post('/auth/google', data);
+export const sendRegisterOtpApi = (data) => api.post('/auth/send-otp', data);
+export const verifyRegisterOtpApi = (data) => api.post('/auth/verify-otp', data);
 export const getPublicConfig = () => api.get('/payments/config');
 
 // Uploads (Cloudinary) & Payments (Razorpay)

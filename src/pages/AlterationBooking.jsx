@@ -73,8 +73,11 @@ export default function AlterationBooking() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
-      alert('Please log in as a customer to book an alteration.');
-      navigate('/login');
+      navigate(`/login?redirect=${encodeURIComponent('/alterations')}`);
+      return;
+    }
+    if (user.role !== 'customer') {
+      setError('Please sign in with a Customer account to confirm an alteration pickup.');
       return;
     }
 
@@ -321,8 +324,14 @@ export default function AlterationBooking() {
                   </div>
                 )}
 
+                {!user && (
+                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 8, padding: '10px 12px', fontSize: 12.5, color: '#991B1B', marginBottom: 12 }}>
+                    Account verification / sign-in is required before booking an alteration pickup.
+                  </div>
+                )}
+
                 <button type="submit" disabled={submitting} className="btn btn-primary btn-lg" style={{ width: '100%' }}>
-                  {submitting ? 'Scheduling Pickup...' : 'Book Alteration Pickup ✂️'}
+                  {submitting ? 'Scheduling Pickup...' : user ? 'Book Alteration Pickup ✂️' : 'Sign In & Book Alteration →'}
                 </button>
 
                 <div style={{ textAlign: 'center', marginTop: 14, fontSize: 12, color: 'var(--ink-muted)' }}>

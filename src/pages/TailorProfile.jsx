@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getTailorById, addTailorReview, bookAppointment } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useLocationGeo } from '../context/LocationContext';
@@ -7,6 +7,7 @@ import { MapPinIcon, ScissorsIcon, CheckIcon, CameraIcon, CloseIcon } from '../c
 
 export default function TailorProfile() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const { user } = useAuth();
   const { coords } = useLocationGeo();
 
@@ -52,8 +53,24 @@ export default function TailorProfile() {
     fetchProfile();
   }, [id, coords?.lat, coords?.lng]);
 
+  const requireCustomerAuth = (dest) => {
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(dest)}`);
+      return false;
+    }
+    if (user.role !== 'customer') {
+      alert('Only Customer accounts can place tailoring orders or book home visits. Please sign in with a Customer account.');
+      return false;
+    }
+    return true;
+  };
+
   const handleReviewSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(`/tailors/${id}`)}`);
+      return;
+    }
     if (!reviewComment.trim()) return;
     setSubmittingReview(true);
     setReviewMsg('');
@@ -71,6 +88,7 @@ export default function TailorProfile() {
 
   const handleBookVisit = async (e) => {
     e.preventDefault();
+    if (!requireCustomerAuth(`/tailors/${id}`)) return;
     try {
       await bookAppointment({
         tailor: tailor._id,
@@ -189,13 +207,27 @@ export default function TailorProfile() {
             {/* Quick Action CTAs */}
             <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
               {tailor.atHomeVisitAvailable && (
-                <button onClick={() => setShowVisitModal(true)} className="btn btn-outline btn-pill">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (requireCustomerAuth(`/tailors/${tailor._id}`)) setShowVisitModal(true);
+                  }}
+                  className="btn btn-outline btn-pill"
+                >
                   Book Doorstep Visit
                 </button>
               )}
-              <Link to={`/order/new/${tailor._id}`} className="btn btn-primary btn-pill">
-                Commission Order
-              </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  if (requireCustomerAuth(`/order/new/${tailor._id}`)) {
+                    navigate(`/order/new/${tailor._id}`);
+                  }
+                }}
+                className="btn btn-primary btn-pill"
+              >
+                {user ? 'Commission Order' : 'Sign In to Order'}
+              </button>
             </div>
           </div>
         </div>
@@ -568,12 +600,28 @@ export default function TailorProfile() {
               </div>
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-                <Link to={`/order/new/${tailor._id}`} className="btn btn-primary" style={{ width: '100%' }}>
-                  Place Custom Order
-                </Link>
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (requireCustomerAuth(`/order/new/${tailor._id}`)) {
+                      navigate(`/order/new/${tailor._id}`);
+                    }
+                  }}
+                  className="btn btn-primary"
+                  style={{ width: '100%' }}
+                >
+                  {user ? 'Place Custom Order' : 'Sign In to Place Order'}
+                </button>
 
                 {tailor.atHomeVisitAvailable && (
-                  <button onClick={() => setShowVisitModal(true)} className="btn btn-outline" style={{ width: '100%' }}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (requireCustomerAuth(`/tailors/${tailor._id}`)) setShowVisitModal(true);
+                    }}
+                    className="btn btn-outline"
+                    style={{ width: '100%' }}
+                  >
                     Book Home Fitting Visit
                   </button>
                 )}
@@ -728,10 +776,18 @@ export default function TailorProfile() {
                 {activeImage.description}
               </p>
               <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <Link to={`/order/new/${tailor._id}`} className="btn btn-primary btn-sm">
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (requireCustomerAuth(`/order/new/${tailor._id}`)) {
+                      navigate(`/order/new/${tailor._id}`);
+                    }
+                  }}
+                  className="btn btn-primary btn-sm"
+                >
                   <ScissorsIcon size={14} />
                   <span>Get This Stitched By {tailor.user?.name?.split(' ')[0]}</span>
-                </Link>
+                </button>
                 <Link to="/virtual-try-on?mode=camera" className="btn btn-outline btn-sm">
                   <CameraIcon size={14} />
                   <span>Try Outfit in 3D</span>

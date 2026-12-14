@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import { useLocationGeo, searchIndianLocations, FEATURED_LOCAL_HUBS } from '../context/LocationContext';
 import { MapPinIcon, SearchIcon, CloseIcon } from './Icons';
 
-export default function LocationPickerBar({ tailorsCount = 0, onLocationApplied }) {
+export default function LocationPickerBar({ tailorsCount = 0, onLocationApplied, embedded = false }) {
   const {
     status: geoStatus,
     coords: geoCoords,
@@ -73,8 +73,24 @@ export default function LocationPickerBar({ tailorsCount = 0, onLocationApplied 
   const otherCities = FEATURED_LOCAL_HUBS.filter((p) => !p.featuredLocal);
 
   return (
-    <div className="ct-loc-bar" style={{ position: 'relative', zIndex: 40 }}>
-      <div className="container-page ct-loc-inner">
+    <div
+      className={embedded ? '' : 'ct-loc-bar'}
+      style={{
+        position: 'relative',
+        zIndex: 40,
+        ...(embedded
+          ? {
+              background: '#FFFFFF',
+              border: '1px solid #FECACA',
+              borderRadius: 12,
+              padding: '12px 16px',
+              marginBottom: 14,
+              boxShadow: '0 4px 14px -6px rgba(153, 27, 27, 0.12)',
+            }
+          : {}),
+      }}
+    >
+      <div className={embedded ? 'ct-loc-inner' : 'container-page ct-loc-inner'}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
           <span
             style={{
@@ -161,7 +177,7 @@ export default function LocationPickerBar({ tailorsCount = 0, onLocationApplied 
 
       {/* Expandable Custom Location Search & Champaran / Local Hub Highlights Panel */}
       {pickerOpen && (
-        <div className="container-page" style={{ marginTop: 10 }}>
+        <div className={embedded ? '' : 'container-page'} style={{ marginTop: 10 }}>
           <div
             className="card"
             style={{

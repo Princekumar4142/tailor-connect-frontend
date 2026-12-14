@@ -1,10 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import ARCameraTryOn from '../components/ARCameraTryOn';
 import { CameraIcon, Cube3DIcon, RulerIcon, CheckIcon } from '../components/Icons';
 
 export default function VirtualTryOn() {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialMode = searchParams.get('mode') || 'camera';
@@ -76,7 +78,16 @@ export default function VirtualTryOn() {
 
     sessionStorage.setItem('tc_customizer_config', JSON.stringify(customConfig));
     const targetTailor = selectedTailorId || tailors[0]?._id;
-    navigate(`/order/new/${targetTailor}?configured=true`);
+    const dest = targetTailor ? `/order/new/${targetTailor}?configured=true` : '/tailors';
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(dest)}`);
+      return;
+    }
+    if (user.role !== 'customer') {
+      alert('Please sign in with a Customer account to commission a custom stitching order.');
+      return;
+    }
+    navigate(dest);
   };
 
   return (

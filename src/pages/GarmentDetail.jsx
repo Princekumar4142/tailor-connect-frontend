@@ -2,12 +2,14 @@ import { useState, useEffect } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { getTailorItemBySlug, TAILOR_ITEMS } from '../data/tailorItems';
 import { getTailors } from '../api/endpoints';
+import { useAuth } from '../context/AuthContext';
 import { CameraIcon, CheckIcon, ScissorsIcon, RulerIcon, MapPinIcon, HeartIcon } from '../components/Icons';
 import { isItemSaved, toggleSavedSlug } from '../utils/savedItems';
 
 export default function GarmentDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
+  const { user } = useAuth();
   const item = getTailorItemBySlug(slug);
 
   const [activePhoto, setActivePhoto] = useState(0);
@@ -79,11 +81,19 @@ export default function GarmentDetail() {
         recommendedFabric: item.recommendedFabrics?.[0] || '',
       })
     );
-    if (selectedTailorId) {
-      navigate(`/order/new/${selectedTailorId}?item=${item.slug}`);
-    } else {
-      navigate(`/tailors?service=${encodeURIComponent(item.serviceMatch)}`);
+    const dest = selectedTailorId
+      ? `/order/new/${selectedTailorId}?item=${item.slug}`
+      : `/tailors?service=${encodeURIComponent(item.serviceMatch)}`;
+
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent(dest)}`);
+      return;
     }
+    if (user.role !== 'customer') {
+      alert('Please sign in with a Customer account to place tailoring bookings.');
+      return;
+    }
+    navigate(dest);
   };
 
   return (

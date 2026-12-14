@@ -1,7 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
 import { submitCorporateInquiry, getCorporateEstimate } from '../api/endpoints';
 
 export default function CorporateOrders() {
+  const { user } = useAuth();
+  const navigate = useNavigate();
   const [companyName, setCompanyName] = useState('');
   const [contactPerson, setContactPerson] = useState('');
   const [email, setEmail] = useState('');
@@ -32,6 +36,10 @@ export default function CorporateOrders() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!user) {
+      navigate(`/login?redirect=${encodeURIComponent('/corporate')}`);
+      return;
+    }
     setSubmitting(true);
     setSuccessMsg('');
     setErrorMsg('');
@@ -177,6 +185,12 @@ export default function CorporateOrders() {
                   </div>
                 )}
 
+                {!user && (
+                  <div style={{ background: '#FEF2F2', border: '1px solid #FECACA', borderRadius: 8, padding: '10px 12px', fontSize: 12.5, color: '#991B1B', marginBottom: 12 }}>
+                    Sign in or register via Email OTP to submit an institutional booking inquiry.
+                  </div>
+                )}
+
                 <div style={{ display: 'flex', gap: 12 }}>
                   <button
                     type="button"
@@ -192,7 +206,7 @@ export default function CorporateOrders() {
                     className="btn btn-primary btn-pill"
                     style={{ flex: 1 }}
                   >
-                    {submitting ? 'Submitting…' : 'Submit Inquiry'}
+                    {submitting ? 'Submitting…' : user ? 'Submit Inquiry' : 'Sign In & Submit'}
                   </button>
                 </div>
               </form>

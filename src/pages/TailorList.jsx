@@ -56,10 +56,8 @@ export default function TailorList() {
 
   return (
     <div style={{ background: 'var(--bg)', minHeight: '100vh', paddingBottom: 80 }}>
-      <LocationPickerBar tailorsCount={tailors.length} onLocationApplied={() => setCity('Nearest to Me')} />
-
       <div className="container" style={{ paddingTop: 32 }}>
-        <div className="flex-between" style={{ alignItems: 'flex-end', marginBottom: 32 }}>
+        <div className="flex-between" style={{ alignItems: 'flex-end', marginBottom: 24 }}>
           <div>
             <div className="eyebrow">Artisan Directory</div>
             <h1 style={{ fontSize: 'clamp(28px, 3.6vw, 40px)', marginTop: 4, marginBottom: 8, fontWeight: 600 }}>
@@ -89,6 +87,8 @@ export default function TailorList() {
             </Link>
           </div>
         </div>
+
+        <LocationPickerBar tailorsCount={tailors.length} embedded onLocationApplied={() => setCity('Nearest to Me')} />
 
         {/* Filter Bar */}
         <div
