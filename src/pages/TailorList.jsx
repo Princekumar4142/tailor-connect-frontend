@@ -3,9 +3,9 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getTailors } from '../api/endpoints';
 import { useLocationGeo } from '../context/LocationContext';
 import TailorCard from '../components/TailorCard';
+import LocationPickerBar from '../components/LocationPickerBar';
 import { CameraIcon, MapPinIcon } from '../components/Icons';
 
-const CITIES = ['Nearest to Me', 'All Cities', 'Patna', 'New Delhi', 'Mumbai', 'Bengaluru', 'Bhagalpur', 'Ranchi'];
 const SERVICES = [
   'All Services',
   'Suits & Blazers',
@@ -55,8 +55,10 @@ export default function TailorList() {
   }, [city, service, search, minRating, coords?.lat, coords?.lng, geoCity]);
 
   return (
-    <div style={{ background: 'var(--bg)', minHeight: '100vh', padding: '40px 0 80px' }}>
-      <div className="container">
+    <div style={{ background: 'var(--bg)', minHeight: '100vh', paddingBottom: 80 }}>
+      <LocationPickerBar tailorsCount={tailors.length} onLocationApplied={() => setCity('Nearest to Me')} />
+
+      <div className="container" style={{ paddingTop: 32 }}>
         <div className="flex-between" style={{ alignItems: 'flex-end', marginBottom: 32 }}>
           <div>
             <div className="eyebrow">Artisan Directory</div>
@@ -109,12 +111,31 @@ export default function TailorList() {
           </div>
 
           <div className="field" style={{ margin: 0 }}>
-            <label>City</label>
-            <select value={city} onChange={(e) => setCity(e.target.value)}>
-              {CITIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
+            <label>City or Local Area</label>
+            <input
+              type="text"
+              list="tc-directory-cities"
+              placeholder="Nearest to Me / Bettiah / Kumarbagh..."
+              value={city === 'Nearest to Me' ? '' : city}
+              onChange={(e) => setCity(e.target.value || 'Nearest to Me')}
+            />
+            <datalist id="tc-directory-cities">
+              <option value="Nearest to Me" />
+              <option value="All Cities" />
+              <option value="Bettiah" />
+              <option value="Kumarbagh" />
+              <option value="Chanpatiya" />
+              <option value="Narkatiaganj" />
+              <option value="Bagaha" />
+              <option value="Motihari" />
+              <option value="Muzaffarpur" />
+              <option value="Patna" />
+              <option value="Bhagalpur" />
+              <option value="Ranchi" />
+              <option value="New Delhi" />
+              <option value="Mumbai" />
+              <option value="Bengaluru" />
+            </datalist>
           </div>
 
           <div className="field" style={{ margin: 0 }}>

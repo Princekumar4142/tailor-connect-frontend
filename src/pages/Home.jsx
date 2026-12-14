@@ -4,6 +4,7 @@ import { getTailors, bookAppointment } from '../api/endpoints';
 import { useAuth } from '../context/AuthContext';
 import { useLocationGeo } from '../context/LocationContext';
 import TailorCard from '../components/TailorCard';
+import LocationPickerBar from '../components/LocationPickerBar';
 import {
   CameraIcon,
   RulerIcon,
@@ -463,92 +464,8 @@ export default function Home() {
 
   return (
     <div>
-      {/* 0. LIVE LOCATION ACCESS & NEARBY HUB SELECTOR */}
-      <div className="ct-loc-bar">
-        <div className="container-page ct-loc-inner">
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0, flexWrap: 'wrap' }}>
-            <span
-              style={{
-                width: 30,
-                height: 30,
-                borderRadius: '50%',
-                background: geoStatus === 'granted' ? '#DCFCE7' : '#FEF2F2',
-                color: geoStatus === 'granted' ? '#166534' : '#DC2626',
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                flexShrink: 0,
-              }}
-            >
-              <MapPinIcon size={15} />
-            </span>
-            <div style={{ fontSize: 13, color: '#141726' }}>
-              {geoStatus === 'requesting' ? (
-                <span>
-                  <strong>Detecting your GPS location...</strong> Allow browser access to see verified tailors closest to you.
-                </span>
-              ) : geoStatus === 'granted' || geoStatus === 'manual' ? (
-                <span>
-                  Tailors around <strong>{locationDisplay}</strong>
-                  {geoCoords && (
-                    <span className="num" style={{ color: '#61636D', fontSize: 12, marginLeft: 8 }}>
-                      ({tailors.length} masters ready)
-                    </span>
-                  )}
-                </span>
-              ) : (
-                <span>
-                  <strong>Location off:</strong>{' '}
-                  <span style={{ color: '#4B566B' }}>Allow GPS or select your city to find tailors nearby.</span>
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap', flexShrink: 0 }}>
-            <button
-              type="button"
-              onClick={requestLocation}
-              className="olx-chip"
-              style={{
-                background: geoStatus === 'granted' ? '#FFFFFF' : '#DC2626',
-                color: geoStatus === 'granted' ? '#991B1B' : '#FFFFFF',
-                borderColor: '#DC2626',
-                padding: '5px 12px',
-                fontSize: 12,
-              }}
-            >
-              {geoStatus === 'granted' ? '↻ Refresh GPS' : 'Allow Location'}
-            </button>
-
-            <select
-              aria-label="Select nearby city"
-              value={citiesList.some((c) => c.city === geoCity) ? geoCity : ''}
-              onChange={(e) => {
-                const match = citiesList.find((c) => c.city === e.target.value);
-                if (match) selectPresetCity(match);
-              }}
-              style={{
-                height: 32,
-                padding: '0 10px',
-                borderRadius: 9999,
-                border: '1px solid #FECACA',
-                fontSize: 12,
-                fontWeight: 600,
-                color: '#991B1B',
-                background: '#FFFFFF',
-              }}
-            >
-              <option value="" disabled>Switch City…</option>
-              {citiesList.map((c) => (
-                <option key={c.city} value={c.city}>
-                  {c.city} ({c.area})
-                </option>
-              ))}
-            </select>
-          </div>
-        </div>
-      </div>
+      {/* 0. LIVE LOCATION ACCESS & CUSTOM SEARCH + CHAMPARAN HUB PICKER */}
+      <LocationPickerBar tailorsCount={tailors.length} />
 
       {/* 1. HERO SECTION */}
       <section className="ct-hero">
@@ -654,6 +571,34 @@ export default function Home() {
             <Link to="/tailors" className="btn btn-outline btn-sm btn-pill">
               Explore Full Directory &rsaquo;
             </Link>
+          </div>
+
+          {/* Featured West Champaran & Local Quick Switcher */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, overflowX: 'auto', paddingBottom: 10, marginBottom: 8 }}>
+            <span style={{ fontSize: 11.5, fontWeight: 700, color: '#991B1B', whiteSpace: 'nowrap', flexShrink: 0 }}>
+              Local Hubs:
+            </span>
+            {citiesList.filter((c) => c.featuredLocal).slice(0, 6).map((hub) => {
+              const activeHub = geoCity?.toLowerCase() === hub.city.toLowerCase();
+              return (
+                <button
+                  key={hub.city}
+                  type="button"
+                  onClick={() => selectPresetCity(hub)}
+                  className="olx-chip"
+                  style={{
+                    background: activeHub ? '#DC2626' : '#FEF2F2',
+                    color: activeHub ? '#FFFFFF' : '#991B1B',
+                    borderColor: activeHub ? '#DC2626' : '#FCA5A5',
+                    fontWeight: 700,
+                    padding: '4px 12px',
+                    fontSize: 12,
+                  }}
+                >
+                  {hub.city}
+                </button>
+              );
+            })}
           </div>
 
           {/* Specialty quick filter */}
@@ -794,8 +739,8 @@ export default function Home() {
                   <div style={{ fontSize: 21, fontWeight: 700, lineHeight: 1.1 }}>Doorstep</div>
                   <div style={{ fontSize: 16, fontWeight: 500, marginBottom: 10 }}>&amp; 3D Studio</div>
                   <ul style={{ listStyle: 'none', padding: 0, margin: '0 0 12px', fontSize: 12.5, lineHeight: 1.55, fontWeight: 500 }}>
-                    <li>&ndash; Patna &amp; Bhagalpur</li>
-                    <li>&ndash; Ranchi &amp; Delhi</li>
+                    <li>&ndash; Bettiah &amp; Kumarbagh</li>
+                    <li>&ndash; Chanpatiya &amp; Patna</li>
                     <li>&ndash; Home Visit Fit</li>
                     <li>&ndash; 3D Photo Mirror</li>
                   </ul>

@@ -107,15 +107,30 @@ export default function Register() {
             </div>
 
             <div className="field">
-              <label>City</label>
-              <select name="city" value={form.city} onChange={handleChange}>
-                <option value="Patna">Patna</option>
-                <option value="Bhagalpur">Bhagalpur</option>
-                <option value="Ranchi">Ranchi</option>
-                <option value="Kolkata">Kolkata</option>
-                <option value="New Delhi">New Delhi</option>
-                <option value="Mumbai">Mumbai</option>
-              </select>
+              <label>City or Town</label>
+              <input
+                type="text"
+                name="city"
+                list="tc-reg-cities"
+                value={form.city}
+                onChange={handleChange}
+                placeholder="e.g. Bettiah, Kumarbagh, Chanpatiya, Patna"
+                required
+              />
+              <datalist id="tc-reg-cities">
+                <option value="Bettiah" />
+                <option value="Kumarbagh" />
+                <option value="Chanpatiya" />
+                <option value="Narkatiaganj" />
+                <option value="Bagaha" />
+                <option value="Motihari" />
+                <option value="Patna" />
+                <option value="Muzaffarpur" />
+                <option value="Bhagalpur" />
+                <option value="Ranchi" />
+                <option value="New Delhi" />
+                <option value="Mumbai" />
+              </datalist>
             </div>
           </div>
 
